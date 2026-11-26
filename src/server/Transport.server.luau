@@ -2,27 +2,44 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local config = require(ReplicatedStorage.TheEyeShared.CycleConfig)
+local configs = require(ReplicatedStorage.TheEyeShared.CycleConfig)
 local BOARD_DISTANCE = 9
 local INTERACTION_DISTANCE = 7
 
-local scene = workspace:FindFirstChild("TheEyeTransportTest")
+local chapterScene = workspace:FindFirstChild("TheEyeChapter01")
+local chapter = workspace:GetAttribute("UseTransportTest") ~= true and chapterScene
+local scene = chapter or workspace:FindFirstChild("TheEyeTransportTest")
 if not scene then
-	warn("[THE EYE] Importe a cena TheEyeTransportTest para testar o transporte.")
+	warn("[THE EYE] Importe TheEyeChapter01 ou TheEyeTransportTest.")
 	return
 end
 
+local config = if chapter then configs.Chapter else configs.Reference
+if chapterScene and not chapter then
+	chapterScene.WorkshopSpawn.Enabled = false
+end
 local vehicle = scene.Vehicle
 vehicle.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
 local driverSeat = vehicle.DriverSeat
 local passengerSeat = vehicle.PassengerSeat
 local origin = vehicle:GetPivot()
-local route = scene.Route.Finish.Position - scene.Route.Start.Position
-local length = route.Magnitude
+local length, poseAt
+if chapter then
+	length, poseAt = require(script.Parent.RoadRoute)(scene.Route, origin)
+	vehicle:SetAttribute("EyeMarkerPosition", scene.Route.EyeMarker.Position)
+	vehicle:SetAttribute("Destination", scene.Route.Arrival:GetAttribute("Label"))
+else
+	local route = scene.Route.Finish.Position - scene.Route.Start.Position
+	length = route.Magnitude
+	poseAt = function(distance)
+		return origin + route.Unit * distance
+	end
+	vehicle:SetAttribute("EyeMarkerPosition", scene.Route.Finish.Position + Vector3.new(0, 17, 0))
+end
 assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
-vehicle:SetAttribute("EyeMarkerPosition", scene.Route.Finish.Position + Vector3.new(0, 17, 0))
-local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route,
-	100 * config.FuelPickupAmount / config.TankCapacity)
+vehicle:SetAttribute("RouteLength", length)
+workspace:SetAttribute("JourneyScene", scene.Name)
+local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route, config)
 
 local field = Instance.new("Part")
 field.Name = "ProtectionVolume"
@@ -240,13 +257,14 @@ end
 
 deposit.Triggered:Connect(function(player)
 	local pickup = carrying[player]
-	if not pickup or moving or fuel + config.FuelPickupAmount > config.TankCapacity
+	if not pickup or moving or fuel >= config.TankCapacity
+		or (not chapter and fuel + pickup.amount > config.TankCapacity)
 		or not canInteract(player, vehicle.Chassis) then
 		return
 	end
 	pickup.used = true
 	releaseFuel(player)
-	fuel += config.FuelPickupAmount
+	fuel = math.min(config.TankCapacity, fuel + pickup.amount)
 	publishFuel()
 	publishField()
 	refreshControls()
@@ -262,6 +280,9 @@ upgrade.prompt.Triggered:Connect(function(player)
 end)
 
 local function trackPlayer(player)
+	if chapter then
+		player.RespawnLocation = scene.WorkshopSpawn
+	end
 	local function initializeExposure(character)
 		character:SetAttribute("Petrification", 0)
 		character:SetAttribute("Exposure", "Safe")
@@ -335,6 +356,7 @@ local function resetMatch()
 		pickup.used = false
 	end
 	vehicle:PivotTo(origin)
+	vehicle:SetAttribute("Distance", 0)
 	publishPhase()
 	publishFuel()
 	publishField()
@@ -390,7 +412,8 @@ local function simulate(seconds)
 		local step = math.min(config.VehicleSpeed * seconds, length - distance, fuel / config.FuelPerStud)
 		distance += step
 		fuel = math.max(0, fuel - step * config.FuelPerStud)
-		vehicle:PivotTo(origin + route.Unit * distance)
+		vehicle:PivotTo(poseAt(distance))
+		vehicle:SetAttribute("Distance", math.floor(distance * 10) / 10)
 		publishFuel()
 		if distance >= length then
 			finishMatch("Won")

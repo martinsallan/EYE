@@ -18,3 +18,11 @@ O servidor mantém ciclo do Olho, posição lógica do veículo, combustível, p
 O primeiro teste de movimento deve parar e retomar um veículo simples em uma rota curta e transportar dois avatares. Observe no Studio a estabilidade dos assentos, o embarque e a replicação. Escolha a implementação de movimento após esse teste.
 
 Comece com os arquivos necessários à entrega atual. Separe ciclo do Olho, veículo, combustível, proteção, coleta, rota e partida conforme surgirem responsabilidades concretas. Centralize parâmetros de balanceamento e mantenha o reinício sob responsabilidade do servidor.
+
+## Integração da estrada com o Studio
+
+`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. A rota tem peças em `Waypoints` com nomes numéricos preenchidos com zeros. O servidor percorre essas posições em ordem de nome, mede a distância em três dimensões e orienta o veículo ao longo da estrada. A peça `Arrival` é o último ponto e seu atributo `Label` completa a mensagem de chegada. `EyeMarker` posiciona o Olho provisório.
+
+`Route.Resources` contém as peças `GeneratorUpgrade`, `PartialShelterVolume` e os galões em `Fuel`. Cada galão tem os atributos `FuelAmount` e `Label`. O servidor usa a posição e o tamanho do volume para calcular a proteção parcial. A reserva, os prompts e os estados dos recursos são restaurados no reinício.
+
+O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pista de referência, defina o atributo booleano `UseTransportTest` no Workspace antes do playtest. O HUD carrega a configuração da cena selecionada pelo servidor.

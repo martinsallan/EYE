@@ -62,3 +62,12 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 ## Próximo passo
 
 Testar a rota em solo e em dupla com jogadores que a desconhecem. Observar onde decidem parar, se reconhecem o perímetro a tempo, o que fazem quando o campo cai e quando a espera de 10 s começa a parecer longa. Usar essas observações para decidir sobre tempos, consumo e posição dos recursos antes de ampliar a rota.
+
+## M4 · Primeiro capítulo em 26/11/2026
+
+- **Traçado.** 2.014,4 studs em três dimensões, com curvas e 78 studs de desnível entre a oficina e o posto ao pé do viaduto. A torre d’água marca o povoado. A pista de 120 studs permanece no EYE e pode ser selecionada com `Workspace.UseTransportTest`.
+- **Partida solo.** A chegada ao posto ocorreu em cerca de 10 minutos. A 4 studs/s, a distância total equivale a 8 min 24 s em movimento. O roteiro registrou seis aberturas até a última amostra de percurso. As paradas foram na saída (stud 355, reserva de 97,2 após abastecer), no povoado (stud 925, 93,5 após abastecer) e na subida (stud 1.570, 68,4 após abastecer). No povoado, a melhoria reduziu o gasto do campo de 1,4 para 0,8 unidade/s. O galão da casa seca ficou disponível como reserva para atraso.
+- **Exploração.** O Studio encontrou caminhos sem salto a partir da estrada até todos os recursos, com cerca de 15 studs até a estação do gerador, 19 até o abrigo e 81 até o galão da casa seca. Na subida, o servidor observou o piloto sentado a 9,8° de inclinação.
+- **Limitações.** O roteiro solo acionou os prompts do cliente e posicionou o avatar para as interações a pé. O registro em memória foi limpo no respawn após a vitória, então a duração é aproximada e a restauração completa ficou sem conferência. O playtest terminou a pedido do usuário. Derrota, os dois assentos em simultâneo, coleta disputada, campo em dois clientes e a estratégia com o galão extra ficaram sem validação no M4.
+- **Cena e versão.** O MCP confirmou o EYE (PlaceId `76527856800261`) antes da montagem e da atualização do código. O build do Rojo passou. O solo usou as fontes do repositório aplicadas pelo MCP. O revestimento do terreno e os marcos persistentes foram inspecionados em Edit após o ensaio. A cena é reproduzível pelo [roteiro de autoria](../src/studio/BuildChapter01.luau), mantido no Git. O Studio ficou em Edit.
+- **Próximo passo.** Quando os testes forem retomados, concluir as verificações pendentes de M4. O playtest com jogadores novos segue adiado.

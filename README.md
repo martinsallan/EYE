@@ -24,6 +24,8 @@ rojo build --output build/EYE-code.rbxlx
 
 ## Reproduzir o teste de transporte
 
+O capítulo é a cena padrão do M4. Para selecionar a pista técnica durante um playtest, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
+
 No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o modelo estiver ausente, crie-o no Studio com um `Model` chamado `Vehicle` e um `Folder` chamado `Route`. Use as dimensões e posições abaixo sobre a Baseplate inicial, em studs.
 
 | Instância | Tipo | Tamanho (X, Y, Z) | Posição (X, Y, Z) | Cor RGB |
@@ -42,6 +44,8 @@ No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o mod
 - Use **Servidor e clientes** com dois clientes para repetir a sequência com ambos os assentos ocupados. Compare o pivô e o atributo `Motion` do veículo nas três janelas e confira o `SeatWeld` de cada assento durante o movimento.
 
 ## Backup e restauração
+
+O M4 registra a autoria da cena no Git em [BuildChapter01.luau](src/studio/BuildChapter01.luau), fora das pastas sincronizadas pelo Rojo. Para reconstruí-la, confirme o EYE pelo MCP e execute o arquivo no modo Edit do Studio com `TheEyeTransportTest` presente. O roteiro clona o veículo da pista técnica e cria `TheEyeChapter01` uma vez.
 
 Capture uma cópia `.rbxl` em `assets/places/` sempre que uma mudança relevante depender de cenário, terreno, iluminação ou outros dados do Studio. Para o place na Roblox, use **Arquivo → Baixar uma cópia**. Para uma sessão local, use o comando de salvar em arquivo. Referencie o nome da cópia e o commit de código correspondente ao registrar o marco. Exporte separadamente modelos próprios reutilizáveis em `.rbxm` ou `.rbxmx` sob `assets/` e preserve seus arquivos-fonte de modelagem. Ao incorporar um asset externo, registre ID, origem, versão ou data, licença e dependências junto ao asset. Guarde uma cópia recuperável da geometria quando ela estiver disponível.
 

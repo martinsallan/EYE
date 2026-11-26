@@ -2,12 +2,16 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 
-local config = require(ReplicatedStorage.TheEyeShared.CycleConfig)
+local configs = require(ReplicatedStorage.TheEyeShared.CycleConfig)
 local player = Players.LocalPlayer
-local scene = workspace:WaitForChild("TheEyeTransportTest", 10)
-if not scene then
-	return
+local sceneName = workspace:GetAttribute("JourneyScene")
+while not sceneName do
+	workspace:GetAttributeChangedSignal("JourneyScene"):Wait()
+	sceneName = workspace:GetAttribute("JourneyScene")
 end
+local chapter = sceneName == "TheEyeChapter01"
+local config = if chapter then configs.Chapter else configs.Reference
+local scene = workspace:WaitForChild(sceneName)
 local vehicle = scene:WaitForChild("Vehicle")
 local restart = vehicle:WaitForChild("RestartJourney")
 local fieldVolume = vehicle:WaitForChild("ProtectionVolume")
@@ -35,7 +39,7 @@ local eyeMarker = Instance.new("BillboardGui")
 eyeMarker.Name = "EyeMarker"
 eyeMarker.Adornee = eyeAnchor
 eyeMarker.Size = UDim2.fromOffset(124, 64)
-eyeMarker.MaxDistance = 200
+eyeMarker.MaxDistance = if chapter then 2500 else 200
 eyeMarker.LightInfluence = 0
 eyeMarker.Parent = eyeAnchor
 
@@ -196,7 +200,9 @@ local function render()
 	retry.Visible = ended
 	panel.Size = UDim2.new(1, -24, 0, if ended then 250 else 205)
 	if match == "Won" then
-		cue.Text = "Vitória! Você chegou à Torre do Eclipse."
+		local destination = vehicle:GetAttribute("Destination")
+		cue.Text = if destination then "Capítulo concluído! Você chegou " .. destination .. "."
+			else "Vitória! Você chegou à Torre do Eclipse."
 	elseif match == "Lost" then
 		cue.Text = "Derrota. O veículo petrificou por completo."
 	elseif match == "Resetting" then
@@ -242,7 +248,10 @@ local function render()
 		elseif rate < config.FieldFuelPerSecond then "gerador eficiente" else "gerador padrão"
 	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
 	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else light
-	cargo.Text = if active and carrying then "Galão em mãos · R junto ao tanque" else ""
+	cargo.Text = if active and carrying then "Galão em mãos · R junto ao tanque"
+		elseif chapter then ("Estrada · %d / %d studs"):format(vehicle:GetAttribute("Distance") or 0,
+			math.floor((vehicle:GetAttribute("RouteLength") or 0) + 0.5))
+		else ""
 
 	if active then
 		if previousState ~= state then

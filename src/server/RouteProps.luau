@@ -33,7 +33,24 @@ local function sign(part, title)
 	return billboard
 end
 
-return function(route, fuelPickupPercent)
+return function(route, config)
+	local authored = route:FindFirstChild("Resources")
+	if authored then
+		local pickups = {}
+		for _, part in authored.Fuel:GetChildren() do
+			local amount = part:GetAttribute("FuelAmount")
+			assert(amount and amount > 0 and amount <= config.TankCapacity, "Galão com FuelAmount inválido.")
+			local title = part:GetAttribute("Label") or "Galão"
+			local percent = math.floor(100 * amount / config.TankCapacity + 0.5)
+			table.insert(pickups, { part = part, amount = amount, sign = sign(part, ("%s · +%d%%"):format(title, percent)) })
+		end
+		local upgrade = authored.GeneratorUpgrade
+		local shelter = authored.PartialShelterVolume
+		sign(shelter, "Abrigo parcial")
+		return pickups, { part = upgrade, sign = sign(upgrade, "Eficiência do gerador") }, shelter
+	end
+
+	local fuelPickupPercent = 100 * config.FuelPickupAmount / config.TankCapacity
 	local start = route.Start.Position
 	local finish = route.Finish.Position
 	local side = (finish - start).Unit:Cross(Vector3.yAxis)
@@ -45,7 +62,11 @@ return function(route, fuelPickupPercent)
 		local offset = if index == 1 then 9 else -9
 		local part = marker(props, "Fuel" .. index, start:Lerp(finish, fraction) + side * offset + Vector3.yAxis * 1.5,
 			Vector3.new(2, 3, 2), Color3.fromRGB(255, 207, 110))
-		pickups[index] = { part = part, sign = sign(part, ("Galão · +%g%%"):format(fuelPickupPercent)) }
+		pickups[index] = {
+			part = part,
+			amount = config.FuelPickupAmount,
+			sign = sign(part, ("Galão · +%g%%"):format(fuelPickupPercent)),
+		}
 	end
 
 	local generator = marker(props, "GeneratorUpgrade", start:Lerp(finish, 0.4) - side * 9 + Vector3.yAxis * 1.5,

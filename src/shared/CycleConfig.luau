@@ -1,4 +1,4 @@
-return table.freeze({
+local reference = table.freeze({
 	SleepSeconds = 8,
 	WarningSeconds = 7,
 	AwakeSeconds = 10,
@@ -15,4 +15,20 @@ return table.freeze({
 	ShelterExposureMultiplier = 0.25,
 	VehiclePetrificationPerSecond = 0.12,
 	VehicleRecoveryPerSecond = 0.035,
+})
+
+local chapter = table.clone(reference)
+chapter.SleepSeconds = 60
+chapter.WarningSeconds = 16
+chapter.AwakeSeconds = 12
+chapter.VehicleSpeed = 4
+chapter.TankCapacity = 110
+chapter.StartingFuel = 79
+chapter.FuelPerStud = 0.065
+chapter.FieldFuelPerSecond = 1.4
+chapter.EfficientFieldFuelPerSecond = 0.8
+
+return table.freeze({
+	Reference = reference,
+	Chapter = table.freeze(chapter),
 })
