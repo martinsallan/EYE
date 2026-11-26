@@ -33,7 +33,7 @@ local function sign(part, title)
 	return billboard
 end
 
-return function(route, config)
+return function(route, config, identity)
 	local authored = route:FindFirstChild("Resources")
 	if authored then
 		local pickups = {}
@@ -42,11 +42,25 @@ return function(route, config)
 			assert(amount and amount > 0 and amount <= config.TankCapacity, "Galão com FuelAmount inválido.")
 			local title = part:GetAttribute("Label") or "Galão"
 			local percent = math.floor(100 * amount / config.TankCapacity + 0.5)
-			table.insert(pickups, { part = part, amount = amount, sign = sign(part, ("%s · +%d%%"):format(title, percent)) })
+			local visual
+			if identity then
+				visual = identity.fuelCan(part)
+				part.Transparency = 1
+			end
+			table.insert(pickups, {
+				part = part,
+				amount = amount,
+				visual = visual,
+				sign = sign(part, ("%s · +%d%%"):format(title, percent)),
+			})
 		end
 		local upgrade = authored.GeneratorUpgrade
 		local shelter = authored.PartialShelterVolume
-		sign(shelter, "Abrigo parcial")
+		if identity then
+			identity.dressShelter(shelter)
+		else
+			sign(shelter, "Abrigo parcial")
+		end
 		return pickups, { part = upgrade, sign = sign(upgrade, "Eficiência do gerador") }, shelter
 	end
 

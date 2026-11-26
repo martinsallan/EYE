@@ -15,6 +15,7 @@ if not scene then
 end
 
 local config = if chapter then configs.Chapter else configs.Reference
+local identity = if chapter then require(script.Parent.ChapterIdentity) else nil
 if chapterScene and not chapter then
 	chapterScene.WorkshopSpawn.Enabled = false
 end
@@ -39,7 +40,10 @@ end
 assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
 vehicle:SetAttribute("RouteLength", length)
 workspace:SetAttribute("JourneyScene", scene.Name)
-local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route, config)
+local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route, config, identity)
+if identity then
+	identity.dressVehicle(vehicle)
+end
 
 local field = Instance.new("Part")
 field.Name = "ProtectionVolume"
@@ -81,7 +85,7 @@ restart.Parent = vehicle
 
 local function publishField()
 	fieldActive = matchState == "Active" and state == "Acordado" and fuel > 0
-	outline.Visible = fieldActive
+	outline.Visible = fieldActive and not chapter
 	vehicle:SetAttribute("FieldActive", fieldActive)
 end
 
@@ -171,7 +175,11 @@ end
 local boardPrompts = {}
 
 local function showResource(resource, visible)
-	resource.part.Transparency = if visible then 0 else 1
+	if resource.visual then
+		resource.visual.Parent = if visible then resource.part else nil
+	else
+		resource.part.Transparency = if visible then 0 else 1
+	end
 	resource.sign.Enabled = visible
 	resource.prompt.Enabled = visible and matchState == "Active"
 end

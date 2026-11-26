@@ -1,6 +1,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
+local UserInputService = game:GetService("UserInputService")
 
 local configs = require(ReplicatedStorage.TheEyeShared.CycleConfig)
 local player = Players.LocalPlayer
@@ -10,6 +11,7 @@ while not sceneName do
 	sceneName = workspace:GetAttribute("JourneyScene")
 end
 local chapter = sceneName == "TheEyeChapter01"
+local chapterSignals = if chapter then require(script.Parent.ChapterSignals) else nil
 local config = if chapter then configs.Chapter else configs.Reference
 local scene = workspace:WaitForChild(sceneName)
 local vehicle = scene:WaitForChild("Vehicle")
@@ -22,6 +24,7 @@ local palette = {
 }
 local mint = Color3.fromRGB(92, 245, 212)
 local light = Color3.fromRGB(229, 235, 245)
+local muted = Color3.fromRGB(183, 195, 208)
 
 local returnBoundary = Instance.new("SelectionBox")
 returnBoundary.Name = "ReturnBoundary"
@@ -61,27 +64,34 @@ pupil.Parent = lid
 local pupilCorners = Instance.new("UICorner")
 pupilCorners.CornerRadius = UDim.new(0.5, 0)
 pupilCorners.Parent = pupil
+local drawEye, drawField
+if chapterSignals then
+	lid.Visible = false
+	drawEye = chapterSignals.eyeAppearance(eyeMarker)
+	drawField = chapterSignals.fieldAppearance(fieldVolume)
+end
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "EyeCycle"
 gui.ResetOnSpawn = false
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 
 local panel = Instance.new("Frame")
 panel.Name = "CyclePanel"
-panel.AnchorPoint = Vector2.new(1, 0)
-panel.Position = UDim2.new(1, -12, 0, 12)
-panel.Size = UDim2.new(1, -24, 0, 205)
-panel.BackgroundColor3 = Color3.fromRGB(17, 23, 33)
+panel.Position = UDim2.fromOffset(12, 12)
+panel.Size = UDim2.new(1, -24, 0, 184)
+panel.BackgroundColor3 = Color3.fromRGB(21, 27, 32)
 panel.Parent = gui
 local widthLimit = Instance.new("UISizeConstraint")
-widthLimit.MaxSize = Vector2.new(380, math.huge)
+widthLimit.MaxSize = Vector2.new(344, math.huge)
 widthLimit.Parent = panel
 local corners = Instance.new("UICorner")
-corners.CornerRadius = UDim.new(0, 12)
+corners.CornerRadius = UDim.new(0, 7)
 corners.Parent = panel
 local border = Instance.new("UIStroke")
-border.Thickness = 2
+border.Thickness = 1
+border.Transparency = 0.25
 border.Parent = panel
 
 local function label(name, y, height, size, font)
@@ -98,20 +108,21 @@ local function label(name, y, height, size, font)
 	return text
 end
 
-local eye = label("EyeState", 8, 24, 19, Enum.Font.GothamBold)
-local cue = label("Cue", 35, 35, 14, Enum.Font.GothamMedium)
+local eye = label("EyeState", 7, 23, 18, Enum.Font.GothamBold)
+local cue = label("Cue", 32, 42, 14, Enum.Font.GothamMedium)
 cue.TextWrapped = true
 cue.TextYAlignment = Enum.TextYAlignment.Top
-local tank = label("Fuel", 77, 19, 14, Enum.Font.GothamMedium)
-local field = label("Field", 108, 19, 14, Enum.Font.GothamBold)
-local exposure = label("Exposure", 133, 19, 14, Enum.Font.GothamMedium)
-local condition = label("VehicleCondition", 155, 19, 14, Enum.Font.GothamMedium)
-local cargo = label("Cargo", 177, 19, 14, Enum.Font.GothamMedium)
+local tank = label("Fuel", 75, 18, 14, Enum.Font.GothamBold)
+local field = label("Field", 102, 18, 14, Enum.Font.GothamBold)
+local exposure = label("Exposure", 122, 18, 14, Enum.Font.GothamMedium)
+local condition = label("VehicleCondition", 141, 18, 14, Enum.Font.GothamMedium)
+local cargo = label("Cargo", 160, 18, 14, Enum.Font.GothamMedium)
+cargo.TextColor3 = muted
 
 local retry = Instance.new("TextButton")
 retry.Name = "Restart"
-retry.Position = UDim2.fromOffset(14, 206)
-retry.Size = UDim2.new(1, -28, 0, 34)
+retry.Position = UDim2.fromOffset(14, 184)
+retry.Size = UDim2.new(1, -28, 0, 44)
 retry.BackgroundColor3 = mint
 retry.TextColor3 = panel.BackgroundColor3
 retry.Text = "Reiniciar partida"
@@ -125,7 +136,7 @@ end)
 
 local track = Instance.new("Frame")
 track.Name = "FuelTrack"
-track.Position = UDim2.fromOffset(14, 98)
+track.Position = UDim2.fromOffset(14, 95)
 track.Size = UDim2.new(1, -28, 0, 5)
 track.BorderSizePixel = 0
 track.BackgroundColor3 = Color3.fromRGB(54, 65, 81)
@@ -144,11 +155,40 @@ alert.Parent = SoundService
 local previousState
 local previousFieldActive
 local previousUrgent
+local alertVersion = 0
+local signals = {
+	warning = { 0.78, 1.05 },
+	urgent = { 1.32, 1.32, 1.47 },
+	open = { 0.61, 0.48 },
+	close = { 0.95, 0.79 },
+	lost = { 0.82, 0.56, 0.49 },
+	restored = { 0.95, 1.22, 1.55 },
+}
 
-local function playAlert(speed)
+local function beat(speed)
 	alert:Stop()
 	alert.PlaybackSpeed = speed
 	alert:Play()
+end
+
+local function playAlert(signal, referenceSpeed)
+	if not chapter then
+		beat(referenceSpeed)
+		return
+	end
+	alertVersion += 1
+	local version = alertVersion
+	for index, speed in signals[signal] do
+		if index == 1 then
+			beat(speed)
+		else
+			task.delay((index - 1) * 0.24, function()
+				if alertVersion == version then
+					beat(speed)
+				end
+			end)
+		end
+	end
 end
 
 local function render()
@@ -175,6 +215,8 @@ local function render()
 	local urgent = warning and remaining <= 2
 	local emptySoon = fieldShort and autonomy <= 2
 	local carrying = player:GetAttribute("CarryingFuel")
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local refuel = if touch then "Toque em Abastecer junto ao tanque." else "Abasteça com R junto ao tanque."
 
 	eye.Text = if warning then ("Olho abre em %d s"):format(seconds)
 		elseif awake then ("Olho fecha em %d s"):format(seconds)
@@ -187,18 +229,25 @@ local function render()
 	if markerPosition then
 		eyeAnchor.WorldPosition = markerPosition
 	end
-	lid.BackgroundColor3 = palette[state]
 	local warningProgress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
-	lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54
-		elseif warning then 10 + 32 * warningProgress else 5)
-	lid.BackgroundTransparency = if urgent then 0.18 + 0.18 * math.sin(now * 12) else 0
-	pupil.Visible = state ~= "Adormecido"
-	returnBoundary.Visible = warning or (awake and not fieldActive)
-	returnBoundary.Color3 = if fuel == 0 then palette.Acordado else palette.Despertando
+	local pulse = if urgent then 0.5 + 0.5 * math.sin(now * 12) else 0
+	if drawEye then
+		drawEye(state, warningProgress, pulse, markerPosition)
+		drawField(warning or awake, awake and fieldActive,
+			if fieldActive then mint elseif fuel == 0 then palette.Acordado else palette.Despertando)
+	else
+		lid.BackgroundColor3 = palette[state]
+		lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54
+			elseif warning then 10 + 32 * warningProgress else 5)
+		lid.BackgroundTransparency = 0.36 * pulse
+		pupil.Visible = state ~= "Adormecido"
+		returnBoundary.Visible = warning or (awake and not fieldActive)
+		returnBoundary.Color3 = if fuel == 0 then palette.Acordado else palette.Despertando
+	end
 
 	local ended = match == "Won" or match == "Lost"
 	retry.Visible = ended
-	panel.Size = UDim2.new(1, -24, 0, if ended then 250 else 205)
+	panel.Size = UDim2.new(1, -24, 0, if ended then 237 else 184)
 	if match == "Won" then
 		local destination = vehicle:GetAttribute("Destination")
 		cue.Text = if destination then "Capítulo concluído! Você chegou " .. destination .. "."
@@ -208,29 +257,32 @@ local function render()
 	elseif match == "Resetting" then
 		cue.Text = "Reiniciando a partida…"
 	elseif awake and not fieldActive then
-		cue.Text = "Leve um galão ao tanque e abasteça com R para religar o campo."
+		cue.Text = if carrying then refuel else "Campo sem energia. Busque um galão."
 	elseif fieldShort then
-		cue.Text = "A reserva acaba antes de o Olho fechar. Abasteça com R."
+		cue.Text = "A reserva acaba antes de o Olho fechar."
 	elseif awake then
-		cue.Text = "Proteção dentro do contorno verde. Avance quando o Olho fechar."
+		cue.Text = if exposureState == "Shelter" then "O abrigo reduz a petrificação. O campo protege por completo."
+			elseif exposureState == "Field" then "Fique no contorno verde até o Olho fechar."
+			else "Entre no contorno verde para se proteger."
 	elseif active and fuel == 0 then
-		cue.Text = "Leve um galão ao tanque e abasteça com R."
+		cue.Text = if carrying then refuel else "Tanque vazio. Busque um galão."
 	elseif warning then
-		cue.Text = "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
+		cue.Text = if chapter then "Volte ao contorno amarelo. O campo liga na abertura."
+			else "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
 	elseif active then
-		cue.Text = if moving then "Avistou um galão? Pare com F para coletar."
-			else "Colete combustível a pé ou retome com F."
+		cue.Text = if moving then "Pare perto de um galão para coletar."
+			else "Colete combustível a pé ou volte a pilotar."
 	else
-		cue.Text = "Embarque com E e avance com F."
+		cue.Text = if touch then "Toque em Embarcar e depois em Avançar." else "Embarque com E e avance com F."
 	end
 
-	tank.Text = ("Reserva %.1f%%  ·  Campo por até %.1f s"):format(100 * fuel / config.TankCapacity, autonomy)
+	tank.Text = ("Tanque %.1f%%  ·  Autonomia %.1f s"):format(100 * fuel / config.TankCapacity, autonomy)
 	reserve.Size = UDim2.fromScale(fuel / config.TankCapacity, 1)
 	reserve.BackgroundColor3 = if fuel == 0 or emptySoon then palette.Acordado
 		elseif fieldShort or shortAtOpening or fuel <= 20 then palette.Despertando else mint
 	local recovering = awake and fieldActive and vehicleStone > 0
 	field.Text = if fieldShort then ("Campo cai em %.1f s"):format(autonomy)
-		elseif recovering then "Campo restaurado · Veículo parado"
+		elseif recovering then "Campo restaurado"
 		elseif fieldActive then "Campo ativo · Veículo parado"
 		elseif fuel == 0 then "Campo sem energia · Tanque vazio"
 		elseif shortAtOpening then ("Campo cobre %.1f de %g s"):format(autonomy, config.AwakeSeconds)
@@ -247,20 +299,23 @@ local function render()
 		elseif awake and not fieldActive then "petrificando"
 		elseif rate < config.FieldFuelPerSecond then "gerador eficiente" else "gerador padrão"
 	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
-	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else light
-	cargo.Text = if active and carrying then "Galão em mãos · R junto ao tanque"
+	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else muted
+	cargo.Text = if active and carrying then (if touch then "Galão em mãos · Abastecer no tanque" else "Galão em mãos · R junto ao tanque")
 		elseif chapter then ("Estrada · %d / %d studs"):format(vehicle:GetAttribute("Distance") or 0,
 			math.floor((vehicle:GetAttribute("RouteLength") or 0) + 0.5))
 		else ""
 
-	if active then
+	if active and previousState then
 		if previousState ~= state then
-			playAlert(if warning then 0.85 elseif awake then 0.55 else 1.2)
+			playAlert(if warning then "warning" elseif awake then "open" else "close",
+				if warning then 0.85 elseif awake then 0.55 else 1.2)
 		elseif awake and previousFieldActive ~= fieldActive then
-			playAlert(if fieldActive then 1.35 else 0.65)
+			playAlert(if fieldActive then "restored" else "lost", if fieldActive then 1.35 else 0.65)
 		elseif urgent and not previousUrgent then
-			playAlert(1.05)
+			playAlert("urgent", 1.05)
 		end
+	elseif not active and previousState then
+		alertVersion += 1
 	end
 	previousState = state
 	previousFieldActive = fieldActive

@@ -21,8 +21,10 @@ Comece com os arquivos necessários à entrega atual. Separe ciclo do Olho, veí
 
 ## Integração da estrada com o Studio
 
-`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. A rota tem peças em `Waypoints` com nomes numéricos preenchidos com zeros. O servidor percorre essas posições em ordem de nome, mede a distância em três dimensões e orienta o veículo ao longo da estrada. A peça `Arrival` é o último ponto e seu atributo `Label` completa a mensagem de chegada. `EyeMarker` posiciona o Olho provisório.
+`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. A rota tem peças em `Waypoints` com nomes numéricos preenchidos com zeros. O servidor percorre essas posições em ordem de nome, mede a distância em três dimensões e orienta o veículo ao longo da estrada. A peça `Arrival` é o último ponto e seu atributo `Label` completa a mensagem de chegada. `EyeMarker` ancora o Olho no céu.
 
 `Route.Resources` contém as peças `GeneratorUpgrade`, `PartialShelterVolume` e os galões em `Fuel`. Cada galão tem os atributos `FuelAmount` e `Label`. O servidor usa a posição e o tamanho do volume para calcular a proteção parcial. A reserva, os prompts e os estados dos recursos são restaurados no reinício.
+
+Ao iniciar o capítulo, `ChapterIdentity` monta a carroceria sobre o pivô do veículo, os galões sobre os pontos de coleta e a sinalização do abrigo nas bordas do volume. A geometria decorativa fica sem colisão. `ChapterSignals` desenha as silhuetas do Olho e o perímetro do campo a partir da âncora, do volume e dos atributos replicados. A autoria em Git combina o roteiro de cena `src/studio/BuildChapter01.luau` com esses módulos sincronizados pelo Rojo. Os elementos do M5 aparecem em Play.
 
 O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pista de referência, defina o atributo booleano `UseTransportTest` no Workspace antes do playtest. O HUD carrega a configuração da cena selecionada pelo servidor.
