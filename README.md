@@ -2,7 +2,7 @@
 
 Protótipo de sobrevivência em Roblox e Luau. O projeto usa o place **EYE** que já existe no Roblox Studio, identificado no MCP pelo `PlaceId` `76527856800261`.
 
-A prioridade é concluir a experiência da oficina ao viaduto. O M5.1 começa medindo o capítulo atual com os controles normais e usa uma parada do povoado para validar direção, modelos e áudio antes de aplicar o acabamento ao percurso inteiro. As novas regiões vêm depois dos critérios de conclusão do primeiro capítulo. [Roadmap](docs/ROADMAP.md#m51--acabamento-do-primeiro-capítulo)
+A prioridade é produzir a experiência completa da oficina ao viaduto. O M5.1 começa pelo veículo e pelo abastecimento no povoado, segue com o Olho e a proteção e completa cenário, animações, efeitos, som e mecânicas ao longo da rota. O usuário fará o playtest do capítulo completo antes do balanceamento. [Roadmap](docs/ROADMAP.md#m51--acabamento-do-primeiro-capítulo)
 
 ## Preparar a máquina
 
@@ -21,12 +21,12 @@ rojo build --output build/EYE-code.rbxlx
 1. Abra o EYE no Studio e confirme o `PlaceId` via MCP. Use o ID para identificar o place se o nome exibido pelo MCP diferir do título da janela.
 2. No terminal, a partir da raiz do projeto, execute `rojo serve default.project.json --address 127.0.0.1 --port 34872`. Se a sandbox impedir o Studio de alcançar o servidor, execute o mesmo comando em um terminal do Windows fora dela. Use uma instância do servidor por porta.
 3. No plugin Rojo, conecte a `localhost:34872`. Confira se o projeto é `EYE` e revise a prévia antes de aceitar. A configuração autoriza esse `PlaceId` e cópias locais com `PlaceId` zero.
-4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Confira a árvore via MCP e faça o playtest. Quando houver lógica compartilhada, teste com **Servidor e clientes** e dois clientes no Studio.
-5. Encerre o playtest e revise o console, `git status --short` e `git diff`. Registre decisões relevantes e a próxima entrega no [roadmap](docs/ROADMAP.md).
+4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Na produção do M5.1, confira o build e a integração via MCP no Studio.
+5. Revise o console, `git status --short` e `git diff`. Registre as mudanças e a próxima entrega no [roadmap](docs/ROADMAP.md). O usuário conduz o playtest após integrar o capítulo inteiro.
 
 ## Reproduzir o teste de transporte
 
-O primeiro capítulo é a cena padrão. Use a pista técnica para isolar mudanças de transporte e repita os testes nas curvas e subidas do capítulo. Para selecionar a pista durante um playtest, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
+O primeiro capítulo é a cena padrão. A pista técnica permite isolar o transporte em um ensaio específico. Para selecioná-la, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
 
 No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o modelo estiver ausente, crie-o no Studio com um `Model` chamado `Vehicle` e um `Folder` chamado `Route`. Use as dimensões e posições abaixo sobre a Baseplate inicial, em studs.
 
