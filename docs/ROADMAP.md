@@ -13,6 +13,7 @@
 | M5.1 · Olho colossal | Modelo 3D original com pálpebras animadas e rastreamento local do avatar integrado ao primeiro capítulo. |
 | M5.1 · Saída da cidade | Quarteirão evacuado, abertura pulável e objetivo de viagem montados no EYE. |
 | M5.1 · Casa e bairro inicial | Nascimento dentro da casa, abertura pela janela e bairro com cruzamento, comércio e praça de evacuação. |
+| M5.1 · Praça e interiores | Praça dos Ipês, dez imóveis exploráveis no bairro, oficina mobiliada e treze registros sobre os moradores e a evacuação. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -105,3 +106,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Casa e abertura.** O personagem nasce dentro de casa, junto à janela. A câmera se aproxima da janela e ergue o olhar até a fenda do Olho adormecido. O pensamento “O que é aquilo?” acompanha a descoberta. A porta aberta, a varanda e a calçada indicam o caminho a pé até o carro.
 - **Bairro.** Casas com recuos e telhados variados, um sobrado, comércio de portas fechadas, uma rua transversal e uma pequena praça com malas deixadas no ponto de evacuação acompanham a saída pela estrada.
 - **Integração.** O Rojo gerou o build e os scripts foram compilados e aplicados em Edit no EYE. Raios no Studio conferiram a linha de visão da janela e a passagem pela porta. Enquadramento, leitura e ritmo ficam para o playtest visual do usuário.
+
+## M5.1 · Praça e interiores em 26/11/2026
+
+- **Praça dos Ipês.** Piso de pedra, chafariz seco, bancos, canteiros, mural da defesa civil e parada de evacuação com fila e bagagens abandonadas.
+- **Interiores e moradores.** A casa do jogador, as outras residências e os comércios ganharam móveis e objetos. O sobrado e a pensão têm um segundo andar acessível por escada. Treze recados na praça, nos imóveis e na oficina contam o que os moradores viram e como saíram da cidade.
+- **Integração.** Build do Rojo concluído e montagem aplicada no EYE. Foram conferidos os vãos das nove novas entradas e a abertura do bilhete da casa pelo prompt. O usuário fará a avaliação visual e a exploração completa.
