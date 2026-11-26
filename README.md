@@ -22,6 +22,25 @@ rojo build --output build/EYE-code.rbxlx
 4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Confira a árvore via MCP e faça o playtest. Quando houver lógica compartilhada, teste com **Servidor e clientes** e dois clientes no Studio.
 5. Encerre o playtest e revise o console, `git status --short` e `git diff`. Registre decisões relevantes e a próxima entrega no [roadmap](docs/ROADMAP.md).
 
+## Reproduzir o teste de transporte
+
+No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o modelo estiver ausente, crie-o no Studio com um `Model` chamado `Vehicle` e um `Folder` chamado `Route`. Use as dimensões e posições abaixo sobre a Baseplate inicial, em studs.
+
+| Instância | Tipo | Tamanho (X, Y, Z) | Posição (X, Y, Z) | Cor RGB |
+| --- | --- | --- | --- | --- |
+| `Vehicle.Chassis` | Part | (7, 1, 8) | (0, 1, -15) | (48, 56, 64) |
+| `Vehicle.DriverSeat` | Seat | (2, 0.65, 2) | (-1.65, 1.825, -15) | (255, 176, 56) |
+| `Vehicle.PassengerSeat` | Seat | (2, 0.65, 2) | (1.65, 1.825, -15) | (82, 172, 235) |
+| `Route.Lane` | Part | (10, 0.04, 126) | (0, 0.03, -75) | (78, 84, 90) |
+| `Route.Start` | Part | (10, 0.08, 0.8) | (0, 0.06, -15) | (82, 172, 235) |
+| `Route.Finish` | Part | (10, 0.08, 0.8) | (0, 0.06, -135) | (255, 176, 56) |
+
+- Mantenha a rotação padrão das peças. Defina `Vehicle.PrimaryPart` como `Chassis` e ancore o chassi e as três peças da rota. Desative `CanCollide`, `CanTouch` e `CanQuery` nas peças da rota.
+- Nos assentos, mantenha `Anchored` desativado. Adicione um `WeldConstraint` a cada assento com `Part0` no chassi e `Part1` no respectivo assento.
+- Sincronize pelo Rojo e inicie o teste. Se a porta 34872 estiver ocupada, use outra porta livre no comando e no plugin. Este ensaio usou 34873.
+- Aproxime-se do assento amarelo ou azul pelo lado correspondente e pressione **E** no prompt. No assento amarelo, pressione **F** para avançar, parar e retomar. Pressione **Espaço** para desembarcar. Para repetir desde o início, reinicie o playtest.
+- Use **Servidor e clientes** com dois clientes para repetir a sequência com ambos os assentos ocupados. Compare o pivô e o atributo `Motion` do veículo nas três janelas e confira o `SeatWeld` de cada assento durante o movimento.
+
 ## Backup e restauração
 
 Capture uma cópia `.rbxl` em `assets/places/` sempre que uma mudança relevante depender de cenário, terreno, iluminação ou outros dados do Studio. Para o place na Roblox, use **Arquivo → Baixar uma cópia**. Para uma sessão local, use o comando de salvar em arquivo. Referencie o nome da cópia e o commit de código correspondente ao registrar o marco. Exporte separadamente modelos próprios reutilizáveis em `.rbxm` ou `.rbxmx` sob `assets/` e preserve seus arquivos-fonte de modelagem. Ao incorporar um asset externo, registre ID, origem, versão ou data, licença e dependências junto ao asset. Guarde uma cópia recuperável da geometria quando ela estiver disponível.
@@ -32,6 +51,6 @@ Para restaurar, abra uma cópia do `.rbxl` pelo Studio e valide o cenário antes
 
 Em 26/11/2026, Git 2.49.0, Rokit 1.2.0 e Rojo 7.6.1 responderam no terminal. O build gerou as três pastas mapeadas. Um módulo Luau temporário foi criado e editado localmente durante o sync. O MCP observou o novo texto em modo Edit e confirmou que o servidor e um cliente executaram a versão atualizada em Play. Após a remoção dos arquivos, as três pastas ficaram vazias. Baseplate, spawn, terreno, iluminação e `StarterCharacterScripts` continuaram presentes. O console registrou antes e durante o ensaio um aviso de tipo incompatível para `rbxassetid://203785492`, sem impedir o teste.
 
-O teste de dois clientes entra com o veículo em M1. O EYE está no cenário inicial do Studio, então o snapshot local foi adiado. Capture e teste a restauração da primeira cópia quando houver conteúdo autoral de cena.
+O [roadmap](docs/ROADMAP.md) registra a validação do transporte em M1, incluindo o teste com dois clientes.
 
 [Roblox Studio MCP](https://create.roblox.com/docs/studio/mcp) · [Instalação do Rojo](https://rojo.space/docs/v7/getting-started/installation/) · [Formato do projeto](https://rojo.space/docs/v7/project-format/)
