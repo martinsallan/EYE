@@ -2,6 +2,8 @@
 
 Protótipo de sobrevivência em Roblox e Luau. O projeto usa o place **EYE** que já existe no Roblox Studio, identificado no MCP pelo `PlaceId` `76527856800261`.
 
+A prioridade é concluir a experiência da oficina ao viaduto. O M5.1 começa medindo o capítulo atual com os controles normais e usa uma parada do povoado para validar direção, modelos e áudio antes de aplicar o acabamento ao percurso inteiro. As novas regiões vêm depois dos critérios de conclusão do primeiro capítulo. [Roadmap](docs/ROADMAP.md#m51--acabamento-do-primeiro-capítulo)
+
 ## Preparar a máquina
 
 Na raiz do repositório, use Git e Rokit. `rokit.toml` fixa o Rojo na versão 7.6.1, a mesma do plugin instalada neste Studio. Instale a ferramenta com `rokit install` se ainda precisar obtê-la. Quando o Studio ainda não tiver o plugin, rode `rojo plugin install` e reabra o Studio.
@@ -24,7 +26,7 @@ rojo build --output build/EYE-code.rbxlx
 
 ## Reproduzir o teste de transporte
 
-O capítulo é a cena padrão do M4. Para selecionar a pista técnica durante um playtest, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
+O primeiro capítulo é a cena padrão. Use a pista técnica para isolar mudanças de transporte e repita os testes nas curvas e subidas do capítulo. Para selecionar a pista durante um playtest, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
 
 No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o modelo estiver ausente, crie-o no Studio com um `Model` chamado `Vehicle` e um `Folder` chamado `Route`. Use as dimensões e posições abaixo sobre a Baseplate inicial, em studs.
 
