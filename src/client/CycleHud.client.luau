@@ -233,6 +233,7 @@ local function render()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local gamepad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = humanoid and humanoid.RootPart
 	local seat = humanoid and humanoid.SeatPart
 	local piloting = chapter and seat and seat == vehicle:FindFirstChild("DriverSeat")
 	local passenger = chapter and seat and seat == vehicle:FindFirstChild("PassengerSeat")
@@ -292,7 +293,8 @@ local function render()
 		cue.Text = if moving then "Pare perto de um galão para coletar."
 			else "Colete combustível a pé ou volte a pilotar."
 	elseif chapter then
-		cue.Text = if touch then "Pegue o carro da oficina. Toque em Embarcar."
+		cue.Text = if root and (root.Position - vehicle:GetPivot().Position).Magnitude > 15 then "Vá até a oficina e pegue o carro."
+			elseif touch then "Pegue o carro da oficina. Toque em Embarcar."
 			elseif gamepad then "Pegue o carro da oficina. Use o botão indicado para embarcar."
 			else "Pegue o carro da oficina. Embarque com E."
 	else

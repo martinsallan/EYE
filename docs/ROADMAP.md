@@ -12,6 +12,7 @@
 | M5 · Identidade do mundo | Três silhuetas do Olho, veículo improvisado, galões e abrigo reconhecíveis, sinais do campo e HUD para tela pequena validados no Studio. |
 | M5.1 · Olho colossal | Modelo 3D original com pálpebras animadas e rastreamento local do avatar integrado ao primeiro capítulo. |
 | M5.1 · Saída da cidade | Quarteirão evacuado, abertura pulável e objetivo de viagem montados no EYE. |
+| M5.1 · Casa e bairro inicial | Nascimento dentro da casa, abertura pela janela e bairro com cruzamento, comércio e praça de evacuação. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -98,3 +99,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Abertura.** O quarteirão da oficina ganhou quatro fachadas, uma faixa de evacuação e placas sobre a proteção do carro e a direção do Posto do Viaduto. A câmera local usa duas tomadas em cinco segundos e devolve o controle ao pular ou quando a partida começa. O HUD ensina a embarcar e indica o posto. Na chegada, os registros apontam para a Torre do Eclipse.
 - **Integração.** O Rojo gerou o build. O MCP confirmou o EYE (PlaceId `76527856800261`) em Edit, compilou os scripts alterados e aplicou a cena por meio do [roteiro de autoria](../src/studio/BuildCityOpening.luau). A abertura fica disponível na sessão do Studio.
 - **Validação pendente.** O usuário vai testar enquadramento, leitura, controles e ritmo em Play.
+
+## M5.1 · Casa e bairro inicial em 26/11/2026
+
+- **Casa e abertura.** O personagem nasce dentro de casa, junto à janela. A câmera se aproxima da janela e ergue o olhar até a fenda do Olho adormecido. O pensamento “O que é aquilo?” acompanha a descoberta. A porta aberta, a varanda e a calçada indicam o caminho a pé até o carro.
+- **Bairro.** Casas com recuos e telhados variados, um sobrado, comércio de portas fechadas, uma rua transversal e uma pequena praça com malas deixadas no ponto de evacuação acompanham a saída pela estrada.
+- **Integração.** O Rojo gerou o build e os scripts foram compilados e aplicados em Edit no EYE. Raios no Studio conferiram a linha de visão da janela e a passagem pela porta. Enquadramento, leitura e ritmo ficam para o playtest visual do usuário.

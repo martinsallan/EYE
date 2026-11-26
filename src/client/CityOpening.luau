@@ -22,12 +22,11 @@ return function(player, scene, vehicle, gui, panel)
 		task.wait()
 	until false
 
-	local streetStart = city:GetAttribute("StreetStart")
-	local streetEnd = city:GetAttribute("StreetEnd")
-	local carStart = city:GetAttribute("CarStart")
-	local carEnd = city:GetAttribute("CarEnd")
-	if typeof(streetStart) ~= "CFrame" or typeof(streetEnd) ~= "CFrame"
-		or typeof(carStart) ~= "CFrame" or typeof(carEnd) ~= "CFrame"
+	local windowStart = city:GetAttribute("WindowStart")
+	local windowEnd = city:GetAttribute("WindowEnd")
+	local root = humanoid.RootPart
+	if typeof(windowStart) ~= "CFrame" or typeof(windowEnd) ~= "CFrame"
+		or not root or (root.Position - windowStart.Position).Magnitude > 10
 		or humanoid.Health <= 0 or humanoid.SeatPart or humanoid.MoveDirection.Magnitude > 0 then
 		return
 	end
@@ -62,7 +61,8 @@ return function(player, scene, vehicle, gui, panel)
 	caption.Font = Enum.Font.GothamMedium
 	caption.TextSize = 16
 	caption.TextWrapped = true
-	caption.Text = "A cidade foi evacuada."
+	caption.Text = "O que é aquilo?"
+	caption.Visible = false
 	caption.Parent = overlay
 	local limit = Instance.new("UISizeConstraint")
 	limit.MaxSize = Vector2.new(460, 56)
@@ -89,8 +89,8 @@ return function(player, scene, vehicle, gui, panel)
 
 	panel.Visible = false
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame = streetStart
-	camera.Focus = streetStart * CFrame.new(0, 0, -40)
+	camera.CFrame = windowStart
+	camera.Focus = windowStart * CFrame.new(0, 0, -40)
 	local startedAt = os.clock()
 
 	table.insert(connections, skip.Activated:Connect(finish))
@@ -105,14 +105,12 @@ return function(player, scene, vehicle, gui, panel)
 			or humanoid.Health <= 0 or humanoid.SeatPart or humanoid.MoveDirection.Magnitude > 0
 			or workspace.CurrentCamera ~= camera then
 			finish()
-		elseif elapsed < 2.5 then
-			camera.CFrame = streetStart:Lerp(streetEnd, elapsed / 2.5)
 		else
-			caption.Text = "Pegue o carro e siga para o Posto do Viaduto."
-			camera.CFrame = carStart:Lerp(carEnd, (elapsed - 2.5) / 2.5)
-		end
-		if not finished then
+			local progress = math.clamp(elapsed / 2.8, 0, 1)
+			local eased = progress * progress * (3 - 2 * progress)
+			camera.CFrame = windowStart:Lerp(windowEnd, eased)
 			camera.Focus = camera.CFrame * CFrame.new(0, 0, -40)
+			caption.Visible = elapsed >= 1.4
 		end
 	end))
 end
