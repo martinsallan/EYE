@@ -1,0 +1,11 @@
+/build/
+/sourcemap.json
+*.rbxl.lock
+*.rbxlx.lock
+.env
+.env.*
+!.env.example
+.mcp.json
+.codex/
+.DS_Store
+Thumbs.db
