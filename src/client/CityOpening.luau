@@ -1,6 +1,13 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local eyeDirection = require(script.Parent.SkyEyeArt).Direction
+
+local function ease(progress)
+	local t = math.clamp(progress, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
 return function(player, scene, vehicle, gui, panel)
 	local deadline = os.clock() + 2
 	local city, humanoid, camera
@@ -31,6 +38,9 @@ return function(player, scene, vehicle, gui, panel)
 		return
 	end
 	local character = player.Character
+	local throughWindow = (windowEnd.LookVector * Vector3.new(1, 0, 1)).Unit
+	local beyondPorch = windowEnd + throughWindow * 12
+	local skyReveal = CFrame.lookAlong(beyondPorch.Position, eyeDirection * Vector3.new(1, 0.59, 1))
 
 	local overlay = Instance.new("Frame")
 	overlay.Name = "CityOpening"
@@ -106,11 +116,11 @@ return function(player, scene, vehicle, gui, panel)
 			or workspace.CurrentCamera ~= camera then
 			finish()
 		else
-			local progress = math.clamp(elapsed / 2.8, 0, 1)
-			local eased = progress * progress * (3 - 2 * progress)
-			camera.CFrame = windowStart:Lerp(windowEnd, eased)
+			-- Keep the camera below the porch roof until it clears the overhang.
+			camera.CFrame = if elapsed < 1.8 then windowStart:Lerp(beyondPorch, ease(elapsed / 1.8))
+				else beyondPorch:Lerp(skyReveal, ease((elapsed - 1.8) / 1.05))
 			camera.Focus = camera.CFrame * CFrame.new(0, 0, -40)
-			caption.Visible = elapsed >= 1.4
+			caption.Visible = elapsed >= 2.25
 		end
 	end))
 end
