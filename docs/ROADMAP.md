@@ -1,39 +1,21 @@
 # Roadmap de THE EYE
 
-## Como avançar
+## Entregas concluídas
 
-Uma entrega ativa por vez, com uma ação do jogador e um resultado observável. Durante o M5.1, cada incremento deixa os elementos implementados integrados à cena e prontos para o usuário jogar. O agente confere build e integração técnica no Studio. O usuário fará o playtest do capítulo depois da produção. Ao fechar cada incremento, registre o que entrou, as limitações e o próximo passo.
-
-| Entrega | Resultado verificável |
+| Entrega | Resultado registrado |
 | --- | --- |
-| M0 · Ambiente | Projeto local versionável, build e conexão com o EYE no Studio. Uma alteração em Luau chega pelo Rojo e é verificada via MCP. |
-| M1 · Veículo e primeiro ciclo | Primeiro valide embarque, parada e retomada com dois avatares. Em seguida, faça a menor experiência que conecta Olho, aviso, tanque e campo. O jogador vê a reserva cair, se protege e observa a consequência de ficar exposto. |
-| M2 · Viagem curta com desfecho | Dois pontos de coleta, abrigo parcial e uma melhoria. O jogador consegue reabastecer sob pressão, vencer ou perder e reiniciar. Dois clientes observam o mesmo estado, inclusive em uma disputa pelo mesmo combustível. |
-| M3 · Ritmo e apresentação | Ajustar a rota curta com playtests solo e em dupla. Observar decisões de sair e voltar, esperas passivas e se a falta de combustível é recuperável. Refinar os sinais do Olho e o HUD antes de investir na arte final. |
-| M5 · Identidade do mundo | Estabelecer a primeira linguagem visual e sonora do capítulo. Validado no Studio. |
-| **M5.1 · Acabamento do primeiro capítulo** | Entrega ativa. Produzir e integrar cenário, modelos 3D, materiais, animações, efeitos, som, interface e mecânicas da oficina ao viaduto. O balanceamento vem depois da produção. |
-| M6–M9 · Jornada até a Torre | Após o M5.1, abrir novas regiões, encadear capítulos e concluir a partida na Torre do Eclipse. |
+| M0 · Ambiente | Projeto versionável, build do Rojo e sincronização com o EYE verificados no Studio. |
+| M1 · Veículo e primeiro ciclo | Embarque, parada e retomada validados com dois avatares. O ciclo do Olho integrou combustível, campo e petrificação. |
+| M2 · Viagem curta com desfecho | Coleta, reabastecimento, abrigo parcial, melhoria do gerador, desfechos e reinício validados na pista técnica. |
+| M3 · Ritmo e apresentação | Sinais sonoros, HUD e perímetro do campo refinados. Volta segura e recuperação após atraso verificadas na pista curta. |
+| M4 · Primeiro capítulo da viagem | Percurso de 2.014,4 studs da oficina ao posto ao pé do viaduto, com chegada validada em solo. |
+| M5 · Identidade do mundo | Três silhuetas do Olho, veículo improvisado, galões e abrigo reconhecíveis, sinais do campo e HUD para tela pequena validados no Studio. |
 
-## M5.1 · Acabamento do primeiro capítulo
-
-Completar a viagem da oficina ao posto do viaduto como referência jogável para a campanha. O M4 entregou o percurso e o M5 estabeleceu a linguagem inicial. Agora é hora de produzir a versão completa do capítulo, incluindo o que o jogador vê, ouve e faz. A zona industrial, os túneis, os checkpoints entre capítulos e a incapacidade com resgate seguem no escopo dos marcos seguintes.
-
-Usar a configuração atual como base enquanto o capítulo é produzido. Aprimorar a implementação das ações, como condução, coleta e abastecimento, faz parte da produção. Ajustar duração das fases, consumo, quantidade e distribuição de combustível é balanceamento e entra depois da avaliação do capítulo completo pelo usuário.
-
-| Ordem | Entrega jogável | Resultado esperado |
-| --- | --- | --- |
-| 1 | **Produzir o veículo e uma parada de abastecimento no povoado.** Criar a carroceria 3D da máquina improvisada, com tanque, motor e rodas diferenciados. Integrar materiais, animação de movimento, som de motor e de abastecimento. Aprimorar a resposta dos controles de avanço e parada e o feedback ao coletar e transferir combustível. | O veículo e o abastecimento têm acabamento jogável. As animações, os sons e o HUD acompanham as ações nos pontos de interação existentes. |
-| 2 | **Produzir o Olho, a proteção e a petrificação.** Criar o modelo 3D do Olho, animar as três fases, trabalhar a luz, os efeitos e os sinais sonoros. Integrar o abrigo parcial e aprimorar o feedback do campo, da petrificação e da recuperação. | As fases e os efeitos correspondem às mecânicas e aos volumes reais. O jogador consegue distinguir a proteção do campo e do abrigo pelo cenário, pelo som e pelo HUD. |
-| 3 | **Completar a oficina, o povoado e a subida até o viaduto.** Dar acabamento aos marcos, postos e caminhos a pé. Integrar ambientação, galões, instalação do gerador, chegada, derrota e reinício. | O percurso inteiro usa o padrão de arte definido e oferece as interações e os desfechos completos. A autoria é reproduzível a partir dos arquivos do projeto. |
-
-### Produção, avaliação e balanceamento
-
-- **Durante a produção.** Conferir build, montagem, vínculos e erros da integração no Studio. Registrar o que está disponível para jogar e o que depende de material ou asset pendente.
-- **Depois da produção.** O usuário joga o capítulo completo e avalia a condução, os sinais, a exploração e os desfechos. Os retornos orientam o balanceamento de ritmo, risco e reserva de combustível. O capítulo completo serve de referência para as novas regiões.
-
-## M1 · Transporte validado em 26/11/2026
+## M0 · Ambiente validado em 26/11/2026
 
 M0 validado no EYE com build, sync ao vivo e execução de Luau no servidor e em um cliente. O [README](../README.md) registra o procedimento e as limitações do ensaio.
+
+## M1 · Transporte validado em 26/11/2026
 
 No EYE (PlaceId `76527856800261`), o servidor acumula a distância percorrida a 8 studs/s e desloca um chassi ancorado com `Model:PivotTo()` a cada `Heartbeat`. Dois assentos soldados ao chassi usam o vínculo nativo do Roblox com os avatares. O piloto alterna avanço e parada, o veículo para se o assento do piloto ficar vazio e a chegada encerra o movimento. A rota tem 120 studs em linha reta. O [README](../README.md#reproduzir-o-teste-de-transporte) descreve a cena e os controles.
 
@@ -76,7 +58,7 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Derrota e reinício solo.** Ao seguir sem coletar, o tanque zerou em Z = −115 e o veículo chegou a 100% de petrificação. O reinício restaurou Z = −15, 50% de reserva, o gerador padrão e a petrificação inicial. A repetição da volta segura com o texto final do HUD chegou à Torre com 31% de reserva. O clique em **Reiniciar partida** restaurou o início.
 - **Servidor e dois clientes.** Ambos os HUDs mostraram “Olho abre em 5 s”, reserva de 26,5% e cobertura de 4,4 dos 10 s na mesma fase. Na abertura, os dois mostraram a queda iminente, o tanque vazio e depois o campo restaurado. Nas amostras durante consumo e recuperação, pequenas diferenças acompanharam o intervalo entre leituras. O primeiro acionamento automatizado da melhoria precisou ser repetido e a rodada terminou em derrota, com 0% de reserva e 100% de petrificação do veículo nos dois HUDs. O clique do passageiro reiniciou a partida para ambos. Na repetição, a dupla chegou a Z = −135 após a volta tardia, com 22,4% de reserva, gerador eficiente e 0% de petrificação no veículo. A exposição pessoal chegou a 76% no piloto e 15% no passageiro. O clique do piloto após a vitória devolveu os dois ao spawn com 0% de petrificação. O servidor e os HUDs concordaram em Z = −15, reserva de 50%, gerador padrão e recursos disponíveis.
 - **Studio e console.** O código sincronizou pelo Rojo em `localhost:34873` no EYE (PlaceId `76527856800261`). Os playtests foram encerrados e o MCP confirmou apenas o EYE em modo Edit, com a geometria da rota preservada. As saídas do servidor e dos clientes registraram o aviso conhecido de tipo incompatível para `rbxassetid://203785492`, sem erros do código da entrega.
-- **Limitações.** A primeira tentativa usou os controles normais. As comparações e a repetição em dupla usaram posicionamento dos avatares e acionamento de prompts via MCP na rede local do Studio. As margens medem esse roteiro. No cliente solo, foram verificados o carregamento e os eventos de reprodução dos sons, incluindo os tons de aviso final, queda e restauração. A percepção desses sons e a compreensão espontânea dos sinais ainda precisam de observação com jogadores que desconhecem a rota.
+- **Limitações.** A primeira tentativa usou os controles normais. As comparações e a repetição em dupla usaram posicionamento dos avatares e acionamento de prompts via MCP na rede local do Studio. As margens medem esse roteiro. No cliente solo, foram verificados o carregamento e os eventos de reprodução dos sons, incluindo os tons de aviso final, queda e restauração. A percepção dos sons e a compreensão espontânea dos sinais ficaram fora da avaliação.
 
 ## M4 · Primeiro capítulo em 26/11/2026
 
@@ -85,7 +67,6 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Exploração.** O Studio encontrou caminhos sem salto a partir da estrada até todos os recursos, com cerca de 15 studs até a estação do gerador, 19 até o abrigo e 81 até o galão da casa seca. Na subida, o servidor observou o piloto sentado a 9,8° de inclinação.
 - **Limitações.** O roteiro solo acionou os prompts do cliente e posicionou o avatar para as interações a pé. O registro em memória foi limpo no respawn após a vitória, então a duração é aproximada. A validação de derrota, reinício completo, sessão com dois clientes e estratégia com o galão extra foi dispensada no M4.
 - **Cena e versão.** O MCP confirmou o EYE (PlaceId `76527856800261`) antes da montagem e da atualização do código. O build do Rojo passou. O solo usou as fontes do repositório aplicadas pelo MCP. O revestimento do terreno e os marcos persistentes foram inspecionados em Edit após o ensaio. A cena é reproduzível pelo [roteiro de autoria](../src/studio/BuildChapter01.luau), mantido no Git. O Studio ficou em Edit.
-- **Próximo passo.** O M4 está encerrado. Avançar para **M5 · Identidade do mundo**. O playtest com jogadores novos segue adiado.
 
 ## M5 · Identidade do mundo em 26/11/2026
 
@@ -93,4 +74,4 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Recursos e proteção.** Os quatro galões têm alça, tampa e identificação de combustível. O abrigo parcial do povoado ganhou cobertura, letreiro voltado à estrada e faixas no piso sobre os limites do volume. O contorno do veículo aparece em amarelo no aviso, verde com proteção e vermelho durante a abertura sem energia. O HUD distingue abrigo parcial, campo ativo e exposição. Os sinais sonoros usam sequências distintas para aviso, urgência, abertura, fechamento, queda e restauração.
 - **Solo e dois clientes.** O Studio mostrou as três silhuetas em capturas da saída e do povoado, o veículo em movimento, o abrigo e o último galão na subida. Os dois clientes exibiram as mesmas fases e cores do campo no ciclo real. Na abertura no povoado, o servidor registrou o piloto no campo e o passageiro no abrigo. O primeiro galão sumiu nos dois clientes durante a coleta e abasteceu 58 unidades. Em solo, ele voltou com a placa e o prompt quando o avatar que o carregava reapareceu. A rota medida continuou com 2.014,4 studs.
 - **Tela pequena e som.** O Samsung Galaxy S22 Ultra emulado em retrato ofereceu viewport útil de 359 × 690. O texto coube nos estados de sono, aviso, abertura, queda e restauração do campo e conclusão, com o botão de reinício visível no desfecho. O cliente carregou o som e registrou a reprodução das sequências. As variações de HUD e áudio que exigiam tanque vazio, restauração ou fim de capítulo foram simuladas no cliente.
-- **Cena e limitações.** O build do Rojo passou. As fontes do Git foram aplicadas pelo MCP no EYE (PlaceId `76527856800261`). A arte do M5 é montada em Play a partir das âncoras existentes, e os cenários de verificação usaram posicionamento e prompts via MCP. O console registrou o aviso já conhecido de tipo de asset incompatível para `rbxassetid://203785492`. O M5.1 passa a ser a próxima entrega. O usuário avaliará os sinais com o capítulo completo.
+- **Cena e limitações.** O build do Rojo passou. As fontes do Git foram aplicadas pelo MCP no EYE (PlaceId `76527856800261`). A arte do M5 é montada em Play a partir das âncoras existentes, e os cenários de verificação usaram posicionamento e prompts via MCP. O console registrou o aviso já conhecido de tipo de asset incompatível para `rbxassetid://203785492`. A percepção dos sons e a leitura espontânea dos sinais ficaram fora da avaliação.

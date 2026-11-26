@@ -43,4 +43,4 @@ O capítulo começa com a partida da oficina e termina no posto ao pé do viadut
 - **Som e interface.** Dar assinaturas distintas ao aviso, à abertura e à falha ou restauração do campo. Motor, rodagem e ambiência devem deixar espaço para esses sinais. Repetir a informação essencial com forma, movimento ou texto. Verificar o HUD durante direção e exploração em tela pequena.
 - **Desfechos.** Comunicar vitória na chegada, derrota por petrificação do veículo e reinício na oficina. A incapacidade do avatar e o resgate ficam previstos para o M8. A partida solo e a dupla precisam admitir a mesma sequência de ações básicas.
 
-Usar os valores atuais de ciclo, consumo e recursos como base de produção. O ajuste de ritmo, dificuldade e reserva vem depois que o usuário jogar o capítulo completo. [Ordem de produção](ROADMAP.md#m51--acabamento-do-primeiro-capítulo)
+Usar os valores atuais de ciclo, consumo e recursos como base de produção. O ajuste de ritmo, dificuldade e reserva vem depois que o usuário jogar o capítulo completo.

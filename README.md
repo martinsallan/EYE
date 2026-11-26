@@ -2,7 +2,7 @@
 
 Protótipo de sobrevivência em Roblox e Luau. O projeto usa o place **EYE** que já existe no Roblox Studio, identificado no MCP pelo `PlaceId` `76527856800261`.
 
-A prioridade é produzir a experiência completa da oficina ao viaduto. O M5.1 começa pelo veículo e pelo abastecimento no povoado, segue com o Olho e a proteção e completa cenário, animações, efeitos, som e mecânicas ao longo da rota. O usuário fará o playtest do capítulo completo antes do balanceamento. [Roadmap](docs/ROADMAP.md#m51--acabamento-do-primeiro-capítulo)
+A prioridade é produzir a experiência completa da oficina ao viaduto. O M5.1 começa pelo veículo e pelo abastecimento no povoado, segue com o Olho e a proteção e completa cenário, animações, efeitos, som e mecânicas ao longo da rota. O usuário fará o playtest do capítulo completo antes do balanceamento. [Histórico de entregas](docs/ROADMAP.md)
 
 ## Preparar a máquina
 
@@ -22,7 +22,7 @@ rojo build --output build/EYE-code.rbxlx
 2. No terminal, a partir da raiz do projeto, execute `rojo serve default.project.json --address 127.0.0.1 --port 34872`. Se a sandbox impedir o Studio de alcançar o servidor, execute o mesmo comando em um terminal do Windows fora dela. Use uma instância do servidor por porta.
 3. No plugin Rojo, conecte a `localhost:34872`. Confira se o projeto é `EYE` e revise a prévia antes de aceitar. A configuração autoriza esse `PlaceId` e cópias locais com `PlaceId` zero.
 4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Na produção do M5.1, confira o build e a integração via MCP no Studio.
-5. Revise o console, `git status --short` e `git diff`. Registre as mudanças e a próxima entrega no [roadmap](docs/ROADMAP.md). O usuário conduz o playtest após integrar o capítulo inteiro.
+5. Revise o console, `git status --short` e `git diff`. Registre as entregas concluídas no [roadmap](docs/ROADMAP.md). O usuário conduz o playtest após integrar o capítulo inteiro.
 
 ## Reproduzir o teste de transporte
 
