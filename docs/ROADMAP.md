@@ -129,3 +129,10 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Apresentação.** O capítulo recebeu luz de entardecer fria, bruma com densidade moderada e quatro luzes de serviço âmbar. Vinte e oito pontos entre a cidade e o viaduto emitem poeira suspensa e fios de poeira que acompanham o vento.
 - **Integração.** O Studio confirmou os 56 emissores e as quatro luzes em Edit. A regulagem foi clareada após a primeira inspeção para recuperar a leitura do asfalto. O acompanhamento das rajadas durante a condução fica para o playtest.
 - **Revisão do vento.** Os emissores arredondados deram lugar a fios de 10 a 22 studs com pontas suaves, animados localmente na direção do vento. A montagem confirmou as 28 zonas e o deslocamento da geometria em Edit. A percepção do efeito em movimento fica para o playtest.
+
+## M5.1 · Oficina da Nina e postes da cidade em 26/11/2026
+
+- **Oficina.** Cobertura metálica inclinada com nervuras e calha, fachada com letreiro, baia aberta para o carro e entrada a pé. O interior tem estante de peças, painel de ferramentas e cinco luminárias, incluindo a da bancada com o recado da Nina.
+- **Cidade.** Os nove postes de iluminação da avenida e da rua transversal receberam difusores âmbar com fachos sobre a rua e as calçadas. Três balizadores marcam a faixa de evacuação e a placa da rota.
+- **Integração.** O build do Rojo passou e a montagem foi conferida no EYE em Edit e em Play solo. O servidor confirmou as 12 luzes dos postes, as cinco da oficina, o prompt da bancada e caminhos sem salto da casa ao carro e da entrada lateral à bancada. Quinze raios de colisão ficaram livres na baia. O usuário fará a avaliação durante o playtest completo.
+- **Reprodução.** A [fonte de montagem](../src/studio/FinishOpeningWorkshop.luau) e a [cópia local exportada do Studio](../assets/places/eye-m5.1-oficina.rbxl) estão no commit da entrega. A cópia foi verificada quanto à presença da fachada, das nove luminárias urbanas e dos três balizadores.

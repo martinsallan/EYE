@@ -154,7 +154,9 @@ local function lightEntrance(building, power, range)
 	light.Parent = lamp
 	lamp.Parent = lanterns
 end
-lightEntrance(scene.Workshop.Garage, 1.7, 25)
+if not scene.Workshop.Garage:FindFirstChild("Acabamento da oficina") then
+	lightEntrance(scene.Workshop.Garage, 1.7, 25)
+end
 lightEntrance(scene.Workshop.FirstFuelBay, 1.45, 20)
 lightEntrance(scene.PetrifiedVillage.Store, 1.08, 17)
 lightEntrance(scene.ViaductAscent.ArrivalStation, 1.8, 23)
