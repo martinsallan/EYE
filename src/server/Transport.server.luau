@@ -4,6 +4,7 @@ local RunService = game:GetService("RunService")
 
 local config = require(ReplicatedStorage.TheEyeShared.CycleConfig)
 local BOARD_DISTANCE = 9
+local INTERACTION_DISTANCE = 7
 
 local scene = workspace:FindFirstChild("TheEyeTransportTest")
 if not scene then
@@ -20,6 +21,7 @@ local route = scene.Route.Finish.Position - scene.Route.Start.Position
 local length = route.Magnitude
 assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
 vehicle:SetAttribute("EyeMarkerPosition", scene.Route.Finish.Position + Vector3.new(0, 17, 0))
+local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route)
 
 local field = Instance.new("Part")
 field.Name = "ProtectionVolume"
@@ -44,15 +46,23 @@ outline.Parent = field
 
 local distance = 0
 local moving = false
-local fuel = config.TankCapacity
+local fuel = config.StartingFuel
 local state = "Adormecido"
 local phaseEnd = 0
 local lastUpdate = 0
-local cycleComplete = false
 local fieldActive = false
+local matchState = "Ready"
+local round = 1
+local efficient = false
+local vehicleStone = 0
+local carrying = {}
+
+local restart = Instance.new("RemoteEvent")
+restart.Name = "RestartJourney"
+restart.Parent = vehicle
 
 local function publishField()
-	fieldActive = state == "Acordado" and fuel > 0
+	fieldActive = matchState == "Active" and state == "Acordado" and fuel > 0
 	outline.Visible = fieldActive
 	vehicle:SetAttribute("FieldActive", fieldActive)
 end
@@ -60,12 +70,40 @@ end
 local function publishPhase()
 	vehicle:SetAttribute("EyeState", state)
 	vehicle:SetAttribute("PhaseEnd", phaseEnd)
-	vehicle:SetAttribute("CycleComplete", cycleComplete)
 end
 
 local function publishFuel()
 	-- Arredonda para cima para que a reserva só mostre zero ao esgotar.
 	vehicle:SetAttribute("Fuel", math.ceil(fuel * 10) / 10)
+end
+
+local function fieldRate()
+	return if efficient then config.EfficientFieldFuelPerSecond else config.FieldFuelPerSecond
+end
+
+local function insideVolume(volume, position)
+	local offset = volume.CFrame:PointToObjectSpace(position)
+	local half = volume.Size / 2
+	return math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z
+end
+
+local function paintStone(target, amount)
+	local stone = target:FindFirstChild("EyePetrification")
+	if amount == 0 then
+		if stone then
+			stone:Destroy()
+		end
+		return
+	end
+	if not stone then
+		stone = Instance.new("Highlight")
+		stone.Name = "EyePetrification"
+		stone.DepthMode = Enum.HighlightDepthMode.Occluded
+		stone.FillColor = Color3.fromRGB(137, 143, 152)
+		stone.OutlineTransparency = 1
+		stone.Parent = target
+	end
+	stone.FillTransparency = 1 - 0.9 * amount
 end
 
 local function updateExposure(seconds, protectedSeconds)
@@ -77,27 +115,18 @@ local function updateExposure(seconds, protectedSeconds)
 			continue
 		end
 
-		local offset = field.CFrame:PointToObjectSpace(root.Position)
-		local half = field.Size / 2
-		local inside = math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y
-			and math.abs(offset.Z) <= half.Z
-		local exposedSeconds = seconds - (if inside then protectedSeconds else 0)
+		local insideField = insideVolume(field, root.Position)
+		local insideShelter = insideVolume(shelter, root.Position)
+		local multiplier = if insideShelter then config.ShelterExposureMultiplier else 1
+		local exposedSeconds = seconds - (if insideField then protectedSeconds else 0)
 		local petrification = math.min(1, (character:GetAttribute("Petrification") or 0)
-			+ exposedSeconds * config.PetrificationPerSecond)
+			+ exposedSeconds * multiplier * config.PetrificationPerSecond)
 		character:SetAttribute("Petrification", petrification)
-		character:SetAttribute("Exposed", state == "Acordado" and not (inside and fieldActive))
-		if petrification > 0 then
-			local stone = character:FindFirstChild("EyePetrification")
-			if not stone then
-				stone = Instance.new("Highlight")
-				stone.Name = "EyePetrification"
-				stone.DepthMode = Enum.HighlightDepthMode.Occluded
-				stone.FillColor = Color3.fromRGB(137, 143, 152)
-				stone.OutlineTransparency = 1
-				stone.Parent = character
-			end
-			stone.FillTransparency = 1 - 0.9 * petrification
-		end
+		local exposure = if matchState ~= "Active" or state ~= "Acordado" then "Safe"
+			elseif insideField and fieldActive then "Field"
+			elseif insideShelter then "Shelter" else "Open"
+		character:SetAttribute("Exposure", exposure)
+		paintStone(character, petrification)
 	end
 end
 
@@ -113,19 +142,47 @@ local function createPrompt(parent, name, objectText, key, distanceLimit)
 end
 
 local drive = createPrompt(driverSeat, "Drive", "Piloto · Espaço para sair", Enum.KeyCode.F, BOARD_DISTANCE)
+local deposit = createPrompt(vehicle.Chassis, "Refuel", "Tanque compartilhado", Enum.KeyCode.R, INTERACTION_DISTANCE)
+deposit.ActionText = "Abastecer"
+upgrade.prompt = createPrompt(upgrade.part, "Upgrade", "Gerador do veículo", Enum.KeyCode.T, INTERACTION_DISTANCE)
+upgrade.prompt.ActionText = "Instalar eficiência"
+for _, pickup in pickups do
+	pickup.prompt = createPrompt(pickup.part, "Collect", "Galão de combustível", Enum.KeyCode.Q, INTERACTION_DISTANCE)
+	pickup.prompt.ActionText = "Coletar"
+end
 local boardPrompts = {}
 
+local function showResource(resource, visible)
+	resource.part.Transparency = if visible then 0 else 1
+	resource.sign.Enabled = visible
+	resource.prompt.Enabled = visible and matchState == "Active"
+end
+
+local function finished()
+	return matchState == "Won" or matchState == "Lost"
+end
+
+local function canBoardOrDrive()
+	return matchState == "Ready" or matchState == "Active"
+end
+
 local function refreshControls()
-	local arrived = distance >= length
-	vehicle:SetAttribute("Motion", if arrived then "Arrived" elseif moving then "Moving" else "Stopped")
+	vehicle:SetAttribute("Motion", if matchState == "Won" then "Arrived" elseif moving then "Moving" else "Stopped")
 	drive.ActionText = if moving then "Parar" else "Avançar"
-	drive.Enabled = not arrived and fuel > 0 and state ~= "Acordado" and driverSeat.Occupant ~= nil
+	drive.Enabled = canBoardOrDrive() and fuel > 0 and state ~= "Acordado" and driverSeat.Occupant ~= nil
 	for seat, prompt in boardPrompts do
-		prompt.Enabled = not moving and seat.Occupant == nil
+		prompt.Enabled = canBoardOrDrive() and not moving and seat.Occupant == nil
+	end
+	deposit.Enabled = matchState == "Active" and not moving and next(carrying) ~= nil
+	showResource(upgrade, not efficient)
+	for _, pickup in pickups do
+		showResource(pickup, not pickup.used and not pickup.carrier)
 	end
 end
 
 for _, seat in { driverSeat, passengerSeat } do
+	-- O embarque pelo prompt evita que um avatar a pé sente ao cruzar o chassi.
+	seat.CanTouch = false
 	local label = if seat == driverSeat then "Piloto" else "Passageiro"
 	local board = createPrompt(seat, "Board", label, Enum.KeyCode.E, BOARD_DISTANCE)
 	board.ActionText = "Embarcar"
@@ -135,7 +192,7 @@ for _, seat in { driverSeat, passengerSeat } do
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
+		if not canBoardOrDrive() or moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
 			or not root or (root.Position - seat.Position).Magnitude > BOARD_DISTANCE then
 			return
 		end
@@ -150,42 +207,193 @@ for _, seat in { driverSeat, passengerSeat } do
 	end)
 end
 
+local function canInteract(player, part)
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return matchState == "Active" and humanoid and humanoid.Health > 0 and not humanoid.SeatPart
+		and root and (root.Position - part.Position).Magnitude <= INTERACTION_DISTANCE
+end
+
+for _, pickup in pickups do
+	pickup.prompt.Triggered:Connect(function(player)
+		if pickup.used or pickup.carrier or carrying[player] or not canInteract(player, pickup.part) then
+			return
+		end
+		-- A reserva do galão e o abastecimento são transições sem yield.
+		pickup.carrier = player
+		carrying[player] = pickup
+		player:SetAttribute("CarryingFuel", true)
+		refreshControls()
+	end)
+end
+
+local function releaseFuel(player)
+	local pickup = carrying[player]
+	if pickup then
+		pickup.carrier = nil
+		carrying[player] = nil
+		player:SetAttribute("CarryingFuel", false)
+	end
+end
+
+deposit.Triggered:Connect(function(player)
+	local pickup = carrying[player]
+	if not pickup or moving or fuel + config.FuelPickupAmount > config.TankCapacity
+		or not canInteract(player, vehicle.Chassis) then
+		return
+	end
+	pickup.used = true
+	releaseFuel(player)
+	fuel += config.FuelPickupAmount
+	publishFuel()
+	publishField()
+	refreshControls()
+end)
+
+upgrade.prompt.Triggered:Connect(function(player)
+	if efficient or not canInteract(player, upgrade.part) then
+		return
+	end
+	efficient = true
+	vehicle:SetAttribute("FieldFuelRate", fieldRate())
+	refreshControls()
+end)
+
+local function trackPlayer(player)
+	local function initializeExposure(character)
+		character:SetAttribute("Petrification", 0)
+		character:SetAttribute("Exposure", "Safe")
+	end
+	player.CharacterAdded:Connect(initializeExposure)
+	if player.Character then
+		initializeExposure(player.Character)
+	end
+	player.CharacterRemoving:Connect(function()
+		releaseFuel(player)
+		refreshControls()
+	end)
+end
+Players.PlayerAdded:Connect(trackPlayer)
+Players.PlayerRemoving:Connect(function(player)
+	releaseFuel(player)
+	refreshControls()
+end)
+for _, player in Players:GetPlayers() do
+	trackPlayer(player)
+end
+
 drive.Triggered:Connect(function(player)
 	local occupant = driverSeat.Occupant
 	if not occupant or occupant.Health <= 0 or Players:GetPlayerFromCharacter(occupant.Parent) ~= player
-		or distance >= length or fuel <= 0 or state == "Acordado" then
+		or not canBoardOrDrive() or fuel <= 0 or state == "Acordado" then
 		return
 	end
 	moving = not moving
-	if moving and phaseEnd == 0 and not cycleComplete then
+	if matchState == "Ready" then
+		matchState = "Active"
 		lastUpdate = workspace:GetServerTimeNow()
 		phaseEnd = lastUpdate + config.SleepSeconds
 		publishPhase()
+		vehicle:SetAttribute("MatchState", matchState)
 	end
 	refreshControls()
 end)
 
-publishPhase()
-publishFuel()
-publishField()
-refreshControls()
+local function publishVehicleStone()
+	vehicle:SetAttribute("VehiclePetrification", vehicleStone)
+	paintStone(vehicle, vehicleStone)
+end
+
+local function finishMatch(result)
+	matchState = result
+	moving = false
+	phaseEnd = 0
+	publishPhase()
+	publishField()
+	refreshControls()
+	updateExposure(0, 0)
+	vehicle:SetAttribute("MatchState", matchState)
+end
+
+local function resetMatch()
+	matchState = "Ready"
+	moving = false
+	distance = 0
+	fuel = config.StartingFuel
+	efficient = false
+	vehicleStone = 0
+	state = "Adormecido"
+	phaseEnd = 0
+	lastUpdate = workspace:GetServerTimeNow()
+
+	for _, player in Players:GetPlayers() do
+		releaseFuel(player)
+	end
+	for _, pickup in pickups do
+		pickup.used = false
+	end
+	vehicle:PivotTo(origin)
+	publishPhase()
+	publishFuel()
+	publishField()
+	publishVehicleStone()
+	vehicle:SetAttribute("FieldFuelRate", fieldRate())
+	vehicle:SetAttribute("Round", round)
+	refreshControls()
+	vehicle:SetAttribute("MatchState", matchState)
+end
+
+resetMatch()
+restart.OnServerEvent:Connect(function(_, requestedRound)
+	if finished() and requestedRound == round then
+		matchState = "Resetting"
+		vehicle:SetAttribute("MatchState", matchState)
+		local players = Players:GetPlayers()
+		local pending = #players
+		for _, player in players do
+			task.spawn(function()
+				-- Reaparece no spawn do Studio, inclusive se estiver preso a um assento.
+				local ok, problem = pcall(player.LoadCharacterAsync, player)
+				if not ok and player.Parent == Players then
+					warn("[THE EYE] Falha ao reaparecer: " .. tostring(problem))
+				end
+				pending -= 1
+			end)
+		end
+		while pending > 0 do
+			task.wait()
+		end
+		round += 1
+		resetMatch()
+	end
+end)
 
 local function simulate(seconds)
 	if state == "Acordado" then
-		local protectedSeconds = math.min(seconds, fuel / config.FieldFuelPerSecond)
-		fuel = math.max(0, fuel - config.FieldFuelPerSecond * seconds)
+		local rate = fieldRate()
+		local protectedSeconds = math.min(seconds, fuel / rate)
+		fuel = math.max(0, fuel - rate * seconds)
 		publishFuel()
 		if fieldActive and fuel == 0 then
 			publishField()
 		end
 		updateExposure(seconds, protectedSeconds)
+		local recovered = math.max(0, vehicleStone - protectedSeconds * config.VehicleRecoveryPerSecond)
+		vehicleStone = math.min(1, recovered + (seconds - protectedSeconds) * config.VehiclePetrificationPerSecond)
+		publishVehicleStone()
+		if vehicleStone >= 1 then
+			finishMatch("Lost")
+		end
 	elseif moving then
 		local step = math.min(config.VehicleSpeed * seconds, length - distance, fuel / config.FuelPerStud)
 		distance += step
 		fuel = math.max(0, fuel - step * config.FuelPerStud)
 		vehicle:PivotTo(origin + route.Unit * distance)
 		publishFuel()
-		if distance >= length or fuel == 0 then
+		if distance >= length then
+			finishMatch("Won")
+		elseif fuel == 0 then
 			moving = false
 			refreshControls()
 		end
@@ -202,8 +410,7 @@ local function advancePhase()
 		moving = false
 	else
 		state = "Adormecido"
-		phaseEnd = 0
-		cycleComplete = true
+		phaseEnd += config.SleepSeconds
 	end
 	publishPhase()
 	publishField()
@@ -213,14 +420,16 @@ end
 
 RunService.Heartbeat:Connect(function()
 	local now = workspace:GetServerTimeNow()
-	if lastUpdate == 0 then
-		lastUpdate = now
-	end
-	while phaseEnd > 0 and now >= phaseEnd do
+	while matchState == "Active" and now >= phaseEnd do
+		local boundary = phaseEnd
 		simulate(phaseEnd - lastUpdate)
-		lastUpdate = phaseEnd
-		advancePhase()
+		lastUpdate = boundary
+		if matchState == "Active" then
+			advancePhase()
+		end
 	end
-	simulate(now - lastUpdate)
+	if matchState == "Active" then
+		simulate(now - lastUpdate)
+	end
 	lastUpdate = now
 end)
