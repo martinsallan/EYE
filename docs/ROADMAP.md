@@ -136,3 +136,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Cidade.** Os nove postes de iluminação da avenida e da rua transversal receberam difusores âmbar com fachos sobre a rua e as calçadas. Três balizadores marcam a faixa de evacuação e a placa da rota.
 - **Integração.** O build do Rojo passou e a montagem foi conferida no EYE em Edit e em Play solo. O servidor confirmou as 12 luzes dos postes, as cinco da oficina, o prompt da bancada e caminhos sem salto da casa ao carro e da entrada lateral à bancada. Quinze raios de colisão ficaram livres na baia. O usuário fará a avaliação durante o playtest completo.
 - **Reprodução.** A [fonte de montagem](../src/studio/FinishOpeningWorkshop.luau) e a [cópia local exportada do Studio](../assets/places/eye-m5.1-oficina.rbxl) estão no commit da entrega. A cópia foi verificada quanto à presença da fachada, das nove luminárias urbanas e dos três balizadores.
+
+## M5.1 · Amostra de acabamento do terreno em 26/11/2026
+
+- **Abordagem.** O Terrain sustenta o relevo. A amostra usa formas de arenito e rocha ajustadas à encosta, cascalho no pé dos afloramentos e muretas de pedra nas bordas de lotes. As áreas de comparação são o fundo da oficina, a borda da praça e a saída da avenida.
+- **Integração.** O build do Rojo passou. Em Play solo, o EYE confirmou o caminho da casa ao carro sem salto, a linha de visão pela janela e a superfície da avenida em 210 amostras. A avaliação visual durante o percurso e o desempenho em dispositivos móveis ficam para o playtest.
+- **Reprodução.** O [roteiro de autoria](../src/studio/DressOpeningTerrain.luau) refaz a montagem em Edit. A amostra ficou aberta na sessão do Studio, conforme solicitado.
