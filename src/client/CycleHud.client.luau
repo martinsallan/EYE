@@ -131,6 +131,8 @@ local exposure = label("Exposure", 122, 18, 14, Enum.Font.GothamMedium)
 local condition = label("VehicleCondition", 141, 18, 14, Enum.Font.GothamMedium)
 local cargo = label("Cargo", 160, 18, 14, Enum.Font.GothamMedium)
 cargo.TextColor3 = muted
+cargo.TextWrapped = true
+cargo.TextYAlignment = Enum.TextYAlignment.Top
 
 local retry = Instance.new("TextButton")
 retry.Name = "Restart"
@@ -231,7 +233,9 @@ local function render()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local gamepad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local piloting = chapter and humanoid and humanoid.SeatPart == vehicle:FindFirstChild("DriverSeat")
+	local seat = humanoid and humanoid.SeatPart
+	local piloting = chapter and seat and seat == vehicle:FindFirstChild("DriverSeat")
+	local passenger = chapter and seat and seat == vehicle:FindFirstChild("PassengerSeat")
 	local driveHint = if touch then "Use as setas na tela para dirigir."
 		elseif gamepad then "Dirija com o direcional." else "Dirija com WASD ou setas. Espaço para sair."
 	local refuel = if touch then "Toque em Abastecer junto ao tanque." else "Abasteça com R junto ao tanque."
@@ -254,8 +258,11 @@ local function render()
 	end
 
 	local ended = match == "Won" or match == "Lost"
+	local foundRecords = chapter and match == "Won"
 	retry.Visible = ended
-	panel.Size = UDim2.new(1, -24, 0, if ended then 237 else 184)
+	cargo.Size = UDim2.new(1, -28, 0, if foundRecords then 36 else 18)
+	retry.Position = UDim2.fromOffset(14, if foundRecords then 200 else 184)
+	panel.Size = UDim2.new(1, -24, 0, if foundRecords then 253 elseif ended then 237 else 184)
 	if match == "Won" then
 		local destination = vehicle:GetAttribute("Destination")
 		cue.Text = if destination then "Capítulo concluído! Você chegou " .. destination .. "."
@@ -279,13 +286,15 @@ local function render()
 			else "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
 	elseif piloting then
 		cue.Text = if moving then "Solte o acelerador para parar." else driveHint
+	elseif passenger then
+		cue.Text = if active then "O piloto está no controle da viagem." else "Aguarde o piloto partir."
 	elseif active then
 		cue.Text = if moving then "Pare perto de um galão para coletar."
 			else "Colete combustível a pé ou volte a pilotar."
 	elseif chapter then
-		cue.Text = if touch then "Toque em Embarcar no assento do piloto."
-			elseif gamepad then "Use o botão indicado para embarcar."
-			else "Embarque com E no assento do piloto."
+		cue.Text = if touch then "Pegue o carro da oficina. Toque em Embarcar."
+			elseif gamepad then "Pegue o carro da oficina. Use o botão indicado para embarcar."
+			else "Pegue o carro da oficina. Embarque com E."
 	else
 		cue.Text = if touch then "Toque em Embarcar e depois em Avançar." else "Embarque com E e avance com F."
 	end
@@ -314,8 +323,9 @@ local function render()
 		elseif rate < config.FieldFuelPerSecond then "gerador eficiente" else "gerador padrão"
 	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
 	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else muted
-	cargo.Text = if active and carrying then (if touch then "Galão em mãos · Abastecer no tanque" else "Galão em mãos · R junto ao tanque")
-		elseif chapter then ("Percorrido · %d studs"):format(math.floor(vehicle:GetAttribute("Distance") or 0))
+	cargo.Text = if foundRecords then "Os registros apontam para a Torre do Eclipse."
+		elseif active and carrying then (if touch then "Galão em mãos · Abastecer no tanque" else "Galão em mãos · R junto ao tanque")
+		elseif chapter and not ended and match ~= "Resetting" then "Destino · Posto do Viaduto"
 		else ""
 
 	if active and previousState then
@@ -333,6 +343,10 @@ local function render()
 	previousState = state
 	previousFieldActive = fieldActive
 	previousUrgent = urgent
+end
+
+if chapter then
+	task.spawn(require(script.Parent.CityOpening), player, scene, vehicle, gui, panel)
 end
 
 while gui.Parent do

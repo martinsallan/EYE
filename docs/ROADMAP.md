@@ -11,6 +11,7 @@
 | M4 · Primeiro capítulo da viagem | Percurso de 2.014,4 studs da oficina ao posto ao pé do viaduto, com chegada validada em solo. |
 | M5 · Identidade do mundo | Três silhuetas do Olho, veículo improvisado, galões e abrigo reconhecíveis, sinais do campo e HUD para tela pequena validados no Studio. |
 | M5.1 · Olho colossal | Modelo 3D original com pálpebras animadas e rastreamento local do avatar integrado ao primeiro capítulo. |
+| M5.1 · Saída da cidade | Quarteirão evacuado, abertura pulável e objetivo de viagem montados no EYE. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -91,3 +92,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Escala e ciclo.** Antes do encerramento dos ensaios, o Rojo 7.6.1 gerou o build. O Studio mediu aproximadamente 37° de largura horizontal na oficina, 48° no meio do percurso e 61° na chegada. No ciclo solo, a pálpebra permaneceu fechada no sono, abriu gradualmente no aviso de 16 s e atingiu a abertura máxima na fase de 12 s. O sono do ciclo permanece em 60 s.
 - **Rastreamento e proteção.** O pivô do Olho ficou imóvel. O ajuste da pupila acompanhou a marcha e as mudanças de direção a pé, a condução, a ré e as paradas. Na abertura, a amostra no campo ficou em 0% de petrificação e a exposição a céu aberto elevou o acúmulo. O cliente calcula a mira a partir do avatar local e recebe a fase do servidor.
 - **Limitações.** A avaliação visual fica com o usuário. O ensaio em dupla ficou fora da verificação. A montagem ficou aberta no Studio em Edit, com malhas temporárias da sessão reproduzíveis a partir da fonte. Upload e publicação ficaram fora da entrega.
+
+## M5.1 · Saída da cidade em 26/11/2026
+
+- **Abertura.** O quarteirão da oficina ganhou quatro fachadas, uma faixa de evacuação e placas sobre a proteção do carro e a direção do Posto do Viaduto. A câmera local usa duas tomadas em cinco segundos e devolve o controle ao pular ou quando a partida começa. O HUD ensina a embarcar e indica o posto. Na chegada, os registros apontam para a Torre do Eclipse.
+- **Integração.** O Rojo gerou o build. O MCP confirmou o EYE (PlaceId `76527856800261`) em Edit, compilou os scripts alterados e aplicou a cena por meio do [roteiro de autoria](../src/studio/BuildCityOpening.luau). A abertura fica disponível na sessão do Studio.
+- **Validação pendente.** O usuário vai testar enquadramento, leitura, controles e ritmo em Play.
