@@ -15,17 +15,17 @@ O Rojo preserva instâncias desconhecidas nos serviços pais e gerencia os filho
 
 O servidor mantém ciclo do Olho, posição lógica do veículo, combustível, petrificação, coleta, melhorias e desfecho. O cliente representa o estado replicado e solicita interações. O servidor verifica estado da partida, proximidade e frequência das solicitações. Uma coleta só pode alterar a reserva uma vez, inclusive se dois jogadores interagirem com ela no mesmo instante.
 
-A implementação atual segue a distância ao longo da rota e move o chassi ancorado com `Model:PivotTo()`. No M5.1, evoluir a resposta de arranque, frenagem e orientação sobre essa base. Se o movimento ganhar rampas, o servidor continua determinando a distância percorrida, a parada por abertura ou tanque vazio e o gasto correspondente. A câmera, a animação de rodas e a oscilação visual da carroceria podem responder à velocidade sem alterar o chassi, os assentos ou o volume do campo.
+No capítulo, `ChapterDrive` transmite o acelerador e a direção do assento do piloto. O servidor valida o ocupante e controla arranque, frenagem e ré. `FreeDrive` ajusta o chassi ancorado ao chão com quatro sondas, verifica obstáculos ao mover e girar, e roda as malhas das rodas a partir do deslocamento. O combustível é debitado pela distância real, inclusive em ré. A abertura do Olho e o tanque vazio param o carro. A pista técnica mantém o avanço por distância com `Model:PivotTo()`.
 
 Comece com os arquivos necessários à entrega atual. Separe ciclo do Olho, veículo, combustível, proteção, coleta, rota e partida conforme surgirem responsabilidades concretas. Centralize parâmetros de balanceamento e mantenha o reinício sob responsabilidade do servidor.
 
 ## Integração da estrada com o Studio
 
-`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. A rota tem peças em `Waypoints` com nomes numéricos preenchidos com zeros. O servidor percorre essas posições em ordem de nome, mede a distância em três dimensões e orienta o veículo ao longo da estrada. A peça `Arrival` é o último ponto e seu atributo `Label` completa a mensagem de chegada. `EyeMarker` ancora o Olho no céu.
+`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. As peças em `Waypoints` marcam o traçado da estrada. Chegar de carro à área de `Arrival` no nível do posto conclui o capítulo, e o atributo `Label` completa a mensagem de chegada. `EyeMarker` ancora o Olho no céu.
 
 `Route.Resources` contém as peças `GeneratorUpgrade`, `PartialShelterVolume` e os galões em `Fuel`. Cada galão tem os atributos `FuelAmount` e `Label`. O servidor usa a posição e o tamanho do volume para calcular a proteção parcial. A reserva, os prompts e os estados dos recursos são restaurados no reinício.
 
-Ao iniciar o capítulo, `ChapterIdentity` monta a carroceria sobre o pivô do veículo, os galões sobre os pontos de coleta e a sinalização do abrigo nas bordas do volume. A geometria decorativa fica sem colisão. `ChapterSignals` desenha as silhuetas do Olho e o perímetro do campo a partir da âncora, do volume e dos atributos replicados. A autoria em Git combina o roteiro de cena `src/studio/BuildChapter01.luau` com esses módulos sincronizados pelo Rojo. Os elementos do M5 aparecem em Play.
+A carroceria importada fica em `Vehicle.Bodywork`. O roteiro `src/studio/MountChapterVehicle.luau` alinha a malha ao chassi, ancora seus componentes sem colisão, define os pivôs das rodas e posiciona `FuelFiller` sobre a tampa dourada. O servidor ancora ali o prompt de abastecimento e valida a distância até ele. Em cópias anteriores à importação, `ChapterIdentity` ainda monta a carroceria provisória. O módulo também monta os galões e a sinalização do abrigo. `ChapterSignals` desenha o Olho e o perímetro do campo a partir das âncoras e dos atributos replicados.
 
 O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pista de referência, defina o atributo booleano `UseTransportTest` no Workspace antes do playtest. O HUD carrega a configuração da cena selecionada pelo servidor.
 

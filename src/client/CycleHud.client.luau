@@ -216,6 +216,11 @@ local function render()
 	local emptySoon = fieldShort and autonomy <= 2
 	local carrying = player:GetAttribute("CarryingFuel")
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local gamepad = UserInputService.PreferredInput == Enum.PreferredInput.Gamepad
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local piloting = chapter and humanoid and humanoid.SeatPart == vehicle:FindFirstChild("DriverSeat")
+	local driveHint = if touch then "Use as setas na tela para dirigir."
+		elseif gamepad then "Dirija com o direcional." else "Dirija com WASD ou setas. Espaço para sair."
 	local refuel = if touch then "Toque em Abastecer junto ao tanque." else "Abasteça com R junto ao tanque."
 
 	eye.Text = if warning then ("Olho abre em %d s"):format(seconds)
@@ -269,9 +274,15 @@ local function render()
 	elseif warning then
 		cue.Text = if chapter then "Volte ao contorno amarelo. O campo liga na abertura."
 			else "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
+	elseif piloting then
+		cue.Text = if moving then "Solte o acelerador para parar." else driveHint
 	elseif active then
 		cue.Text = if moving then "Pare perto de um galão para coletar."
 			else "Colete combustível a pé ou volte a pilotar."
+	elseif chapter then
+		cue.Text = if touch then "Toque em Embarcar no assento do piloto."
+			elseif gamepad then "Use o botão indicado para embarcar."
+			else "Embarque com E no assento do piloto."
 	else
 		cue.Text = if touch then "Toque em Embarcar e depois em Avançar." else "Embarque com E e avance com F."
 	end
@@ -301,8 +312,7 @@ local function render()
 	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
 	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else muted
 	cargo.Text = if active and carrying then (if touch then "Galão em mãos · Abastecer no tanque" else "Galão em mãos · R junto ao tanque")
-		elseif chapter then ("Estrada · %d / %d studs"):format(vehicle:GetAttribute("Distance") or 0,
-			math.floor((vehicle:GetAttribute("RouteLength") or 0) + 0.5))
+		elseif chapter then ("Percorrido · %d studs"):format(math.floor(vehicle:GetAttribute("Distance") or 0))
 		else ""
 
 	if active and previousState then

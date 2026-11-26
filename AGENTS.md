@@ -5,4 +5,4 @@
 - Edite o Luau em `src/`. Use Studio e MCP para cena, inspeção e testes. Confirme o place pela sessão MCP antes de sincronizar ou alterar a cena.
 - M4 e M5 estão encerrados. No **M5.1 · Acabamento do primeiro capítulo**, produza e integre cenário, modelos 3D, animações, efeitos, áudio, interface e mecânicas da oficina ao viaduto. Use essa produção como referência antes de iniciar o M6.
 - Durante o M5.1, confira o build e a integração técnica no Studio. Registre no roadmap as entregas concluídas, seus resultados e limitações. O usuário fará o playtest do capítulo completo e o retorno dele orientará o balanceamento posterior.
-- Preserve alterações do usuário e confira `git status` e o diff. Registre mudanças validadas em commits locais quando o ambiente permitir. Publicação, uploads, remotos e operações destrutivas exigem autorização explícita.
+- Preserve alterações do usuário, confira `git status` e o diff e sempre faça um commit local ao concluir uma entrega com mudanças no projeto. Publicação, uploads, remotos e operações destrutivas exigem autorização explícita.

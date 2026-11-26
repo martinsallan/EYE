@@ -25,8 +25,9 @@ local driverSeat = vehicle.DriverSeat
 local passengerSeat = vehicle.PassengerSeat
 local origin = vehicle:GetPivot()
 local length, poseAt
+local freeStep, stopFreeDrive
 if chapter then
-	length, poseAt = require(script.Parent.RoadRoute)(scene.Route, origin)
+	freeStep, stopFreeDrive = require(script.Parent.FreeDrive)(vehicle, config)
 	vehicle:SetAttribute("EyeMarkerPosition", scene.Route.EyeMarker.Position)
 	vehicle:SetAttribute("Destination", scene.Route.Arrival:GetAttribute("Label"))
 else
@@ -36,14 +37,17 @@ else
 		return origin + route.Unit * distance
 	end
 	vehicle:SetAttribute("EyeMarkerPosition", scene.Route.Finish.Position + Vector3.new(0, 17, 0))
+	assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
+	vehicle:SetAttribute("RouteLength", length)
 end
-assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
-vehicle:SetAttribute("RouteLength", length)
 workspace:SetAttribute("JourneyScene", scene.Name)
 local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route, config, identity)
-if identity then
+local body = vehicle:FindFirstChild("Bodywork")
+if identity and not body then
 	identity.dressVehicle(vehicle)
 end
+local filler = body and body:FindFirstChild("FuelFiller", true)
+local refuelPoint = filler or vehicle.Chassis
 
 local field = Instance.new("Part")
 field.Name = "ProtectionVolume"
@@ -78,6 +82,9 @@ local round = 1
 local efficient = false
 local vehicleStone = 0
 local carrying = {}
+local throttle, steer = 0, 0
+local inputAt = -math.huge
+local releaseThrottle = false
 
 local restart = Instance.new("RemoteEvent")
 restart.Name = "RestartJourney"
@@ -163,8 +170,9 @@ local function createPrompt(parent, name, objectText, key, distanceLimit)
 	return prompt
 end
 
-local drive = createPrompt(driverSeat, "Drive", "Piloto · Espaço para sair", Enum.KeyCode.F, BOARD_DISTANCE)
-local deposit = createPrompt(vehicle.Chassis, "Refuel", "Tanque compartilhado", Enum.KeyCode.R, INTERACTION_DISTANCE)
+local drive = if chapter then nil
+	else createPrompt(driverSeat, "Drive", "Piloto · Espaço para sair", Enum.KeyCode.F, BOARD_DISTANCE)
+local deposit = createPrompt(refuelPoint, "Refuel", "Tanque compartilhado", Enum.KeyCode.R, INTERACTION_DISTANCE)
 deposit.ActionText = "Abastecer"
 upgrade.prompt = createPrompt(upgrade.part, "Upgrade", "Gerador do veículo", Enum.KeyCode.T, INTERACTION_DISTANCE)
 upgrade.prompt.ActionText = "Instalar eficiência"
@@ -194,8 +202,10 @@ end
 
 local function refreshControls()
 	vehicle:SetAttribute("Motion", if matchState == "Won" then "Arrived" elseif moving then "Moving" else "Stopped")
-	drive.ActionText = if moving then "Parar" else "Avançar"
-	drive.Enabled = canBoardOrDrive() and fuel > 0 and state ~= "Acordado" and driverSeat.Occupant ~= nil
+	if drive then
+		drive.ActionText = if moving then "Parar" else "Avançar"
+		drive.Enabled = canBoardOrDrive() and fuel > 0 and state ~= "Acordado" and driverSeat.Occupant ~= nil
+	end
 	for seat, prompt in boardPrompts do
 		prompt.Enabled = canBoardOrDrive() and not moving and seat.Occupant == nil
 	end
@@ -203,6 +213,13 @@ local function refreshControls()
 	showResource(upgrade, not efficient)
 	for _, pickup in pickups do
 		showResource(pickup, not pickup.used and not pickup.carrier)
+	end
+end
+
+local function stopVehicle()
+	moving = false
+	if stopFreeDrive then
+		stopFreeDrive()
 	end
 end
 
@@ -226,8 +243,13 @@ for _, seat in { driverSeat, passengerSeat } do
 	end)
 
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
-		if seat == driverSeat and not driverSeat.Occupant then
-			moving = false
+		if seat == driverSeat then
+			throttle, steer = 0, 0
+			inputAt = -math.huge
+			releaseThrottle = false
+			if not seat.Occupant then
+				stopVehicle()
+			end
 		end
 		refreshControls()
 	end)
@@ -237,8 +259,9 @@ local function canInteract(player, part)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local position = if part:IsA("Attachment") then part.WorldPosition else part.Position
 	return matchState == "Active" and humanoid and humanoid.Health > 0 and not humanoid.SeatPart
-		and root and (root.Position - part.Position).Magnitude <= INTERACTION_DISTANCE
+		and root and (root.Position - position).Magnitude <= INTERACTION_DISTANCE
 end
 
 for _, pickup in pickups do
@@ -267,7 +290,7 @@ deposit.Triggered:Connect(function(player)
 	local pickup = carrying[player]
 	if not pickup or moving or fuel >= config.TankCapacity
 		or (not chapter and fuel + pickup.amount > config.TankCapacity)
-		or not canInteract(player, vehicle.Chassis) then
+		or not canInteract(player, refuelPoint) then
 		return
 	end
 	pickup.used = true
@@ -313,13 +336,12 @@ for _, player in Players:GetPlayers() do
 	trackPlayer(player)
 end
 
-drive.Triggered:Connect(function(player)
+local function isDriver(player)
 	local occupant = driverSeat.Occupant
-	if not occupant or occupant.Health <= 0 or Players:GetPlayerFromCharacter(occupant.Parent) ~= player
-		or not canBoardOrDrive() or fuel <= 0 or state == "Acordado" then
-		return
-	end
-	moving = not moving
+	return occupant and occupant.Health > 0 and Players:GetPlayerFromCharacter(occupant.Parent) == player
+end
+
+local function startMatch()
 	if matchState == "Ready" then
 		matchState = "Active"
 		lastUpdate = workspace:GetServerTimeNow()
@@ -327,8 +349,45 @@ drive.Triggered:Connect(function(player)
 		publishPhase()
 		vehicle:SetAttribute("MatchState", matchState)
 	end
-	refreshControls()
-end)
+end
+
+if drive then
+	drive.Triggered:Connect(function(player)
+		if not isDriver(player) or not canBoardOrDrive() or fuel <= 0 or state == "Acordado" then
+			return
+		end
+		moving = not moving
+		startMatch()
+		refreshControls()
+	end)
+else
+	local input = Instance.new("RemoteEvent")
+	input.Name = "DriveInput"
+	input.OnServerEvent:Connect(function(player, requestedThrottle, requestedSteer)
+		if not isDriver(player) or not canBoardOrDrive()
+			or (requestedThrottle ~= -1 and requestedThrottle ~= 0 and requestedThrottle ~= 1)
+			or (requestedSteer ~= -1 and requestedSteer ~= 0 and requestedSteer ~= 1) then
+			return
+		end
+		local now = workspace:GetServerTimeNow()
+		if now - inputAt < 0.025 then
+			return
+		end
+		inputAt = now
+		if state == "Acordado" then
+			return
+		end
+		if releaseThrottle and requestedThrottle == 0 then
+			releaseThrottle = false
+		end
+		throttle = if releaseThrottle then 0 else requestedThrottle
+		steer = requestedSteer
+		if throttle ~= 0 and fuel > 0 then
+			startMatch()
+		end
+	end)
+	input.Parent = vehicle
+end
 
 local function publishVehicleStone()
 	vehicle:SetAttribute("VehiclePetrification", vehicleStone)
@@ -337,7 +396,7 @@ end
 
 local function finishMatch(result)
 	matchState = result
-	moving = false
+	stopVehicle()
 	phaseEnd = 0
 	publishPhase()
 	publishField()
@@ -349,6 +408,9 @@ end
 local function resetMatch()
 	matchState = "Ready"
 	moving = false
+	throttle, steer = 0, 0
+	inputAt = -math.huge
+	releaseThrottle = false
 	distance = 0
 	fuel = config.StartingFuel
 	efficient = false
@@ -364,6 +426,9 @@ local function resetMatch()
 		pickup.used = false
 	end
 	vehicle:PivotTo(origin)
+	if stopFreeDrive then
+		stopFreeDrive(true)
+	end
 	vehicle:SetAttribute("Distance", 0)
 	publishPhase()
 	publishFuel()
@@ -416,7 +481,33 @@ local function simulate(seconds)
 		if vehicleStone >= 1 then
 			finishMatch("Lost")
 		end
-	elseif moving then
+	elseif freeStep and seconds > 0 and fuel > 0 then
+		local occupant = driverSeat.Occupant
+		local freshInput = occupant and occupant.Health > 0 and lastUpdate + seconds - inputAt < 0.45
+		local step, speed = freeStep(seconds, if freshInput then throttle else 0,
+			if freshInput then steer else 0, fuel / config.FuelPerStud)
+		if step > 0 then
+			distance += step
+			fuel = math.max(0, fuel - step * config.FuelPerStud)
+			vehicle:SetAttribute("Distance", math.floor(distance * 10) / 10)
+			publishFuel()
+			local arrival = scene.Route.Arrival
+			local offset = arrival.CFrame:PointToObjectSpace(vehicle:GetPivot().Position)
+			if math.abs(offset.X) <= arrival.Size.X / 2 and math.abs(offset.Y) <= 4 and math.abs(offset.Z) <= 7 then
+				finishMatch("Won")
+				return
+			end
+		end
+		if fuel <= 1e-5 then
+			fuel = 0
+			publishFuel()
+			stopVehicle()
+			refreshControls()
+		elseif moving ~= (speed ~= 0) then
+			moving = speed ~= 0
+			refreshControls()
+		end
+	elseif moving and not freeStep then
 		local step = math.min(config.VehicleSpeed * seconds, length - distance, fuel / config.FuelPerStud)
 		distance += step
 		fuel = math.max(0, fuel - step * config.FuelPerStud)
@@ -439,7 +530,9 @@ local function advancePhase()
 	elseif state == "Despertando" then
 		state = "Acordado"
 		phaseEnd += config.AwakeSeconds
-		moving = false
+		stopVehicle()
+		throttle, steer = 0, 0
+		releaseThrottle = true
 	else
 		state = "Adormecido"
 		phaseEnd += config.SleepSeconds

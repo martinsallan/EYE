@@ -24,6 +24,8 @@ rojo build --output build/EYE-code.rbxlx
 4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Na produção do M5.1, confira o build e a integração via MCP no Studio.
 5. Revise o console, `git status --short` e `git diff`. Registre as entregas concluídas no [roadmap](docs/ROADMAP.md). O usuário conduz o playtest após integrar o capítulo inteiro.
 
+No capítulo, embarque no assento do piloto com **E** e dirija com **WASD** ou as setas. Solte o acelerador para frear, use **S** para dar ré e **Espaço** para desembarcar. O direcional do controle e os botões na tela também aceitam comandos de direção. Para abastecer, leve o galão até a tampa dourada na traseira.
+
 ## Reproduzir o teste de transporte
 
 O primeiro capítulo é a cena padrão. A pista técnica permite isolar o transporte em um ensaio específico. Para selecioná-la, defina o atributo booleano `UseTransportTest` como `true` no Workspace antes de iniciar. Remova o atributo ou defina-o como `false` para voltar ao capítulo.
@@ -48,6 +50,8 @@ No EYE, procure `Workspace.TheEyeTransportTest` antes de montar a cena. Se o mod
 ## Backup e restauração
 
 O M4 registra a autoria da cena no Git em [BuildChapter01.luau](src/studio/BuildChapter01.luau), fora das pastas sincronizadas pelo Rojo. Para reconstruí-la, confirme o EYE pelo MCP e execute o arquivo no modo Edit do Studio com `TheEyeTransportTest` presente. O roteiro clona o veículo da pista técnica e cria `TheEyeChapter01` uma vez.
+
+Para montar a carroceria do M5.1 no EYE, importe [eye-salvage-car.glb](assets/vehicles/eye-salvage-car.glb) como um modelo em escala Stud, com o pivô na origem da cena. Execute [MountChapterVehicle.luau](src/studio/MountChapterVehicle.luau) em Edit após confirmar o place via MCP. O modelo montado fica em `TheEyeChapter01.Vehicle.Bodywork`.
 
 Capture uma cópia `.rbxl` em `assets/places/` sempre que uma mudança relevante depender de cenário, terreno, iluminação ou outros dados do Studio. Para o place na Roblox, use **Arquivo → Baixar uma cópia**. Para uma sessão local, use o comando de salvar em arquivo. Referencie o nome da cópia e o commit de código correspondente ao registrar o marco. Exporte separadamente modelos próprios reutilizáveis em `.rbxm` ou `.rbxmx` sob `assets/` e preserve seus arquivos-fonte de modelagem. Ao incorporar um asset externo, registre ID, origem, versão ou data, licença e dependências junto ao asset. Guarde uma cópia recuperável da geometria quando ela estiver disponível.
 

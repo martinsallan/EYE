@@ -1,0 +1,137 @@
+local GROUND_CLEARANCE = 0.55
+local WHEEL_RADIUS = 1.24
+local HULL_SIZE = Vector3.new(8.15, 2.45, 8.9)
+local HULL_OFFSET = CFrame.new(0, 1.58, 0)
+local CONTACTS = {
+	Vector3.new(-3.6, 0, -2.82),
+	Vector3.new(3.6, 0, -2.82),
+	Vector3.new(-3.6, 0, 2.82),
+	Vector3.new(3.6, 0, 2.82),
+}
+
+return function(vehicle, config)
+	local cast = RaycastParams.new()
+	cast.RespectCanCollide = true
+	local overlap = OverlapParams.new()
+	overlap.RespectCanCollide = true
+	local function filterOccupants()
+		local excluded = { vehicle }
+		for _, seat in { vehicle.DriverSeat, vehicle.PassengerSeat } do
+			if seat.Occupant then
+				table.insert(excluded, seat.Occupant.Parent)
+			end
+		end
+		cast.FilterDescendantsInstances = excluded
+		overlap.FilterDescendantsInstances = excluded
+	end
+	vehicle.DriverSeat:GetPropertyChangedSignal("Occupant"):Connect(filterOccupants)
+	vehicle.PassengerSeat:GetPropertyChangedSignal("Occupant"):Connect(filterOccupants)
+	filterOccupants()
+
+	local hull = Instance.new("Part")
+	hull.Name = "DriveClearance"
+	hull.Size = HULL_SIZE
+	hull.CFrame = vehicle:GetPivot() * HULL_OFFSET
+	hull.Transparency = 1
+	hull.Anchored = true
+	hull.CanCollide = false
+	hull.CanTouch = false
+	hull.CanQuery = false
+	hull.Parent = vehicle
+
+	local wheels = {}
+	local body = vehicle:FindFirstChild("Bodywork")
+	if body then
+		for _, wheel in body:GetChildren() do
+			if wheel:IsA("Model") and wheel:GetAttribute("Wheel") then
+				wheels[wheel] = vehicle:GetPivot():ToObjectSpace(wheel:GetPivot())
+			end
+		end
+	end
+	local speed = 0
+	local roll = 0
+
+	local function poseWheels(steering)
+		local frame = vehicle:GetPivot()
+		for wheel, rest in wheels do
+			local yaw = if rest.Z < 0 then -steering * math.rad(28) else 0
+			wheel:PivotTo(frame * rest * CFrame.Angles(0, yaw, 0) * CFrame.Angles(roll, 0, 0))
+		end
+	end
+
+	local function supportedPose(current, heading, position)
+		local contacts = {}
+		for index, contact in CONTACTS do
+			local point = position + heading:VectorToWorldSpace(contact)
+			local expectedGround = current:PointToWorldSpace(contact - Vector3.yAxis * GROUND_CLEARANCE).Y
+			local start = Vector3.new(point.X, expectedGround + 1.2, point.Z)
+			local result = workspace:Raycast(start, -Vector3.yAxis * 2.65, cast)
+			if not result or result.Normal.Y < 0.65 then
+				return nil
+			end
+			contacts[index] = result.Position
+		end
+		local front = (contacts[1] + contacts[2]) / 2
+		local rear = (contacts[3] + contacts[4]) / 2
+		local right = (contacts[2] + contacts[4] - contacts[1] - contacts[3]) / 2
+		local forward = front - rear
+		local up = right:Cross(forward).Unit
+		if up.Y < 0.83 then
+			return nil
+		end
+		-- Keep the proposed X/Z. Adding the surface normal would shift the car
+		-- downhill on every tick, even with the throttle held uphill.
+		local center = (front + rear) / 2 + Vector3.yAxis * (GROUND_CLEARANCE / up.Y)
+		return CFrame.lookAlong(center, forward, up)
+	end
+
+	local function step(seconds, throttle, steering, maxDistance)
+		seconds = math.min(seconds, 0.1)
+		local target = throttle * config.VehicleSpeed * (if throttle < 0 then config.ReverseSpeedRatio else 1)
+		local accelerating = math.abs(target) > math.abs(speed) and target * speed >= 0
+		local rate = if accelerating then config.DriveAcceleration else config.DriveBraking
+		speed += math.clamp(target - speed, -rate * seconds, rate * seconds)
+		local travel = math.min(math.abs(speed) * seconds, maxDistance)
+		if travel <= 1e-5 then
+			return 0, speed
+		end
+
+		local current = vehicle:GetPivot()
+		local flat = Vector3.new(current.LookVector.X, 0, current.LookVector.Z).Unit
+		local turn = -steering * math.sign(speed) * travel * config.DriveTurnPerStud
+		local heading = CFrame.lookAlong(current.Position, flat) * CFrame.Angles(0, turn, 0)
+		local position = current.Position + heading.LookVector * (math.sign(speed) * travel)
+		local targetPose = supportedPose(current, heading, position)
+		if targetPose then
+			local delta = targetPose.Position - current.Position
+			if delta.Magnitude > maxDistance then
+				targetPose = current:Lerp(targetPose, maxDistance / delta.Magnitude)
+				delta = targetPose.Position - current.Position
+			end
+			hull.CFrame = targetPose * HULL_OFFSET
+			local hit = workspace:Blockcast(current * HULL_OFFSET, HULL_SIZE, delta, cast)
+			local clear = not hit and #workspace:GetPartsInPart(hull, overlap) == 0
+			hull.CFrame = current * HULL_OFFSET
+			if clear then
+				vehicle:PivotTo(targetPose)
+				roll = (roll - math.sign(speed) * delta.Magnitude / WHEEL_RADIUS) % (2 * math.pi)
+				poseWheels(steering)
+				return delta.Magnitude, speed
+			end
+		end
+
+		speed = 0
+		poseWheels(0)
+		return 0, speed
+	end
+
+	local function stop(reset)
+		speed = 0
+		if reset then
+			roll = 0
+		end
+		poseWheels(0)
+	end
+
+	return step, stop
+end
