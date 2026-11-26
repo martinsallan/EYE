@@ -10,6 +10,7 @@ if not scene then
 end
 local vehicle = scene:WaitForChild("Vehicle")
 local restart = vehicle:WaitForChild("RestartJourney")
+local fieldVolume = vehicle:WaitForChild("ProtectionVolume")
 local palette = {
 	Adormecido = Color3.fromRGB(133, 194, 255),
 	Despertando = Color3.fromRGB(255, 207, 110),
@@ -17,6 +18,14 @@ local palette = {
 }
 local mint = Color3.fromRGB(92, 245, 212)
 local light = Color3.fromRGB(229, 235, 245)
+
+local returnBoundary = Instance.new("SelectionBox")
+returnBoundary.Name = "ReturnBoundary"
+returnBoundary.Adornee = fieldVolume
+returnBoundary.SurfaceTransparency = 1
+returnBoundary.LineThickness = 0.035
+returnBoundary.Visible = false
+returnBoundary.Parent = fieldVolume
 
 local eyeAnchor = Instance.new("Attachment")
 eyeAnchor.Name = "EyeMarkerAnchor"
@@ -58,7 +67,7 @@ local panel = Instance.new("Frame")
 panel.Name = "CyclePanel"
 panel.AnchorPoint = Vector2.new(1, 0)
 panel.Position = UDim2.new(1, -12, 0, 12)
-panel.Size = UDim2.new(1, -24, 0, 188)
+panel.Size = UDim2.new(1, -24, 0, 205)
 panel.BackgroundColor3 = Color3.fromRGB(17, 23, 33)
 panel.Parent = gui
 local widthLimit = Instance.new("UISizeConstraint")
@@ -86,16 +95,18 @@ local function label(name, y, height, size, font)
 end
 
 local eye = label("EyeState", 8, 24, 19, Enum.Font.GothamBold)
-local cue = label("Cue", 34, 19, 14, Enum.Font.GothamMedium)
-local tank = label("Fuel", 60, 19, 14, Enum.Font.GothamMedium)
-local field = label("Field", 91, 19, 14, Enum.Font.GothamMedium)
-local exposure = label("Exposure", 116, 19, 14, Enum.Font.GothamBold)
-local condition = label("VehicleCondition", 138, 19, 14, Enum.Font.GothamMedium)
-local cargo = label("Cargo", 160, 19, 14, Enum.Font.GothamMedium)
+local cue = label("Cue", 35, 35, 14, Enum.Font.GothamMedium)
+cue.TextWrapped = true
+cue.TextYAlignment = Enum.TextYAlignment.Top
+local tank = label("Fuel", 77, 19, 14, Enum.Font.GothamMedium)
+local field = label("Field", 108, 19, 14, Enum.Font.GothamBold)
+local exposure = label("Exposure", 133, 19, 14, Enum.Font.GothamMedium)
+local condition = label("VehicleCondition", 155, 19, 14, Enum.Font.GothamMedium)
+local cargo = label("Cargo", 177, 19, 14, Enum.Font.GothamMedium)
 
 local retry = Instance.new("TextButton")
 retry.Name = "Restart"
-retry.Position = UDim2.fromOffset(14, 189)
+retry.Position = UDim2.fromOffset(14, 206)
 retry.Size = UDim2.new(1, -28, 0, 34)
 retry.BackgroundColor3 = mint
 retry.TextColor3 = panel.BackgroundColor3
@@ -110,7 +121,7 @@ end)
 
 local track = Instance.new("Frame")
 track.Name = "FuelTrack"
-track.Position = UDim2.fromOffset(14, 81)
+track.Position = UDim2.fromOffset(14, 98)
 track.Size = UDim2.new(1, -28, 0, 5)
 track.BorderSizePixel = 0
 track.BackgroundColor3 = Color3.fromRGB(54, 65, 81)
@@ -127,20 +138,44 @@ alert.Volume = 0.65
 alert.Parent = SoundService
 
 local previousState
+local previousFieldActive
+local previousUrgent
+
+local function playAlert(speed)
+	alert:Stop()
+	alert.PlaybackSpeed = speed
+	alert:Play()
+end
+
 local function render()
 	local state = vehicle:GetAttribute("EyeState") or "Adormecido"
 	local deadline = vehicle:GetAttribute("PhaseEnd") or 0
 	local match = vehicle:GetAttribute("MatchState")
-	local seconds = math.max(0, math.ceil(deadline - workspace:GetServerTimeNow()))
+	local active = match == "Active"
+	local now = workspace:GetServerTimeNow()
+	local remaining = math.max(0, deadline - now)
+	local seconds = math.ceil(remaining)
 	local fuel = vehicle:GetAttribute("Fuel") or config.StartingFuel
 	local rate = vehicle:GetAttribute("FieldFuelRate") or config.FieldFuelPerSecond
+	local autonomy = fuel / rate
 	local fieldActive = vehicle:GetAttribute("FieldActive")
 	local character = player.Character
 	local exposureState = character and character:GetAttribute("Exposure")
 	local vehicleStone = vehicle:GetAttribute("VehiclePetrification") or 0
 	local petrification = character and character:GetAttribute("Petrification") or 0
+	local moving = vehicle:GetAttribute("Motion") == "Moving"
+	local warning = active and state == "Despertando"
+	local awake = active and state == "Acordado"
+	local shortAtOpening = warning and fuel > 0 and autonomy < config.AwakeSeconds
+	local fieldShort = awake and fieldActive and autonomy < remaining
+	local urgent = warning and remaining <= 2
+	local emptySoon = fieldShort and autonomy <= 2
+	local carrying = player:GetAttribute("CarryingFuel")
 
-	eye.Text = "Olho · " .. state
+	eye.Text = if warning then ("Olho abre em %d s"):format(seconds)
+		elseif awake then ("Olho fecha em %d s"):format(seconds)
+		elseif active then ("Olho dorme · Aviso em %d s"):format(seconds)
+		else "Olho · " .. state
 	eye.TextColor3 = palette[state]
 	border.Color = palette[state]
 	local markerPosition = vehicle:GetAttribute("EyeMarkerPosition")
@@ -149,50 +184,78 @@ local function render()
 		eyeAnchor.WorldPosition = markerPosition
 	end
 	lid.BackgroundColor3 = palette[state]
-	lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54 elseif state == "Despertando" then 24 else 5)
+	local warningProgress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
+	lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54
+		elseif warning then 10 + 32 * warningProgress else 5)
+	lid.BackgroundTransparency = if urgent then 0.18 + 0.18 * math.sin(now * 12) else 0
 	pupil.Visible = state ~= "Adormecido"
+	returnBoundary.Visible = warning or (awake and not fieldActive)
+	returnBoundary.Color3 = if fuel == 0 then palette.Acordado else palette.Despertando
+
 	local ended = match == "Won" or match == "Lost"
 	retry.Visible = ended
-	panel.Size = UDim2.new(1, -24, 0, if ended then 233 else 188)
+	panel.Size = UDim2.new(1, -24, 0, if ended then 250 else 205)
 	if match == "Won" then
 		cue.Text = "Vitória! Você chegou à Torre do Eclipse."
 	elseif match == "Lost" then
 		cue.Text = "Derrota. O veículo petrificou por completo."
 	elseif match == "Resetting" then
 		cue.Text = "Reiniciando a partida…"
-	elseif state == "Despertando" then
-		cue.Text = ("O Olho abre em %ds. Volte ao veículo."):format(seconds)
-	elseif state == "Acordado" then
-		cue.Text = ("O Olho está aberto por mais %ds."):format(seconds)
-	elseif deadline > 0 then
-		cue.Text = ("O Olho desperta em %ds."):format(seconds)
+	elseif awake and not fieldActive then
+		cue.Text = "Leve um galão ao tanque e abasteça com R para religar o campo."
+	elseif fieldShort then
+		cue.Text = "A reserva acaba antes de o Olho fechar. Abasteça com R."
+	elseif awake then
+		cue.Text = "Proteção dentro do contorno verde. Avance quando o Olho fechar."
+	elseif active and fuel == 0 then
+		cue.Text = "Leve um galão ao tanque e abasteça com R."
+	elseif warning then
+		cue.Text = "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
+	elseif active then
+		cue.Text = if moving then "Avistou um galão? Pare com F para coletar."
+			else "Colete combustível a pé ou retome com F."
 	else
 		cue.Text = "Embarque com E e avance com F."
 	end
 
-	tank.Text = ("Reserva %.1f%%  ·  Campo por até %.1fs"):format(100 * fuel / config.TankCapacity, fuel / rate)
+	tank.Text = ("Reserva %.1f%%  ·  Campo por até %.1f s"):format(100 * fuel / config.TankCapacity, autonomy)
 	reserve.Size = UDim2.fromScale(fuel / config.TankCapacity, 1)
-	reserve.BackgroundColor3 = if fuel <= 20 then palette.Acordado else mint
-	field.Text = if fieldActive then "Campo ativo · Veículo parado"
-		elseif fuel == 0 then "Campo indisponível · Tanque vazio" else "Campo desligado"
-	field.TextColor3 = if fieldActive then mint else light
+	reserve.BackgroundColor3 = if fuel == 0 or emptySoon then palette.Acordado
+		elseif fieldShort or shortAtOpening or fuel <= 20 then palette.Despertando else mint
+	local recovering = awake and fieldActive and vehicleStone > 0
+	field.Text = if fieldShort then ("Campo cai em %.1f s"):format(autonomy)
+		elseif recovering then "Campo restaurado · Veículo parado"
+		elseif fieldActive then "Campo ativo · Veículo parado"
+		elseif fuel == 0 then "Campo sem energia · Tanque vazio"
+		elseif shortAtOpening then ("Campo cobre %.1f de %g s"):format(autonomy, config.AwakeSeconds)
+		elseif warning then "Campo em espera" else "Campo desligado"
+	field.TextColor3 = if fuel == 0 or emptySoon then palette.Acordado
+		elseif fieldShort or shortAtOpening then palette.Despertando elseif fieldActive then mint else light
 	local protection = if exposureState == "Field" then "Campo"
 		elseif exposureState == "Shelter" then "Abrigo parcial"
 		elseif exposureState == "Open" then "Exposição!" else "Avatar"
 	exposure.Text = ("%s  ·  Petrificação %d%%"):format(protection, math.floor(petrification * 100))
 	exposure.TextColor3 = if exposureState == "Open" then palette.Acordado
 		elseif exposureState == "Shelter" then palette.Despertando else light
-	condition.Text = ("Veículo %d%% petrificado  ·  Gerador %s"):format(
-		math.floor(vehicleStone * 100), if rate < config.FieldFuelPerSecond then "eficiente" else "padrão")
-	condition.TextColor3 = if vehicleStone > 0 then palette.Despertando else light
-	cargo.Text = if player:GetAttribute("CarryingFuel") then "Galão em mãos · R para abastecer"
-		elseif match == "Active" then "Q coletar  ·  T instalar melhoria" else ""
+	local conditionText = if recovering then "recuperando"
+		elseif awake and not fieldActive then "petrificando"
+		elseif rate < config.FieldFuelPerSecond then "gerador eficiente" else "gerador padrão"
+	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
+	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else light
+	cargo.Text = if active and carrying then "Galão em mãos · R junto ao tanque" else ""
 
-	if previousState ~= state and state ~= "Adormecido" then
-		alert.PlaybackSpeed = if state == "Despertando" then 0.85 else 0.55
-		alert:Play()
+	if active then
+		if previousState ~= state then
+			playAlert(if warning then 0.85 elseif awake then 0.55 else 1.2)
+		elseif awake and previousFieldActive ~= fieldActive then
+			playAlert(if fieldActive then 1.35 else 0.65)
+		elseif urgent and not previousUrgent then
+			playAlert(1.05)
+		end
 	end
 	previousState = state
+	previousFieldActive = fieldActive
+	previousUrgent = urgent
 end
 
 while gui.Parent do

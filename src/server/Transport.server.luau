@@ -21,7 +21,8 @@ local route = scene.Route.Finish.Position - scene.Route.Start.Position
 local length = route.Magnitude
 assert(length > 0, "A rota de teste precisa ter comprimento positivo.")
 vehicle:SetAttribute("EyeMarkerPosition", scene.Route.Finish.Position + Vector3.new(0, 17, 0))
-local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route)
+local pickups, upgrade, shelter = require(script.Parent.RouteProps)(scene.Route,
+	100 * config.FuelPickupAmount / config.TankCapacity)
 
 local field = Instance.new("Part")
 field.Name = "ProtectionVolume"

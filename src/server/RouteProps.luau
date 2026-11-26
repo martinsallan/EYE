@@ -33,7 +33,7 @@ local function sign(part, title)
 	return billboard
 end
 
-return function(route)
+return function(route, fuelPickupPercent)
 	local start = route.Start.Position
 	local finish = route.Finish.Position
 	local side = (finish - start).Unit:Cross(Vector3.yAxis)
@@ -45,7 +45,7 @@ return function(route)
 		local offset = if index == 1 then 9 else -9
 		local part = marker(props, "Fuel" .. index, start:Lerp(finish, fraction) + side * offset + Vector3.yAxis * 1.5,
 			Vector3.new(2, 3, 2), Color3.fromRGB(255, 207, 110))
-		pickups[index] = { part = part, sign = sign(part, "Combustível") }
+		pickups[index] = { part = part, sign = sign(part, ("Galão · +%g%%"):format(fuelPickupPercent)) }
 	end
 
 	local generator = marker(props, "GeneratorUpgrade", start:Lerp(finish, 0.4) - side * 9 + Vector3.yAxis * 1.5,
