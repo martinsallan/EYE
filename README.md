@@ -61,7 +61,7 @@ Com o bairro montado, execute [BuildCityInteriors.luau](src/studio/BuildCityInte
 
 Execute [OrganizeCityAssets.luau](src/studio/OrganizeCityAssets.luau) em Edit depois dos interiores para agrupar as peças em modelos. As luminárias individuais ficam em `CityOpening.Ruas e calçadas.Luminárias`. Para reposicionar um objeto composto, selecione o modelo correspondente no Explorer.
 
-Por fim, execute [FixCitySurfaceOverlaps.luau](src/studio/FixCitySurfaceOverlaps.luau) em Edit para acertar as junções das peças do bairro e as emendas da pista na saída.
+Execute [FixCitySurfaceOverlaps.luau](src/studio/FixCitySurfaceOverlaps.luau) em Edit para acertar as junções das peças do bairro e as emendas da pista na saída. Depois execute [ScaleOpeningCity.luau](src/studio/ScaleOpeningCity.luau) para aplicar a escala de 130%, alargar a avenida e alinhar o spawn e a câmera à casa ampliada.
 
 Capture uma cópia `.rbxl` em `assets/places/` sempre que uma mudança relevante depender de cenário, terreno, iluminação ou outros dados do Studio. Para o place na Roblox, use **Arquivo → Baixar uma cópia**. Para uma sessão local, use o comando de salvar em arquivo. Referencie o nome da cópia e o commit de código correspondente ao registrar o marco. Exporte separadamente modelos próprios reutilizáveis em `.rbxm` ou `.rbxmx` sob `assets/` e preserve seus arquivos-fonte de modelagem. Ao incorporar um asset externo, registre ID, origem, versão ou data, licença e dependências junto ao asset. Guarde uma cópia recuperável da geometria quando ela estiver disponível.
 
