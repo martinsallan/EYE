@@ -128,3 +128,4 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 
 - **Apresentação.** O capítulo recebeu luz de entardecer fria, bruma com densidade moderada e quatro luzes de serviço âmbar. Vinte e oito pontos entre a cidade e o viaduto emitem poeira suspensa e fios de poeira que acompanham o vento.
 - **Integração.** O Studio confirmou os 56 emissores e as quatro luzes em Edit. A regulagem foi clareada após a primeira inspeção para recuperar a leitura do asfalto. O acompanhamento das rajadas durante a condução fica para o playtest.
+- **Revisão do vento.** Os emissores arredondados deram lugar a fios de 10 a 22 studs com pontas suaves, animados localmente na direção do vento. A montagem confirmou as 28 zonas e o deslocamento da geometria em Edit. A percepção do efeito em movimento fica para o playtest.

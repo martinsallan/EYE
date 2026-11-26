@@ -5,8 +5,32 @@ local scene = workspace.TheEyeChapter01
 local landscape = scene.Landscape
 local terrainState = landscape:FindFirstChild("TerrainAuthoring")
 assert(terrainState and terrainState:GetAttribute("Ready"), "Monte primeiro o terreno do capítulo.")
-if landscape:FindFirstChild("Atmosfera do capítulo") then
-	return "A atmosfera do capítulo já está instalada."
+local CollectionService = game:GetService("CollectionService")
+local function markWindZone(zone, intensity)
+	zone:SetAttribute("WindIntensity", intensity)
+	CollectionService:AddTag(zone, "ChapterWindZone")
+end
+
+local existing = landscape:FindFirstChild("Atmosfera do capítulo")
+if existing then
+	local count = 0
+	for _, zone in existing["Vento e poeira"]:GetChildren() do
+		if zone:IsA("BasePart") then
+			local roundStreak = zone:FindFirstChild("Fios de poeira")
+			local intensity = if roundStreak and roundStreak:IsA("ParticleEmitter") then roundStreak.Rate / 2.6
+				else zone:GetAttribute("WindIntensity") or 1
+			markWindZone(zone, intensity)
+			for _, name in { "Fios de poeira", "Poeira suspensa" } do
+				local emitter = zone:FindFirstChild(name)
+				if emitter and emitter:IsA("ParticleEmitter") then
+					emitter.Enabled = false
+					emitter:Clear()
+				end
+			end
+			count += 1
+		end
+	end
+	return { windZones = count, lightingPreserved = true }
 end
 
 local Lighting = game:GetService("Lighting")
@@ -56,41 +80,6 @@ local function groundAt(position)
 	return if hit then hit.Position else nil
 end
 
-local function createEmitter(source, isStreak, intensity)
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Name = if isStreak then "Fios de poeira" else "Poeira suspensa"
-	emitter.Texture = "rbxasset://textures/particles/smoke_main.dds"
-	emitter.Shape = Enum.ParticleEmitterShape.Box
-	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	emitter.EmissionDirection = Enum.NormalId.Front
-	emitter.Orientation = if isStreak then Enum.ParticleOrientation.VelocityParallel
-		else Enum.ParticleOrientation.FacingCamera
-	emitter.Rate = (if isStreak then 2.6 else 1.5) * intensity
-	emitter.Speed = if isStreak then NumberRange.new(16, 29) else NumberRange.new(7, 15)
-	emitter.Lifetime = if isStreak then NumberRange.new(0.85, 1.65) else NumberRange.new(1.8, 3.1)
-	emitter.SpreadAngle = if isStreak then Vector2.new(5, 9) else Vector2.new(9, 16)
-	emitter.Drag = if isStreak then 0.45 else 0.9
-	emitter.WindAffectsDrag = true
-	emitter.Acceleration = windDirection * (if isStreak then 3 else 1.5) + Vector3.yAxis * 0.55
-	emitter.LightInfluence = 0.28
-	emitter.LightEmission = 0.045
-	emitter.Color = if isStreak then ColorSequence.new(Color3.fromRGB(167, 170, 182), Color3.fromRGB(122, 132, 150))
-		else ColorSequence.new(Color3.fromRGB(152, 143, 132), Color3.fromRGB(137, 130, 128))
-	emitter.Size = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, if isStreak then 0.55 else 1.6),
-		NumberSequenceKeypoint.new(0.35, if isStreak then 1.25 else 4.2),
-		NumberSequenceKeypoint.new(1, if isStreak then 1.65 else 6.55),
-	})
-	emitter.Squash = NumberSequence.new(if isStreak then -0.78 else 0.22)
-	emitter.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 1),
-		NumberSequenceKeypoint.new(0.2, if isStreak then 0.49 else 0.74),
-		NumberSequenceKeypoint.new(0.56, if isStreak then 0.68 else 0.85),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	emitter.Parent = source
-end
-
 local count = 0
 local function windAt(position, height, width, intensity)
 	local ground = groundAt(position)
@@ -108,8 +97,7 @@ local function windAt(position, height, width, intensity)
 	gust.Transparency = 1
 	gust.Size = Vector3.new(width, 1.65, 11)
 	gust.CFrame = CFrame.lookAlong(ground + Vector3.yAxis * height, windDirection)
-	createEmitter(gust, false, intensity)
-	createEmitter(gust, true, intensity)
+	markWindZone(gust, intensity)
 	gust.Parent = windZones
 end
 
