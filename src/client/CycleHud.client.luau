@@ -34,41 +34,54 @@ returnBoundary.LineThickness = 0.035
 returnBoundary.Visible = false
 returnBoundary.Parent = fieldVolume
 
-local eyeAnchor = Instance.new("Attachment")
-eyeAnchor.Name = "EyeMarkerAnchor"
-eyeAnchor.Parent = workspace.Terrain
-
-local eyeMarker = Instance.new("BillboardGui")
-eyeMarker.Name = "EyeMarker"
-eyeMarker.Adornee = eyeAnchor
-eyeMarker.Size = UDim2.fromOffset(124, 64)
-eyeMarker.MaxDistance = if chapter then 2500 else 200
-eyeMarker.LightInfluence = 0
-eyeMarker.Parent = eyeAnchor
-
-local lid = Instance.new("Frame")
-lid.AnchorPoint = Vector2.new(0.5, 0.5)
-lid.Position = UDim2.fromScale(0.5, 0.5)
-lid.ClipsDescendants = true
-lid.Parent = eyeMarker
-local lidCorners = Instance.new("UICorner")
-lidCorners.CornerRadius = UDim.new(0.5, 0)
-lidCorners.Parent = lid
-
-local pupil = Instance.new("Frame")
-pupil.AnchorPoint = Vector2.new(0.5, 0.5)
-pupil.Position = UDim2.fromScale(0.5, 0.5)
-pupil.Size = UDim2.fromOffset(26, 40)
-pupil.BackgroundColor3 = Color3.fromRGB(17, 23, 33)
-pupil.Parent = lid
-local pupilCorners = Instance.new("UICorner")
-pupilCorners.CornerRadius = UDim.new(0.5, 0)
-pupilCorners.Parent = pupil
-local drawEye, drawField
+local drawField, drawReferenceEye
 if chapterSignals then
-	lid.Visible = false
-	drawEye = chapterSignals.eyeAppearance(eyeMarker)
 	drawField = chapterSignals.fieldAppearance(fieldVolume)
+	task.spawn(require(script.Parent.ColossalEye), scene, vehicle, config)
+else
+	local eyeAnchor = Instance.new("Attachment")
+	eyeAnchor.Name = "EyeMarkerAnchor"
+	eyeAnchor.Parent = workspace.Terrain
+
+	local eyeMarker = Instance.new("BillboardGui")
+	eyeMarker.Name = "EyeMarker"
+	eyeMarker.Adornee = eyeAnchor
+	eyeMarker.Size = UDim2.fromOffset(124, 64)
+	eyeMarker.MaxDistance = 200
+	eyeMarker.LightInfluence = 0
+	eyeMarker.Parent = eyeAnchor
+
+	local lid = Instance.new("Frame")
+	lid.AnchorPoint = Vector2.new(0.5, 0.5)
+	lid.Position = UDim2.fromScale(0.5, 0.5)
+	lid.ClipsDescendants = true
+	lid.Parent = eyeMarker
+	local lidCorners = Instance.new("UICorner")
+	lidCorners.CornerRadius = UDim.new(0.5, 0)
+	lidCorners.Parent = lid
+
+	local pupil = Instance.new("Frame")
+	pupil.AnchorPoint = Vector2.new(0.5, 0.5)
+	pupil.Position = UDim2.fromScale(0.5, 0.5)
+	pupil.Size = UDim2.fromOffset(26, 40)
+	pupil.BackgroundColor3 = Color3.fromRGB(17, 23, 33)
+	pupil.Parent = lid
+	local pupilCorners = Instance.new("UICorner")
+	pupilCorners.CornerRadius = UDim.new(0.5, 0)
+	pupilCorners.Parent = pupil
+
+	drawReferenceEye = function(state, warning, progress, pulse)
+		local position = vehicle:GetAttribute("EyeMarkerPosition")
+		eyeMarker.Enabled = position ~= nil
+		if position then
+			eyeAnchor.WorldPosition = position
+		end
+		lid.BackgroundColor3 = palette[state]
+		lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54
+			elseif warning then 10 + 32 * progress else 5)
+		lid.BackgroundTransparency = 0.36 * pulse
+		pupil.Visible = state ~= "Adormecido"
+	end
 end
 
 local gui = Instance.new("ScreenGui")
@@ -229,23 +242,13 @@ local function render()
 		else "Olho · " .. state
 	eye.TextColor3 = palette[state]
 	border.Color = palette[state]
-	local markerPosition = vehicle:GetAttribute("EyeMarkerPosition")
-	eyeMarker.Enabled = markerPosition ~= nil
-	if markerPosition then
-		eyeAnchor.WorldPosition = markerPosition
-	end
-	local warningProgress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
-	local pulse = if urgent then 0.5 + 0.5 * math.sin(now * 12) else 0
-	if drawEye then
-		drawEye(state, warningProgress, pulse, markerPosition)
+	if drawField then
 		drawField(warning or awake, awake and fieldActive,
 			if fieldActive then mint elseif fuel == 0 then palette.Acordado else palette.Despertando)
 	else
-		lid.BackgroundColor3 = palette[state]
-		lid.Size = UDim2.fromOffset(116, if state == "Acordado" then 54
-			elseif warning then 10 + 32 * warningProgress else 5)
-		lid.BackgroundTransparency = 0.36 * pulse
-		pupil.Visible = state ~= "Adormecido"
+		local progress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
+		local pulse = if urgent then 0.5 + 0.5 * math.sin(now * 12) else 0
+		drawReferenceEye(state, warning, progress, pulse)
 		returnBoundary.Visible = warning or (awake and not fieldActive)
 		returnBoundary.Color3 = if fuel == 0 then palette.Acordado else palette.Despertando
 	end

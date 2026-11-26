@@ -28,7 +28,6 @@ local length, poseAt
 local freeStep, stopFreeDrive
 if chapter then
 	freeStep, stopFreeDrive = require(script.Parent.FreeDrive)(vehicle, config)
-	vehicle:SetAttribute("EyeMarkerPosition", scene.Route.EyeMarker.Position)
 	vehicle:SetAttribute("Destination", scene.Route.Arrival:GetAttribute("Label"))
 else
 	local route = scene.Route.Finish.Position - scene.Route.Start.Position

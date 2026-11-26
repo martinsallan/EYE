@@ -21,11 +21,13 @@ Comece com os arquivos necessários à entrega atual. Separe ciclo do Olho, veí
 
 ## Integração da estrada com o Studio
 
-`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. As peças em `Waypoints` marcam o traçado da estrada. Chegar de carro à área de `Arrival` no nível do posto conclui o capítulo, e o atributo `Label` completa a mensagem de chegada. `EyeMarker` ancora o Olho no céu.
+`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. As peças em `Waypoints` marcam o traçado da estrada. Chegar de carro à área de `Arrival` no nível do posto conclui o capítulo, e o atributo `Label` completa a mensagem de chegada. O roteiro de autoria usa `EyeMarker` como referência para posicionar `Route.ColossalEye` no céu.
 
 `Route.Resources` contém as peças `GeneratorUpgrade`, `PartialShelterVolume` e os galões em `Fuel`. Cada galão tem os atributos `FuelAmount` e `Label`. O servidor usa a posição e o tamanho do volume para calcular a proteção parcial. A reserva, os prompts e os estados dos recursos são restaurados no reinício.
 
-A carroceria importada fica em `Vehicle.Bodywork`. O roteiro `src/studio/MountChapterVehicle.luau` alinha a malha ao chassi, ancora seus componentes sem colisão, define os pivôs das rodas e posiciona `FuelFiller` sobre a tampa dourada. O servidor ancora ali o prompt de abastecimento e valida a distância até ele. Em cópias anteriores à importação, `ChapterIdentity` ainda monta a carroceria provisória. O módulo também monta os galões e a sinalização do abrigo. `ChapterSignals` desenha o Olho e o perímetro do campo a partir das âncoras e dos atributos replicados.
+A carroceria importada fica em `Vehicle.Bodywork`. O roteiro `src/studio/MountChapterVehicle.luau` alinha a malha ao chassi, ancora seus componentes sem colisão, define os pivôs das rodas e posiciona `FuelFiller` sobre a tampa dourada. O servidor ancora ali o prompt de abastecimento e valida a distância até ele. Em cópias anteriores à importação, `ChapterIdentity` ainda monta a carroceria provisória. O módulo também monta os galões e a sinalização do abrigo. `ChapterSignals` desenha o perímetro do campo a partir do volume e dos atributos replicados.
+
+`BuildColossalEye.luau` gera as malhas do Olho no modo Edit. O modelo permanece disponível com streaming. Cada cliente anima as pálpebras a partir de `EyeState` e `PhaseEnd`. A íris e a pupila giram em direção à cabeça do avatar local ao redor do pivô esférico `EyeOrigin`, que fica fixo no mundo. Proteção e petrificação seguem sob autoridade do servidor.
 
 O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pista de referência, defina o atributo booleano `UseTransportTest` no Workspace antes do playtest. O HUD carrega a configuração da cena selecionada pelo servidor.
 

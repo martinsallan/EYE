@@ -10,6 +10,7 @@
 | M3 · Ritmo e apresentação | Sinais sonoros, HUD e perímetro do campo refinados. Volta segura e recuperação após atraso verificadas na pista curta. |
 | M4 · Primeiro capítulo da viagem | Percurso de 2.014,4 studs da oficina ao posto ao pé do viaduto, com chegada validada em solo. |
 | M5 · Identidade do mundo | Três silhuetas do Olho, veículo improvisado, galões e abrigo reconhecíveis, sinais do campo e HUD para tela pequena validados no Studio. |
+| M5.1 · Olho colossal | Modelo 3D original com pálpebras animadas e rastreamento local do avatar integrado ao primeiro capítulo. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -83,3 +84,10 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Montagem e direção livre.** A malha importada foi montada no veículo do capítulo. O piloto controla avanço, ré e direção com WASD ou as setas. As rodas acompanham o movimento e o consumo é calculado pelo deslocamento real. A pista técnica mantém o controle por F.
 - **Ensaio solo no Studio.** O piloto embarcou, saiu da estrada, deu ré, parou diante de uma parede de teste, subiu a rampa e ficou imóvel com o acelerador pressionado durante a abertura do Olho. Em ensaios com posicionamento por MCP, um galão foi coletado no povoado e depositado na tampa traseira. A chegada na área do posto concluiu o capítulo, e o reinício restaurou o carro na oficina.
 - **Limitações.** A viagem contínua, a condução em dupla, os controles de toque e gamepad e a parada por tanque vazio não foram testados nesta entrega. A cena montada ficou em Edit no Studio. O roteiro de montagem permite reproduzir a integração a partir do GLB.
+
+## M5.1 · Olho colossal em 26/11/2026
+
+- **Modelagem.** Nove malhas com cores de vértice formam as pálpebras de pedra, a fenda adormecida, a íris em fibras incandescentes e a pupila vertical. A [fonte Luau](../src/studio/BuildColossalEye.luau) monta o Olho no EYE (PlaceId `76527856800261`) e o [GLB](../assets/eye/colossal-eye.glb) reúne as malhas editáveis. A densidade da atmosfera padrão foi reduzida de 0,30 para 0,19.
+- **Escala e ciclo.** Antes do encerramento dos ensaios, o Rojo 7.6.1 gerou o build. O Studio mediu aproximadamente 37° de largura horizontal na oficina, 48° no meio do percurso e 61° na chegada. No ciclo solo, a pálpebra permaneceu fechada no sono, abriu gradualmente no aviso de 16 s e atingiu a abertura máxima na fase de 12 s. O sono do ciclo permanece em 60 s.
+- **Rastreamento e proteção.** O pivô do Olho ficou imóvel. O ajuste da pupila acompanhou a marcha e as mudanças de direção a pé, a condução, a ré e as paradas. Na abertura, a amostra no campo ficou em 0% de petrificação e a exposição a céu aberto elevou o acúmulo. O cliente calcula a mira a partir do avatar local e recebe a fase do servidor.
+- **Limitações.** A avaliação visual fica com o usuário. O ensaio em dupla ficou fora da verificação. A montagem ficou aberta no Studio em Edit, com malhas temporárias da sessão reproduzíveis a partir da fonte. Upload e publicação ficaram fora da entrega.
