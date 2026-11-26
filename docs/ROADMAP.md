@@ -14,6 +14,7 @@
 | M5.1 · Saída da cidade | Quarteirão evacuado, abertura pulável e objetivo de viagem montados no EYE. |
 | M5.1 · Casa e bairro inicial | Nascimento dentro da casa, abertura pela janela e bairro com cruzamento, comércio e praça de evacuação. |
 | M5.1 · Praça e interiores | Praça dos Ipês, dez imóveis exploráveis no bairro, oficina mobiliada e treze registros sobre os moradores e a evacuação. |
+| M5.1 · Terreno do primeiro capítulo | Encostas secas atrás da cidade, vale e cortes de rocha até o posto do viaduto em Terrain nativo. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -115,3 +116,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Organização no Studio.** As cinco luminárias, placas, chafariz, bancos, móveis e recados foram agrupados em modelos no EYE. A montagem em Edit conferiu que as peças mantiveram posição, tamanho e colisão, e que os treze prompts acompanharam os recados.
 - **Junções do bairro.** As faces sobrepostas foram ajustadas em paredes, janelas, móveis, chafariz e pista. A pensão recuou 17 studs para se separar da casa dos fundos. A inspeção em Edit cobriu 937 peças retangulares e conferiu a continuidade da pista, as nove entradas e a vista da casa do jogador. A conferência visual fica para o playtest.
 - **Escala da cidade.** Casas, interiores, praça, oficina e mobiliário urbano foram ampliados em 30%. A avenida passou de 21 para 27,3 studs e volta gradualmente à largura original na saída. A integração em Edit conferiu as nove entradas, a ligação com a rua transversal, o piso sob o nascimento e a linha de visão da câmera pela janela. A conferência visual fica para o playtest.
+
+## M5.1 · Terreno do primeiro capítulo em 26/11/2026
+
+- **Relevo.** A base provisória deu lugar a morros atrás dos quintais, uma vala seca no vale do povoado e cortes de rocha na aproximação do viaduto. Balizadores acompanham a estrada e as áreas de parada continuam ligadas a ela.
+- **Cidade seca.** A cidade inicial e suas encostas próximas ficaram com terra, arenito e rocha. O capim e as folhas dos ipês dessa área foram arquivados em `ServerStorage.Chapter01_CityVegetation`.
+- **Integração.** O roteiro gerou o terreno em 213 blocos no EYE. Em Edit, foram conferidas a vista pela janela, as quatro paradas de combustível, a superfície da pista e a ausência de solo gramado na área amostrada da cidade. O percurso completo e a avaliação visual ficam para o usuário.
