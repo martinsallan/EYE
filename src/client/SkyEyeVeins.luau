@@ -2,6 +2,7 @@ local RGB = Color3.fromRGB
 local Point = Vector3.new
 local PULSE_DURATION = 1.55
 local PULSE_STEPS = 8
+local ROOT_FADE_END = 0.30
 local palettes = {}
 
 for step = 0, PULSE_STEPS do
@@ -26,6 +27,8 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 	for index = 1, #nodes - 1 do
 		local t0 = (index - 1) / (#nodes - 1)
 		local t1 = index / (#nodes - 1)
+		local flow0 = math.lerp(flowStart, flowEnd, t0)
+		local flow1 = math.lerp(flowStart, flowEnd, t1)
 		local beam = Instance.new("Beam")
 		beam.Name = "StormVein"
 		beam.Attachment0 = nodes[index]
@@ -39,11 +42,25 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 		beam.Width1 = width * (1 - 0.96 * t1 ^ 1.2)
 		beam.Color = palettes[0]
 		beam.LightInfluence = 0.12
-		beam.Transparency = NumberSequence.new(1 - opacity * (1 - t0) ^ 0.64, 1 - opacity * (1 - t1) ^ 0.64)
+		local opacity0 = opacity * (1 - t0) ^ 0.64
+		local opacity1 = opacity * (1 - t1) ^ 0.64
+		if flow0 < ROOT_FADE_END then
+			local keys = {}
+			for sample = 0, 4 do
+				local t = sample / 4
+				local root = math.min(math.lerp(flow0, flow1, t) / ROOT_FADE_END, 1)
+				local reveal = root * root * (3 - 2 * root)
+				keys[sample + 1] = NumberSequenceKeypoint.new(t, 1 - math.lerp(opacity0, opacity1, t) * reveal)
+			end
+			beam.Segments = 8
+			beam.Transparency = NumberSequence.new(keys)
+		else
+			beam.Transparency = NumberSequence.new(1 - opacity0, 1 - opacity1)
+		end
 		beam.Parent = origin
 		vessels[#vessels + 1] = {
 			beam = beam,
-			flow = flowStart + (flowEnd - flowStart) * (t0 + t1) * 0.5,
+			flow = (flow0 + flow1) * 0.5,
 			pulse = 0,
 		}
 	end

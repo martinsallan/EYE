@@ -103,13 +103,19 @@ local function makeVeinMotion(origin, lidBounds)
 			}
 		elseif child:IsA("Beam") then
 			local fade = child.Transparency
-			local endpoints = fade.Keypoints
+			local keys = fade.Keypoints
 			local samples = {}
+			local keyIndex = 1
 			for index = 0, divisions do
 				local t = index / divisions
+				while t > keys[keyIndex + 1].Time do
+					keyIndex += 1
+				end
+				local first, last = keys[keyIndex], keys[keyIndex + 1]
+				local progress = (t - first.Time) / (last.Time - first.Time)
 				samples[index + 1] = {
 					time = t,
-					opacity = 1 - math.lerp(endpoints[1].Value, endpoints[#endpoints].Value, t),
+					opacity = 1 - math.lerp(first.Value, last.Value, progress),
 				}
 			end
 			veins[#veins + 1] = { beam = child, fade = fade, segments = child.Segments, samples = samples,
