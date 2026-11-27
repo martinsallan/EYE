@@ -80,6 +80,8 @@ local matchState = "Ready"
 local round = 1
 local efficient = false
 local vehicleStone = 0
+local petrificationRandom = Random.new()
+local normalWalkSpeeds = {}
 local carrying = {}
 local throttle, steer = 0, 0
 local inputAt = -math.huge
@@ -134,6 +136,22 @@ local function paintStone(target, amount)
 	stone.FillTransparency = 1 - 0.9 * amount
 end
 
+local function setPlayerStone(character, humanoid, amount)
+	local normalSpeed = normalWalkSpeeds[character]
+	if amount > 0 then
+		normalSpeed = normalSpeed or humanoid.WalkSpeed
+		normalWalkSpeeds[character] = normalSpeed
+		humanoid.WalkSpeed = normalSpeed * (1 - amount * (1 - config.PetrifiedWalkSpeedRatio))
+	elseif normalSpeed then
+		if humanoid then
+			humanoid.WalkSpeed = normalSpeed
+		end
+		normalWalkSpeeds[character] = nil
+	end
+	character:SetAttribute("Petrification", amount)
+	paintStone(character, amount)
+end
+
 local function updateExposure(seconds, protectedSeconds)
 	for _, player in Players:GetPlayers() do
 		local character = player.Character
@@ -147,14 +165,15 @@ local function updateExposure(seconds, protectedSeconds)
 		local insideShelter = insideVolume(shelter, root.Position)
 		local multiplier = if insideShelter then config.ShelterExposureMultiplier else 1
 		local exposedSeconds = seconds - (if insideField then protectedSeconds else 0)
-		local petrification = math.min(1, (character:GetAttribute("Petrification") or 0)
-			+ exposedSeconds * multiplier * config.PetrificationPerSecond)
-		character:SetAttribute("Petrification", petrification)
+		local previousStone = character:GetAttribute("Petrification") or 0
+		local petrification = math.min(1, previousStone + exposedSeconds * multiplier * config.PetrificationPerSecond)
+		if petrification ~= previousStone then
+			setPlayerStone(character, humanoid, petrification)
+		end
 		local exposure = if matchState ~= "Active" or state ~= "Acordado" then "Safe"
 			elseif insideField and fieldActive then "Field"
 			elseif insideShelter then "Shelter" else "Open"
 		character:SetAttribute("Exposure", exposure)
-		paintStone(character, petrification)
 	end
 end
 
@@ -314,14 +333,16 @@ local function trackPlayer(player)
 		player.RespawnLocation = scene.WorkshopSpawn
 	end
 	local function initializeExposure(character)
-		character:SetAttribute("Petrification", 0)
+		character:SetAttribute("PetrificationSeed", petrificationRandom:NextInteger(1, 2 ^ 31 - 1))
+		setPlayerStone(character, character:FindFirstChildOfClass("Humanoid"), 0)
 		character:SetAttribute("Exposure", "Safe")
 	end
 	player.CharacterAdded:Connect(initializeExposure)
 	if player.Character then
 		initializeExposure(player.Character)
 	end
-	player.CharacterRemoving:Connect(function()
+	player.CharacterRemoving:Connect(function(character)
+		normalWalkSpeeds[character] = nil
 		releaseFuel(player)
 		refreshControls()
 	end)
@@ -420,6 +441,11 @@ local function resetMatch()
 
 	for _, player in Players:GetPlayers() do
 		releaseFuel(player)
+		local character = player.Character
+		if character and (character:GetAttribute("Petrification") or 0) > 0 then
+			setPlayerStone(character, character:FindFirstChildOfClass("Humanoid"), 0)
+			character:SetAttribute("Exposure", "Safe")
+		end
 	end
 	for _, pickup in pickups do
 		pickup.used = false

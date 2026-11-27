@@ -23,6 +23,7 @@
 | M5.1 · Paleta do Olho aberto | Branco marmorizado e íris com fibras em cobre e âmbar, na paleta das pálpebras fechadas. |
 | M5.1 · Fundo liso do Olho | Fundo branco com bordas avermelhadas e íris vermelha, conferido nas três fases no Studio. |
 | M5.1 · Controle de teste do Olho | Botão no HUD do Studio para iniciar a abertura ou o fechamento visual. |
+| M5.1 · Petrificação do avatar | Rochas procedurais acompanham o acúmulo de petrificação e a redução da velocidade a pé. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -217,3 +218,9 @@ O Rojo gerou o build e os dois módulos foram aplicados no EYE (PlaceId `7652785
 Em Play no Studio, o botão **Teste visual** aparece abaixo do HUD do capítulo. Ele inicia a abertura no ritmo do capítulo e segura o Olho aberto para inspeção. O próximo clique inicia o fechamento. O reinício da partida restaura a apresentação do ciclo normal. O servidor continua controlando o ciclo, o campo e a petrificação.
 
 O build do Rojo passou. No EYE em Play solo, o primeiro clique iniciou a abertura visual e trocou o texto para **Iniciar fechamento** com o ciclo do servidor ainda adormecido, o campo desligado e a petrificação em 0%. A avaliação do fechamento e de novas aberturas fica para o teste do usuário.
+
+## M5.1 · Petrificação do avatar em 27/11/2026
+
+Quando o Olho abre e o jogador fica exposto, as primeiras pedras surgem nas pernas. O efeito se espalha pelo corpo R6 com variação de forma, posição, tamanho e ritmo de crescimento. A velocidade de caminhada cai conforme o acúmulo, até 25% da velocidade inicial. O campo ativo interrompe o avanço e o abrigo parcial o desacelera. A petrificação acumulada persiste quando o Olho fecha e é limpa ao reaparecer ou reiniciar.
+
+O build do Rojo passou e o MCP confirmou o place OLHO (`76527856800261`). A sincronização e o ensaio em Play ficam pendentes. Para conferir o efeito, sincronize pelo Rojo, inicie a viagem e saia do campo antes da abertura real do Olho. O botão **Teste visual** anima apenas a abertura do Olho. Compare o crescimento das pedras e a caminhada em exposição direta, no abrigo e no campo ativo.

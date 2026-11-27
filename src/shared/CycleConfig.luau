@@ -12,6 +12,7 @@ local reference = table.freeze({
 	FieldSize = Vector3.new(10, 7, 11),
 	FieldOffset = CFrame.new(0, 2.5, 0),
 	PetrificationPerSecond = 0.12,
+	PetrifiedWalkSpeedRatio = 0.25,
 	ShelterExposureMultiplier = 0.25,
 	VehiclePetrificationPerSecond = 0.12,
 	VehicleRecoveryPerSecond = 0.035,
