@@ -25,7 +25,7 @@ ray.IgnoreWater = true
 local RAY_UP = Vector3.yAxis * 14
 local RAY_DOWN = -Vector3.yAxis * 52
 
-local MAX_STRANDS = 10
+local MAX_STRANDS = 4
 local SPANS = 4
 local DISSOLVE_STEPS = 12
 local WIDTH_PROFILE = { 0, 0.64, 1, 0.72, 0 }
@@ -87,7 +87,7 @@ local function findOrigin(view, heading)
 	forward = if forward.Magnitude > 0.1 then forward.Unit else heading
 	local right = forward:Cross(Vector3.yAxis)
 	for _ = 1, 2 do
-		local depth = rng:NextNumber(15, 64)
+		local depth = rng:NextNumber(23, 64)
 		local candidate = view.Position + forward * depth + right * (depth * rng:NextNumber(-0.7, 0.7))
 			- heading * rng:NextNumber(3, 10)
 		local ground = workspace:Raycast(candidate + Vector3.yAxis * 4, RAY_DOWN, ray)
@@ -107,16 +107,16 @@ local function startStrand(strand, now, center, heading)
 	strand.side = strand.heading:Cross(Vector3.yAxis)
 	strand.center = center
 	strand.startedAt = now
-	strand.lifetime = rng:NextNumber(1.35, 2.3)
+	strand.lifetime = rng:NextNumber(1.7, 2.6)
 	strand.endsAt = now + strand.lifetime
-	strand.speed = rng:NextNumber(0.77, 1.22)
-	strand.drift = rng:NextNumber(-2.4, 2.4)
-	strand.lift = rng:NextNumber(0.25, 1.6)
-	strand.length = rng:NextNumber(11, 26)
+	strand.speed = rng:NextNumber(0.48, 0.73)
+	strand.drift = rng:NextNumber(-1.2, 1.2)
+	strand.lift = rng:NextNumber(0.15, 0.85)
+	strand.length = rng:NextNumber(22, 42)
 	strand.width = rng:NextNumber(0.09, 0.18)
-	strand.bend = rng:NextNumber(0.58, 1.75)
+	strand.bend = rng:NextNumber(0.32, 1.05)
 	strand.phase = rng:NextNumber(0, math.pi * 2)
-	strand.frequency = rng:NextNumber(3.8, 6.2)
+	strand.frequency = rng:NextNumber(2.0, 3.4)
 	strand.dissolveStep = 0
 end
 
@@ -124,7 +124,7 @@ local function draw(strand, now, wind, dt)
 	local age = now - strand.startedAt
 	local progress = age / strand.lifetime
 	local growth = math.min(progress / 0.48, 1)
-	local length = strand.length * (0.28 + 0.72 * growth + 0.32 * progress ^ 2)
+	local length = strand.length * (0.5 + 0.5 * growth + 0.16 * progress ^ 2)
 	local dissolve = math.clamp((progress - 0.5) / 0.37, 0, 1)
 	local step = math.floor(dissolve * DISSOLVE_STEPS) + 1
 	local width = strand.width * (0.55 + 0.45 * growth) * (1 - 0.64 * dissolve)
@@ -207,7 +207,7 @@ RunService.RenderStepped:Connect(function(dt)
 	if now < nextBirth or not free or not camera then
 		return
 	end
-	nextBirth = now + rng:NextNumber(0.17, 0.43) / (1 + 0.55 * strength)
+	nextBirth = now + rng:NextNumber(0.55, 1.05) / (1 + 0.28 * strength)
 	local view = camera.CFrame
 	if workspace:Raycast(view.Position, RAY_UP, ray) then
 		return
