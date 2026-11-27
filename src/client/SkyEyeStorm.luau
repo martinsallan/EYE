@@ -1,3 +1,5 @@
+local makeVeins = require(script.Parent.SkyEyeVeins)
+
 local RGB = Color3.fromRGB
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local BILLOW = "rbxasset://textures/particles/explosion01_smoke_main.dds"
@@ -19,8 +21,10 @@ local function anchor(parent, name, frame, size)
 end
 
 local function makeCloud(parent, frame, side, bank)
-	local layer = anchor(parent, bank.name, frame * CFrame.new(bank.x * side, bank.y, bank.z)
-		* CFrame.Angles(0, -side * math.pi / 2, 0), Vector3.new(18, bank.height, bank.span))
+	local x = bank.x * side
+	local outflow = if x < 0 then -1 else 1
+	local layer = anchor(parent, bank.name, frame * CFrame.new(x, bank.y, bank.z)
+		* CFrame.Angles(0, -outflow * math.pi / 2, 0), Vector3.new(18, bank.height, bank.span))
 	local cloud = Instance.new("ParticleEmitter")
 	cloud.Texture = if bank.billowing then BILLOW else SMOKE
 	cloud.Shape = Enum.ParticleEmitterShape.Box
@@ -28,15 +32,15 @@ local function makeCloud(parent, frame, side, bank)
 	cloud.SpreadAngle = Vector2.new(12, 9)
 	cloud.Speed = NumberRange.new(0.9, 2.6)
 	cloud.Lifetime = NumberRange.new(13, 19)
-	cloud.Rate = 0.30
+	cloud.Rate = bank.rate or 0.30
 	cloud.LockedToPart = true
 	cloud.LightInfluence = 0.15
 	cloud.LightEmission = CLOUD_LIGHT
 	cloud.Rotation = NumberRange.new(-16, 16)
 	cloud.RotSpeed = NumberRange.new(-0.9, 0.9)
 	cloud.Squash = NumberSequence.new(bank.squash)
-	cloud.Color = if bank.billowing then ColorSequence.new(RGB(97, 72, 105), RGB(76, 58, 90))
-		else ColorSequence.new(RGB(86, 62, 94), RGB(112, 80, 108))
+	cloud.Color = bank.color or (if bank.billowing then ColorSequence.new(RGB(97, 72, 105), RGB(76, 58, 90))
+		else ColorSequence.new(RGB(86, 62, 94), RGB(112, 80, 108)))
 	cloud.Size = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, bank.size * 0.84, bank.size * 0.12),
 		NumberSequenceKeypoint.new(0.55, bank.size, bank.size * 0.13),
@@ -51,6 +55,44 @@ local function makeCloud(parent, frame, side, bank)
 	})
 	cloud.Parent = layer
 	return cloud
+end
+
+local function makeCanopy(parent, frame)
+	local canopy = Instance.new("Folder")
+	canopy.Name = "StormCanopy"
+	canopy.Parent = parent
+
+	local shadow = ColorSequence.new(RGB(54, 35, 68), RGB(76, 49, 91))
+	local haze = ColorSequence.new(RGB(84, 60, 104), RGB(114, 76, 112))
+	local banks = {
+		{ name = "StormHeart", x = 12, y = 31, z = -142, span = 135, height = 44,
+			size = 384, squash = -0.51, opacity = 0.67, rate = 0.43, color = shadow, billowing = true },
+		{ name = "StormHeart", x = -238, y = 41, z = -149, span = 177, height = 52,
+			size = 409, squash = -0.67, opacity = 0.64, rate = 0.40, color = shadow, billowing = true },
+		{ name = "StormHeart", x = 272, y = -31, z = -154, span = 198, height = 53,
+			size = 421, squash = -0.69, opacity = 0.63, rate = 0.38, color = shadow, billowing = true },
+		{ name = "StormCrest", x = -292, y = 153, z = -166, span = 168, height = 65,
+			size = 380, squash = -0.66, opacity = 0.53, color = haze, billowing = true },
+		{ name = "StormCrest", x = 173, y = 128, z = -173, span = 175, height = 54,
+			size = 397, squash = -0.61, opacity = 0.49, color = haze, billowing = true },
+		{ name = "StormWing", x = -504, y = 91, z = -160, span = 191, height = 47,
+			size = 435, squash = -0.98, opacity = 0.41, rate = 0.23, color = haze },
+		{ name = "StormWing", x = 528, y = -47, z = -157, span = 198, height = 56,
+			size = 450, squash = -1.03, opacity = 0.46, rate = 0.23, color = haze },
+		{ name = "LowCloud", x = -245, y = -116, z = -126, span = 211, height = 41,
+			size = 392, squash = -0.92, opacity = 0.48, color = shadow },
+		{ name = "LowCloud", x = 217, y = -144, z = -137, span = 216, height = 44,
+			size = 400, squash = -0.87, opacity = 0.48, color = shadow },
+		{ name = "HorizonCloud", x = -309, y = -216, z = -149, span = 244, height = 26,
+			size = 426, squash = -1.18, opacity = 0.34, rate = 0.24, color = haze },
+		{ name = "HorizonCloud", x = 334, y = -228, z = -151, span = 235, height = 28,
+			size = 421, squash = -1.23, opacity = 0.34, rate = 0.24, color = haze },
+	}
+	local clouds = {}
+	for _, bank in banks do
+		clouds[#clouds + 1] = makeCloud(canopy, frame, 1, bank)
+	end
+	return clouds
 end
 
 local function makeBolt(part)
@@ -127,6 +169,8 @@ return function(model, frame)
 	local storm = Instance.new("Folder")
 	storm.Name = "Storm"
 	storm.Parent = model
+	local canopy = makeCanopy(storm, frame)
+	local updateVeins = makeVeins(anchor(storm, "VeinsOrigin", frame, Vector3.one))
 	local banks = {
 		{ name = "OuterCloud", x = 351, y = 84, z = -51, span = 90, height = 25,
 			size = 189, squash = -0.6, opacity = 0.40, billowing = true },
@@ -162,6 +206,9 @@ return function(model, frame)
 
 	return function(now, phase, resetting)
 		if not seeded then
+			for _, cloud in canopy do
+				cloud:Emit(4)
+			end
 			for _, side in { -1, 1 } do
 				for _, cloud in clouds[side] do
 					cloud:Emit(3)
@@ -169,6 +216,8 @@ return function(model, frame)
 			end
 			seeded = true
 		end
+		local agitated = phase == "Despertando" or phase == "Acordado"
+		updateVeins(now, agitated and not resetting)
 		if resetting then
 			if strikeStarted then
 				draw(0)
@@ -178,7 +227,6 @@ return function(model, frame)
 			return
 		end
 
-		local agitated = phase == "Despertando" or phase == "Acordado"
 		if phase ~= previousPhase or not nextStrike then
 			nextStrike = now + (if agitated then random:NextNumber(1.7, 4.4) else random:NextNumber(14, 26))
 			previousPhase = phase
