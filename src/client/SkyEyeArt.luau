@@ -1,15 +1,16 @@
 local RGB = Color3.fromRGB
 local clamp = math.clamp
 
-local stormDark = RGB(52, 35, 66)
-local stormLight = RGB(152, 108, 133)
-local lidShadow = RGB(57, 31, 47)
-local lidLight = RGB(158, 84, 90)
-local ash = RGB(250, 193, 161)
-local copper = RGB(145, 43, 47)
-local ember = RGB(255, 170, 83)
-local pupil = RGB(27, 16, 31)
-local glint = RGB(255, 224, 169)
+local stormDark = RGB(37, 20, 46)
+local stormLight = RGB(160, 98, 116)
+local lidShadow = RGB(49, 23, 45)
+local lidLight = RGB(191, 87, 89)
+local ash = RGB(232, 164, 146)
+local coal = RGB(74, 19, 32)
+local copper = RGB(184, 48, 35)
+local ember = RGB(255, 161, 70)
+local pupil = RGB(19, 10, 23)
+local glint = RGB(255, 220, 151)
 local IRIS_RADIUS = 0.296
 local PUPIL_WIDTH, PUPIL_HEIGHT = 0.060, 0.235
 
@@ -24,36 +25,53 @@ local function cloud(x, y)
 		+ 0.19 * math.noise(x * 4.7, y * 4.3 + 5, 8)
 end
 
-local art = { Direction = Vector3.new(0.12, 0.77, -1).Unit }
+local art = { Direction = Vector3.new(0.62, 0.325, -1).Unit, IrisRadius = IRIS_RADIUS }
 
 function art.silhouette(x)
 	local across = math.abs(x)
-	local seam = 0.071 * (1 - across ^ 1.9) - 0.028 * x + 0.006 * math.sin(x * 7.3)
-	local span = math.max(0, 1 - (across / 0.95) ^ 1.65) ^ 0.68
-	return seam, span
+	local seam = 0.033 * (1 - across ^ 1.9) - 0.025 * x + 0.009 * math.sin(x * 7.3)
+	local span = math.max(0, 1 - (across / 0.96) ^ 1.7) ^ 0.70
+	local fray = cloud(x * 7, 2.8)
+	return seam, span, fray
 end
 
 function art.sky(x, y, seam, span)
 	local across = math.abs(x)
 	local distance = math.abs(y - seam)
-	local curl = y + across ^ 1.65 * (if y < seam then 0.19 else -0.15)
-	local noise = cloud(x * 2.2 + y * 1.6, curl * 9.5 + 3)
-	local radius = math.sqrt((across * 0.8) ^ 2 + (distance * 1.75) ^ 2)
-	local edge = smooth(0.025, 0.29, 1 - across)
-		* (1 - smooth(0.39, 1.01, radius + noise * 0.14))
-		* smooth(0.055, 0.19, 0.643 - math.abs(y))
-	local clouds = stormDark:Lerp(stormLight, smooth(-0.36, 0.46, noise + y * 0.48))
-	local socket = (1 - smooth(0.075, 0.44 + span * 0.13, distance)) * edge
-	local folds = math.sin((distance + across ^ 1.7 * 0.16 + noise * 0.064) * 35)
-	local lid = lidShadow:Lerp(lidLight, smooth(-0.58, 0.94, folds * 0.37 + noise))
-	local opacity = clamp(edge * (0.57 + socket * 0.57 + noise * 0.58), 0, 1)
-	return clouds:Lerp(lid, socket), opacity
+	local curl = y + across ^ 1.75 * (if y < seam then 0.22 else -0.09)
+	local warp = math.noise(4.3 * x, curl * 8.5, 5.4)
+	local rolling = cloud(x * 3.1 + warp * 0.65, curl * 11.3 + warp * 1.45)
+	local eddies = math.noise(x * 12.6 + warp, curl * 25.2, 2)
+	local radius = math.sqrt((across * 0.82) ^ 2 + (distance * 1.69) ^ 2)
+	local edge = smooth(0.015, 0.27, 1 - across)
+		* (1 - smooth(0.36, 1.02, radius + rolling * 0.17))
+		* smooth(0.045, 0.16, 0.643 - math.abs(y))
+	local banks = smooth(-0.33, 0.49, rolling + eddies * 0.34)
+	local clouds = stormDark:Lerp(stormLight, banks * 0.83)
+	local folds = 0.5 + 0.5 * math.sin((distance + across ^ 1.65 * 0.19 + rolling * 0.083) * 52)
+	local nearSeam = (1 - smooth(0.07, 0.39 + span * 0.12, distance)) * edge
+	local firelight = nearSeam * smooth(0.27, 0.86, folds * 0.50 + banks * 0.52) * 0.55
+	local opacity = clamp(edge * (0.71 + rolling * 0.62 + eddies * 0.19), 0, 1)
+	return clouds:Lerp(lidLight, firelight), opacity
 end
 
-function art.eye(x, y, gazeX, gazeY)
+function art.aperture(seam, span, fray, opening)
+	local top = seam - span * (0.012 + (0.279 + fray * 0.053) * opening)
+	local bottom = seam + span * (0.012 + (0.237 + fray * 0.039) * opening)
+	return top, bottom
+end
+
+function art.crack(x, fray, pulse)
+	local gap = smooth(-0.24, 0.28, fray + 0.14 * math.sin(x * 32.8))
+	local heat = clamp(gap * 0.66 + pulse * 0.34, 0, 1)
+	return copper:Lerp(glint, heat), gap
+end
+
+function art.eye(x, y, gazeX, gazeY, pulse)
 	local across = math.abs(x)
-	local haze = math.noise(x * 4.3, y * 9.6 + x * x * 2, 6)
-	local diffuse = smooth(-0.04, 0.56, 0.47 - across * 0.54 + y * 0.39 + haze * 0.17)
+	local haze = cloud(x * 4.8, y * 15 + x * x * 3)
+	local wisps = math.noise(7.4 * x, 29 * y + haze * 1.7, 6)
+	local diffuse = smooth(-0.11, 0.61, 0.48 - across * 0.67 + y * 0.24 + haze * 0.32 + wisps * 0.16)
 	local sclera = lidShadow:Lerp(ash, diffuse)
 	x -= gazeX
 	y -= gazeY
@@ -62,11 +80,14 @@ function art.eye(x, y, gazeX, gazeY)
 		return sclera
 	end
 	local angle = math.atan2(y, x)
-	local fibers = math.noise(math.cos(angle) * 5, math.sin(angle) * 5, radius * 0.66 + 3)
-	local spokes = (0.5 + 0.5 * math.sin(angle * 23 + math.sin(angle * 7) + radius * 3)) ^ 2
-	local fire = clamp(0.52 + fibers * 0.69 + spokes * 0.35, 0, 1)
-	local color = copper:Lerp(ember, fire * (1 - smooth(0.67, 0.98, radius) * 0.7))
-	color = color:Lerp(lidShadow, smooth(0.78, 0.98, radius) * 0.92)
+	local fibers = math.noise(math.cos(angle) * 4, math.sin(angle) * 4, radius * 1.7 + 3)
+	local flow = angle + 0.22 * radius + 0.042 * math.sin(angle * 7 - radius * 5)
+	local rays = (0.5 + 0.5 * math.sin(flow * 17 + 1.3 * fibers)) ^ 2
+	local hotRing = smooth(0.27, 0.49, radius) * (1 - smooth(0.78, 0.97, radius))
+	local fire = clamp((rays * 0.44 + fibers * 0.54) * hotRing + pulse * 0.12, 0, 1)
+	local color = coal:Lerp(copper, 0.45 + hotRing * 0.42):Lerp(ember, fire)
+	color = color:Lerp(glint, smooth(0.59, 0.94, fire) * 0.55)
+	color = color:Lerp(stormDark, smooth(0.84, 0.98, radius) * 0.92)
 	local slit = math.sqrt((x / PUPIL_WIDTH) ^ 2 + (y / PUPIL_HEIGHT) ^ 2)
 	color = pupil:Lerp(color, smooth(0.9, 1.18, slit))
 	local reflection = ((x + 0.105) / 0.044) ^ 2 + ((y + 0.135 + x * 0.18) / 0.023) ^ 2
@@ -86,25 +107,31 @@ local function addIntersection(rows, x, centerY, radiusX, radiusY)
 	end
 end
 
-function art.eyeRows(x, gazeX, gazeY, top, bottom)
+function art.eyeRows(x, gazeX, gazeY, low, high, top, bottom)
 	local offset = x - gazeX
-	if math.abs(offset) >= IRIS_RADIUS then
-		local third = (bottom - top) / 3
-		return { top, top + third, bottom - third, bottom }
+	local iris = math.abs(offset) < IRIS_RADIUS
+	local rows = { low, high }
+	local feather = math.min((bottom - top) * 0.34, 0.083)
+	for _, y in { top + feather * 0.42, top + feather, bottom - feather, bottom - feather * 0.42 } do
+		if y > low and y < high then
+			rows[#rows + 1] = y
+		end
 	end
-	local rows = { top, bottom }
-	-- Follow the contours in every strip so the iris and pupil stay round while the lids move.
-	addIntersection(rows, offset, gazeY, IRIS_RADIUS, IRIS_RADIUS)
-	addIntersection(rows, offset, gazeY, 0.272, 0.272)
-	addIntersection(rows, offset, gazeY, PUPIL_WIDTH * 1.18, PUPIL_HEIGHT * 1.18)
-	addIntersection(rows, offset, gazeY, PUPIL_WIDTH * 0.9, PUPIL_HEIGHT * 0.9)
-	local reflectionY = gazeY - 0.135 - offset * 0.18
-	addIntersection(rows, offset + 0.105, reflectionY, 0.049, 0.026)
-	if math.abs(offset + 0.105) < 0.044 and reflectionY > top and reflectionY < bottom then
-		rows[#rows + 1] = reflectionY
+	if iris then
+		-- Sample the pupil and the new luminous bands on both halves of the iris.
+		addIntersection(rows, offset, gazeY, IRIS_RADIUS, IRIS_RADIUS)
+		addIntersection(rows, offset, gazeY, 0.270, 0.270)
+		addIntersection(rows, offset, gazeY, PUPIL_WIDTH * 1.18, PUPIL_HEIGHT * 1.18)
+		addIntersection(rows, offset, gazeY, PUPIL_WIDTH * 0.9, PUPIL_HEIGHT * 0.9)
+		local reflectionY = gazeY - 0.135 - offset * 0.18
+		addIntersection(rows, offset + 0.105, reflectionY, 0.049, 0.026)
+		if math.abs(offset + 0.105) < 0.044 and reflectionY > low and reflectionY < high then
+			rows[#rows + 1] = reflectionY
+		end
 	end
 	table.sort(rows)
-	while #rows < 14 do
+	local budget = if iris then 19 else 10
+	while #rows < budget do
 		local widest, after = 0, 1
 		for index = 1, #rows - 1 do
 			local gap = rows[index + 1] - rows[index]
@@ -117,8 +144,23 @@ function art.eyeRows(x, gazeX, gazeY, top, bottom)
 	return rows
 end
 
-art.RimShadow = lidShadow
-art.RimLight = RGB(219, 124, 88)
-art.RimBright = glint
+function art.apertureOpacity(x, y, top, bottom, fray)
+	local gap = math.min(y - top, bottom - y)
+	local feather = math.min((bottom - top) * 0.34, 0.083 + fray * 0.04)
+	local tornEdge = smooth(0, feather, gap)
+	local corner = 1 - smooth(0.64, 0.96, math.abs(x))
+	local mist = math.noise(x * 8, y * 27, 4.2)
+	return tornEdge * corner * clamp(0.97 + mist * 0.35, 0.72, 1)
+end
+
+function art.filamentVisibility(point, gaze, opening)
+	local offset = point - gaze
+	if (offset.X / PUPIL_WIDTH) ^ 2 + (offset.Y / PUPIL_HEIGHT) ^ 2 < 1.36 then
+		return 0
+	end
+	local seam, span, fray = art.silhouette(point.X)
+	local top, bottom = art.aperture(seam, span, fray, opening)
+	return smooth(0.014, 0.084, math.min(point.Y - top, bottom - point.Y))
+end
 
 return art

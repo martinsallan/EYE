@@ -16,7 +16,7 @@
 | M5.1 · Praça e interiores | Praça dos Ipês, dez imóveis exploráveis no bairro, oficina mobiliada e treze registros sobre os moradores e a evacuação. |
 | M5.1 · Terreno do primeiro capítulo | Encostas secas atrás da cidade, vale e cortes de rocha até o posto do viaduto em Terrain nativo. |
 | M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma, vento com poeira e luzes âmbar nas paradas. |
-| M5.1 · Olho integrado ao céu | Arte estilizada e animada pelo ciclo do capítulo, sobre um crepúsculo em tons de ameixa com bruma no horizonte. |
+| M5.1 · Olho integrado ao céu | Fenda e íris visíveis da estrada, com nuvens móveis e luz âmbar no crepúsculo de ameixa. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -150,3 +150,5 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Escala.** O Studio mediu cerca de 133° entre os cantos do Olho com a câmera na casa, na oficina, no meio da rota e no viaduto. A direção celeste também permaneceu fixa ao virar a câmera para o zênite.
 - **Integração.** O build do Rojo passou. Em Play solo no EYE (PlaceId `76527856800261`), o embarque e a partida iniciaram o ciclo real. A fenda abriu progressivamente durante o aviso, atingiu a abertura máxima com o campo ativo e voltou à altura inicial ao adormecer. O visual é gerado ao entrar em Play. A avaliação ao longo do percurso e o desempenho em dispositivos móveis ficam para o playtest.
 - **Revisão de composição.** O Olho baixou de cerca de 58° para 37° acima do horizonte e passou de 133° para 106° de largura. A abertura ficou mais horizontal, com cerca de 32° de altura. O crepúsculo em tons de ameixa combina com as pálpebras e a íris âmbar. A bruma atenua o terreno em camadas. Em Play, a rua e as construções próximas continuaram legíveis na cidade, no vale e no posto do viaduto.
+- **Enquadramento da viagem.** O centro baixou novamente, de 37° para 15° acima do horizonte. O azimute fixo de 32° fica entre as direções percorridas pelo carro. A pupila apareceu em Play com a câmera voltada para a estrada e inclinada cerca de 6° para baixo na cidade, no vale e na subida. Telhados, encostas e o tabuleiro do viaduto encobrem a parte do Olho atrás deles.
+- **Arte e efeitos.** As pálpebras se dissolvem em bandas irregulares de nuvens e a abertura perde opacidade ao se aproximar do horizonte. Vinte e oito véus texturizados se deslocam ao redor e à frente da íris. Filamentos ramificados e um halo difuso acendem durante o despertar. O Rojo gerou o build e o Studio confirmou os três estados, o movimento dos véus e o carregamento das duas texturas de fumaça incluídas no Roblox. A leitura durante a condução e o desempenho em celular ficam para o playtest.
