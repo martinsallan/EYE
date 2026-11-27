@@ -5,9 +5,9 @@ local BILLOW = "rbxasset://textures/particles/explosion01_smoke_main.dds"
 local SHADOW = Color3.fromRGB(68, 32, 57)
 local LIT = Color3.fromRGB(228, 120, 105)
 local COPPER = Color3.fromRGB(232, 77, 39)
-local GOLD = Color3.fromRGB(255, 204, 111)
+local GOLD = Color3.fromRGB(249, 184, 100)
 
-local function makeFilaments(surface, halfHeight, random)
+local function makeFilaments(surface, horizonRow, random)
 	local filaments = {}
 	local fade = NumberSequence.new({
 		NumberSequenceKeypoint.new(0, 1),
@@ -15,29 +15,41 @@ local function makeFilaments(surface, halfHeight, random)
 		NumberSequenceKeypoint.new(0.65, 0),
 		NumberSequenceKeypoint.new(1, 0.90),
 	})
+	local function bindPoint(position)
+		local seam, span, fray = art.silhouette(position.X)
+		local top, bottom, middle = art.pose(seam, span, fray, 1, 0, horizonRow)
+		local upper = position.Y < middle
+		local low, high = if upper then top else middle, if upper then middle else bottom
+		return {
+			x = position.X, weight = art.gazeWeight(position.X), upper = upper,
+			fraction = (position.Y - low) / (high - low), seam = seam, span = span, fray = fray,
+		}
+	end
 	local function segment(first, last, vivid)
+		local visibility = math.min(art.filamentVisibility(first, horizonRow),
+			art.filamentVisibility(last, horizonRow))
+		local width = random:NextNumber(0.0014, 0.0052)
+		local seed, gain = random:NextNumber(0, 8), random:NextNumber(0.23, 0.74)
+		if visibility <= 0.025 then
+			return
+		end
 		local piece = Instance.new("Frame")
 		piece.Name = "IrisFilament"
 		piece.AnchorPoint = Vector2.new(0.5, 0.5)
 		piece.BackgroundColor3 = COPPER:Lerp(GOLD, vivid)
 		piece.BackgroundTransparency = 1
 		piece.BorderSizePixel = 0
+		piece.Visible = false
 		piece.ZIndex = 4
-		local delta = last - first
-		piece.Rotation = math.deg(math.atan2(delta.Y, delta.X))
-		local width = random:NextNumber(0.0014, 0.0052)
-		piece.Size = UDim2.fromScale(delta.Magnitude * 0.56, width / (2 * halfHeight))
-		piece.Parent = surface
 		local gradient = Instance.new("UIGradient")
 		gradient.Transparency = fade
 		gradient.Parent = piece
+		piece.Parent = surface
 		filaments[#filaments + 1] = {
 			piece = piece,
-			first = first,
-			last = last,
-			middle = (first + last) / 2,
-			seed = random:NextNumber(0, 8),
-			gain = random:NextNumber(0.23, 0.74),
+			first = bindPoint(first),
+			last = bindPoint(last),
+			visibility = visibility, width = width, seed = seed, gain = gain,
 			baseColor = piece.BackgroundColor3,
 		}
 	end
@@ -61,7 +73,7 @@ local function makeFilaments(surface, halfHeight, random)
 	return filaments
 end
 
-return function(surface, halfHeight, horizonFade)
+return function(surface, halfHeight, horizonRow, horizonFade)
 	local random = Random.new(803)
 	local billows = {}
 	local function addBillow(x, side, foreground)
@@ -110,53 +122,55 @@ return function(surface, halfHeight, horizonFade)
 		addBillow(x, if x < -0.52 or x > 0.36 then 1 else -1, true)
 	end
 
-	local halo = Instance.new("Frame")
+	local halo = Instance.new("ImageLabel")
 	halo.Name = "IrisScatteredLight"
-	halo.BorderSizePixel = 0
+	halo.BackgroundTransparency = 1
+	halo.Image = SMOKE
+	halo.ImageColor3 = Color3.fromRGB(221, 100, 62)
 	halo.AnchorPoint = Vector2.new(0.5, 0.5)
-	halo.BackgroundColor3 = Color3.fromRGB(255, 120, 65)
 	halo.ZIndex = 2
 	halo.Parent = surface
-	local glow = Instance.new("UIGradient")
-	glow.Type = Enum.GradientType.Elliptical
-	glow.Transparency = NumberSequence.new({
-		NumberSequenceKeypoint.new(0, 0.3),
-		NumberSequenceKeypoint.new(0.34, 0.60),
-		NumberSequenceKeypoint.new(0.7, 0.89),
-		NumberSequenceKeypoint.new(1, 1),
-	})
-	glow.Parent = halo
-	local filaments = makeFilaments(surface, halfHeight, random)
+	local filaments = makeFilaments(surface, horizonRow, random)
 	local lastAperture, lastGaze
 
-	return function(now, opening, pulse, gazeX, gazeY)
-		local light = (0.3 + 0.7 * opening) * (0.92 + 0.08 * math.sin(now * 1.7))
-		local flare = math.min(1, light + 0.22 * pulse)
+	local function placePoint(point, opening, gaze)
+		local top, bottom, middle = art.pose(point.seam, point.span, point.fray,
+			opening, gaze.Y * point.weight, horizonRow)
+		local low, high = if point.upper then top else middle, if point.upper then middle else bottom
+		return Vector2.new(point.x + gaze.X * point.weight, low + (high - low) * point.fraction)
+	end
+
+	return function(now, opening, heat, gazeX, gazeY)
+		local light = (0.27 + 0.58 * opening) * (0.95 + 0.05 * math.sin(now * 1.7))
+		local flare = math.min(1, light + 0.11 * heat)
 		halo.Size = UDim2.fromScale(0.46 + flare * 0.19, 0.28 + 0.24 * opening)
 		halo.Position = UDim2.fromScale(0.5 + gazeX / 2, 0.48)
-		halo.BackgroundTransparency = 1 - flare * 0.35
+		halo.ImageTransparency = 1 - flare * 0.30
 		local gaze = Vector2.new(gazeX, gazeY)
 		if opening ~= lastAperture or gaze ~= lastGaze then
 			for _, filament in filaments do
-				local point = filament.middle + gaze
-				local visibility = if opening < 0.045 then 0 else math.min(
-					art.filamentVisibility(filament.first + gaze, gaze, opening),
-					art.filamentVisibility(filament.last + gaze, gaze, opening), horizonFade(point.Y)
-				)
-				filament.visibility = visibility
-				filament.piece.Visible = visibility > 0.025
-				if filament.piece.Visible then
+				filament.piece.Visible = opening > 0.12
+				if opening > 0.12 then
+					local first = placePoint(filament.first, opening, gaze)
+					local last = placePoint(filament.last, opening, gaze)
+					local point, delta = (first + last) / 2, last - first
+					filament.haze = horizonFade(point.Y)
 					filament.piece.Position = UDim2.fromScale((point.X + 1) * 0.5,
 						(point.Y + halfHeight) / (2 * halfHeight))
+					filament.piece.Size = UDim2.fromScale(delta.Magnitude * 0.56,
+						filament.width / (2 * halfHeight))
+					filament.piece.Rotation = math.deg(math.atan2(delta.Y, delta.X))
 				end
 			end
 			lastAperture, lastGaze = opening, gaze
 		end
-		for _, filament in filaments do
-			if filament.visibility > 0.025 then
-				local flicker = 0.77 + 0.23 * math.sin(now * 2.1 + filament.seed)
-				filament.piece.BackgroundColor3 = filament.baseColor:Lerp(GOLD, pulse * 0.45)
-				filament.piece.BackgroundTransparency = 1 - filament.visibility * filament.gain * flicker * flare
+		if opening > 0.12 then
+			local reveal = math.clamp((opening - 0.12) / 0.38, 0, 1)
+			for _, filament in filaments do
+				local flicker = 0.86 + 0.14 * math.sin(now * 2.1 + filament.seed)
+				filament.piece.BackgroundColor3 = filament.baseColor:Lerp(GOLD, heat * 0.35)
+				filament.piece.BackgroundTransparency = 1
+					- filament.visibility * filament.haze * filament.gain * flicker * flare * reveal
 			end
 		end
 
