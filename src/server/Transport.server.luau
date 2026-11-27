@@ -117,7 +117,7 @@ local function insideVolume(volume, position)
 	return math.abs(offset.X) <= half.X and math.abs(offset.Y) <= half.Y and math.abs(offset.Z) <= half.Z
 end
 
-local function paintStone(target, amount)
+local function paintStone(target, amount, opacity)
 	local stone = target:FindFirstChild("EyePetrification")
 	if amount == 0 then
 		if stone then
@@ -133,7 +133,7 @@ local function paintStone(target, amount)
 		stone.OutlineTransparency = 1
 		stone.Parent = target
 	end
-	stone.FillTransparency = 1 - 0.9 * amount
+	stone.FillTransparency = 1 - opacity * amount
 end
 
 local function setPlayerStone(character, humanoid, amount)
@@ -149,7 +149,7 @@ local function setPlayerStone(character, humanoid, amount)
 		normalWalkSpeeds[character] = nil
 	end
 	character:SetAttribute("Petrification", amount)
-	paintStone(character, amount)
+	paintStone(character, amount, 0.48)
 end
 
 local function updateExposure(seconds, protectedSeconds)
@@ -411,7 +411,7 @@ end
 
 local function publishVehicleStone()
 	vehicle:SetAttribute("VehiclePetrification", vehicleStone)
-	paintStone(vehicle, vehicleStone)
+	paintStone(vehicle, vehicleStone, 0.9)
 end
 
 local function finishMatch(result)
