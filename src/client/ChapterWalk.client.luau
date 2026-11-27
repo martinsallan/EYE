@@ -12,7 +12,6 @@ end
 
 local TAU = 2 * math.pi
 local GROUND_PLANE = Vector3.new(1, 0, 1)
-local STANCE = 0.64
 local rigs, original = {}, {}
 
 local function smooth(t)
@@ -76,26 +75,31 @@ local function pose(joint, offset, weight)
 	end
 end
 
-local function poseLeg(leg, phase, direction, torso, stride, weight)
+local function poseLeg(leg, phase, direction, torso, pace, weight)
+	local stance = 0.65 - 0.10 * pace
 	local reach, lift
-	if phase < STANCE then
-		-- The leg bears weight through most of the cycle.
-		reach, lift = 1 - 2 * phase / STANCE, 0
+	if phase < stance then
+		local support = phase / stance
+		-- Hold the load briefly at contact, then sweep the planted foot back.
+		reach = 1 - 2 * (0.58 * support + 0.42 * smooth(support))
+		lift = 0
 	else
-		local swing = (phase - STANCE) / (1 - STANCE)
-		local drag = smooth(swing ^ 1.4)
-		reach = -1 + 2 * drag
-		lift = 0.19 * math.sin(math.pi * drag) ^ 2
+		local swing = (phase - stance) / (1 - stance)
+		reach = -1 + 2 * smooth(swing ^ 1.16)
+		-- The foot drags at release, clears the ground, then settles before impact.
+		lift = (0.19 + 0.27 * pace) * smooth((swing - 0.08) / 0.37)
+			* (1 - smooth((swing - 0.45) / 0.55))
 	end
 
-	local pitch = -direction.Z * reach * math.rad(32) * stride
-	local roll = direction.X * reach * math.rad(21) * stride
+	local pitch = -direction.Z * reach * (0.33 + 0.47 * pace)
+	local roll = direction.X * reach * (0.25 + 0.29 * pace)
+	local advance = (direction * GROUND_PLANE) * reach * (0.08 + 0.24 * pace)
 	local rotation = CFrame.Angles(pitch, 0, roll)
-	local foot = torso * leg.anchor * rotation * leg.endFrame
-	local correction = math.clamp((leg.restY + lift * stride - lowestY(foot, leg.halfSize)) / torso.UpVector.Y,
-		-0.30, 0.30)
-	pose(leg, CFrame.new(0, correction, 0) * rotation, weight)
-	return pitch
+	local swingPose = CFrame.new(advance) * rotation
+	local foot = torso * leg.anchor * swingPose * leg.endFrame
+	local correction = math.clamp((leg.restY + lift - lowestY(foot, leg.halfSize)) / torso.UpVector.Y,
+		-0.39, 0.37)
+	pose(leg, CFrame.new(0, correction, 0) * swingPose, weight)
 end
 
 local function updateWalk(rig, dt)
@@ -128,26 +132,34 @@ local function updateWalk(rig, dt)
 		return
 	end
 
-	local phase = (rig.phase + dt * math.min(rig.speed / 17.5, 1.18)) % 1
+	local pace = smooth((rig.speed - 2) / 14)
+	local stepDistance = 1.9 + 3.75 * pace
+	local cyclesPerSecond = math.min(rig.speed / (2 * stepDistance), 1.75)
+	local phase = (rig.phase + dt * cyclesPerSecond) % 1
 	rig.phase = phase
 	local contact = (phase * 2) % 1
-	local weightTransfer = smooth(contact / 0.13) * (1 - smooth((contact - 0.13) / 0.51))
+	local weightTransfer = smooth(contact / 0.11) * (1 - smooth((contact - 0.11) / 0.46))
+	local rise = math.sin(math.pi * smooth((contact - 0.43) / 0.57)) * (0.025 + 0.045 * pace)
 	local sway = math.sin(TAU * (phase + 0.11))
+	local twist = math.cos(TAU * (phase - 0.06))
 	local direction = rig.direction
-	local lean = direction.Z * (0.115 + weightTransfer * 0.04)
-	local bank = -sway * 0.045 - direction.X * 0.065
-	local stride = 0.52 + 0.48 * math.clamp(rig.speed / 14, 0, 1)
-	local body = CFrame.new(-sway * 0.105, -0.055 - weightTransfer * 0.125, 0)
-		* CFrame.Angles(lean, sway * 0.046, bank)
+	local lean = direction.Z * (0.085 + 0.060 * pace + weightTransfer * 0.040)
+	local bank = -sway * (0.048 + 0.038 * pace) - direction.X * 0.077
+	local yaw = twist * (0.040 + 0.077 * pace)
+	local body = CFrame.new(-sway * (0.078 + 0.082 * pace),
+		rise - 0.035 - weightTransfer * (0.095 + 0.075 * pace), -direction.Z * 0.052 * pace)
+		* CFrame.Angles(lean, yaw, bank)
 	local torso = rig.waist.anchor * body * rig.waist.endFrame
 	local weight = rig.weight
 	pose(rig.waist, body, weight)
-	pose(rig.neck, CFrame.Angles(-lean * 0.67 + weightTransfer * 0.022, -sway * 0.028, -bank * 0.72), weight)
+	pose(rig.neck, CFrame.Angles(-lean * 0.74 + weightTransfer * 0.024, -yaw * 0.74, -bank * 0.75), weight)
 
-	local left = poseLeg(rig.leftLeg, phase, direction, torso, stride, weight)
-	local right = poseLeg(rig.rightLeg, (phase + 0.5) % 1, direction, torso, stride, weight)
-	pose(rig.leftArm, CFrame.Angles(0.08 - left * 0.28, 0, -0.065), weight)
-	pose(rig.rightArm, CFrame.Angles(0.08 - right * 0.28, 0, 0.065), weight)
+	poseLeg(rig.leftLeg, phase, direction, torso, pace, weight)
+	poseLeg(rig.rightLeg, (phase + 0.5) % 1, direction, torso, pace, weight)
+	local armSwing = -direction.Z * math.cos(TAU * (phase - 0.085)) * (0.16 + 0.25 * pace)
+	local armSpread = 0.067 + 0.05 * math.abs(direction.X)
+	pose(rig.leftArm, CFrame.Angles(0.065 - armSwing, -yaw * 0.27, -armSpread - sway * 0.027), weight)
+	pose(rig.rightArm, CFrame.Angles(0.065 + armSwing, -yaw * 0.27, armSpread - sway * 0.027), weight)
 end
 
 RunService.PreAnimation:Connect(function()
