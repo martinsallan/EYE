@@ -3,6 +3,7 @@ local Point = Vector3.new
 local PULSE_DURATION = 1.55
 local PULSE_STEPS = 8
 local ROOT_FADE_END = 0.30
+local TRANSPARENCY_SCALE = 0.80
 local palettes = {}
 
 for step = 0, PULSE_STEPS do
@@ -13,7 +14,15 @@ for step = 0, PULSE_STEPS do
 	)
 end
 
-local function addVessel(origin, points, width, opacity, flowStart, flowEnd, vessels)
+local function taperedOpacity(opacity, progress)
+	if progress == 1 then
+		return 0
+	end
+	local tapered = opacity * (1 - progress) ^ 0.64
+	return 1 - (1 - tapered) * TRANSPARENCY_SCALE
+end
+
+local function addVessel(origin, points, width, opacity, flowStart, flowEnd, group)
 	local nodes = {}
 	for index, point in points do
 		local before = points[math.max(1, index - 1)]
@@ -22,13 +31,13 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 		node.CFrame = CFrame.lookAlong(point, after - before) * CFrame.Angles(0, math.pi / 2, 0)
 		node.Parent = origin
 		nodes[index] = node
+		group.flows[node] = math.lerp(flowStart, flowEnd, (index - 1) / (#points - 1))
 	end
 
 	for index = 1, #nodes - 1 do
 		local t0 = (index - 1) / (#nodes - 1)
 		local t1 = index / (#nodes - 1)
-		local flow0 = math.lerp(flowStart, flowEnd, t0)
-		local flow1 = math.lerp(flowStart, flowEnd, t1)
+		local flow0, flow1 = group.flows[nodes[index]], group.flows[nodes[index + 1]]
 		local beam = Instance.new("Beam")
 		beam.Name = "StormVein"
 		beam.Attachment0 = nodes[index]
@@ -42,8 +51,8 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 		beam.Width1 = width * (1 - 0.96 * t1 ^ 1.2)
 		beam.Color = palettes[0]
 		beam.LightInfluence = 0.12
-		local opacity0 = opacity * (1 - t0) ^ 0.64
-		local opacity1 = opacity * (1 - t1) ^ 0.64
+		local opacity0 = taperedOpacity(opacity, t0)
+		local opacity1 = taperedOpacity(opacity, t1)
 		if flow0 < ROOT_FADE_END then
 			local keys = {}
 			for sample = 0, 4 do
@@ -58,7 +67,7 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 			beam.Transparency = NumberSequence.new(1 - opacity0, 1 - opacity1)
 		end
 		beam.Parent = origin
-		vessels[#vessels + 1] = {
+		group.vessels[#group.vessels + 1] = {
 			beam = beam,
 			flow = (flow0 + flow1) * 0.5,
 			pulse = 0,
@@ -109,7 +118,7 @@ local function makeNetwork(origin)
 	local groups = {}
 	local random = Random.new(517)
 	for index, root in roots do
-		local group = {}
+		local group = { root = root.path[1], flows = {}, vessels = {} }
 		groups[index] = group
 		addVessel(origin, root.path, root.width, root.opacity, 0, 1, group)
 		for _, fork in root.forks do
@@ -126,7 +135,7 @@ local function makeNetwork(origin)
 end
 
 local function drawPulse(group, front)
-	for _, vessel in group do
+	for _, vessel in group.vessels do
 		local strength = math.max(0, 1 - math.abs(front - vessel.flow) / 0.28)
 		local step = math.round(strength * strength * PULSE_STEPS)
 		if vessel.pulse ~= step then
@@ -141,7 +150,7 @@ return function(origin)
 	local groups = makeNetwork(origin)
 	local random = Random.new()
 	local active, startedAt, nextPulse
-	return function(now, agitated)
+	local function updatePulse(now, agitated)
 		if not agitated then
 			if active then
 				drawPulse(active, -1)
@@ -166,4 +175,5 @@ return function(origin)
 			nextPulse = now + random:NextNumber(2.1, 4.2)
 		end
 	end
+	return updatePulse, groups
 end

@@ -88,8 +88,8 @@ return function(scene, vehicle, config)
 	end
 	local camera = workspace.CurrentCamera
 	local drawFrame = if camera then placeFor(camera.CFrame.Position) else frame
-	local model, pose, lidBounds = skyEyeModel.create(drawFrame)
-	local updateStorm = makeStorm(model, drawFrame, lidBounds)
+	local model, pose, lidBounds, makeLidRipple = skyEyeModel.create(drawFrame)
+	local updateStorm = makeStorm(model, drawFrame, lidBounds, makeLidRipple)
 	model.Parent = workspace
 
 	local route = scene:FindFirstChild("Route")

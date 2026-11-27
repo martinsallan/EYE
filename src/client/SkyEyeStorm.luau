@@ -90,19 +90,24 @@ local function makeBolt(part)
 	return strike, draw
 end
 
-local function makeVeinMotion(origin, lidBounds)
+local function makeVeinMotion(groups, lidBounds, makeLidRipple)
 	local divisions = 12
 	local nodes, veins = {}, {}
-	for _, child in origin:GetChildren() do
-		if child:IsA("Attachment") then
-			local rest = child.Position
-			nodes[child] = {
+	for _, group in groups do
+		local ripple = makeLidRipple(group.root)
+		for attachment, flow in group.flows do
+			local rest = attachment.Position
+			nodes[attachment] = {
 				rest = rest,
-				phase = rest.X * 0.014 + rest.Y * 0.008,
-				reach = math.clamp((math.abs(rest.X) + math.abs(rest.Y) - 95) / 520, 0.16, 1),
+				ripple = ripple,
+				delay = flow * 0.85,
+				influence = 1 - 0.45 * flow,
+				direction = Vector3.new(0.19 * math.sign(rest.X), 1, 0.32),
 			}
-		elseif child:IsA("Beam") then
-			local fade = child.Transparency
+		end
+		for _, vessel in group.vessels do
+			local beam = vessel.beam
+			local fade = beam.Transparency
 			local keys = fade.Keypoints
 			local samples = {}
 			local keyIndex = 1
@@ -118,20 +123,17 @@ local function makeVeinMotion(origin, lidBounds)
 					opacity = 1 - math.lerp(first.Value, last.Value, progress),
 				}
 			end
-			veins[#veins + 1] = { beam = child, fade = fade, segments = child.Segments, samples = samples,
-				width0 = child.Width0, width1 = child.Width1 }
+			veins[#veins + 1] = { beam = beam, fade = fade, segments = beam.Segments, samples = samples,
+				width0 = beam.Width0, width1 = beam.Width1 }
 		end
 	end
 
-	return function(camera, visible, time, tension)
-		-- The same spatial wave drives coincident nodes on both sides of each fork.
+	return function(camera, visible)
+		-- At each fork both paths share the same point and delay from the lid.
 		for attachment, node in nodes do
-			local wave = time * 1.92 - node.phase
-			local ripple = time * 3.37 + node.phase * 1.56
-			local amplitude = (15 + 17 * tension) * node.reach
-			attachment.Position = node.rest + amplitude * Vector3.new(0.31 * math.sin(ripple),
-				0.76 * math.sin(wave) + 0.24 * math.sin(ripple), 0.48 * math.cos(wave + 0.8))
-			node.swell = 1 + 0.14 * node.reach * math.sin(wave - 0.52)
+			local bend = node.ripple(node.delay) * node.influence
+			attachment.Position = node.rest + bend * node.direction
+			node.swell = 1 + math.clamp(0.012 * bend, -0.14, 0.14)
 		end
 
 		for _, vein in veins do
@@ -170,14 +172,14 @@ local function makeVeinMotion(origin, lidBounds)
 	end
 end
 
-return function(model, frame, lidBounds)
+return function(model, frame, lidBounds, makeLidRipple)
 	local storm = Instance.new("Folder")
 	storm.Name = "Storm"
 	storm.Parent = model
 
 	local veinsOrigin = anchor(storm, "VeinsOrigin", frame)
-	local updateVeins = makeVeins(veinsOrigin)
-	local moveVeins = makeVeinMotion(veinsOrigin, lidBounds)
+	local updateVeins, groups = makeVeins(veinsOrigin)
+	local moveVeins = makeVeinMotion(groups, lidBounds, makeLidRipple)
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame))
 	local updateAnomalies = makeAnomalies(anchor(storm, "AnomalyOrigin", frame))
 	local random = Random.new()
@@ -187,7 +189,7 @@ return function(model, frame, lidBounds)
 	return function(now, phase, resetting, pulse, growth, opening, time, tension, camera)
 		local agitated = phase == "Despertando" or phase == "Acordado"
 		updateVeins(now, agitated and not resetting)
-		moveVeins(camera, opening > 0.025, time, tension)
+		moveVeins(camera, opening > 0.025)
 		updateAnomalies(pulse, growth, time, tension)
 		if resetting then
 			if strikeStarted then

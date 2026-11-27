@@ -101,5 +101,12 @@ return function(surface, halfWidth, contour)
 		local bottom = seam + 2 + edgeMotion(u, arch, -1, lidTravel(u, arch, -1))
 		return top, bottom
 	end
-	return move, Vector2.new(WIDTH, HEIGHT), apertureAt
+	local function makeRipple(x, side)
+		local u = math.clamp(x / halfWidth, -1, 1)
+		local _, arch = contour(u)
+		return function(delay)
+			return edgeOffset(u, arch, side, opening, motionTime - delay, tension)
+		end
+	end
+	return move, Vector2.new(WIDTH, HEIGHT), apertureAt, makeRipple
 end

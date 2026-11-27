@@ -176,7 +176,7 @@ function SkyEyeModel.create(frame)
 	local surface = piece(model, "LidMist", CORNER)
 	surface.Transparency = 1
 	surface.CFrame = frame * CFrame.new(0, 0, LID_DEPTH * SCALE)
-	local moveLids, canvasSize, apertureAt = makeCloudLids(surface, HALF_WIDTH, contour)
+	local moveLids, canvasSize, apertureAt, makeRipple = makeCloudLids(surface, HALF_WIDTH, contour)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
 	local sclera = Instance.new("Folder")
 	sclera.Name = "Sclera"
@@ -190,6 +190,12 @@ function SkyEyeModel.create(frame)
 	end)
 	local function lidBounds(camera, x, z)
 		return apertureBounds(camera, x, z, apertureAt)
+	end
+	local function makeLidRipple(root)
+		local ripple = makeRipple(root.X / SCALE, if root.Y >= 0 then 1 else -1)
+		return function(delay)
+			return ripple(delay) * SCALE
+		end
 	end
 	local iris, dilatePupil, fibers, flexIris, reflect = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
@@ -236,7 +242,7 @@ function SkyEyeModel.create(frame)
 		end
 	end
 	pose(frame, Vector3.zero, 0, Vector3.zero, 0, 0, 0)
-	return model, pose, lidBounds
+	return model, pose, lidBounds, makeLidRipple
 end
 
 return SkyEyeModel
