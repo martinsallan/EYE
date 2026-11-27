@@ -1,9 +1,16 @@
 local art = require(script.Parent.SkyEyeArt)
 
-local SKY_COLUMNS = 320
+local SKY_COLUMNS = 128
+local CRACK_COLUMNS = 64
 local IRIS_COLUMNS = 360
 local CORNER_COLUMNS = 80
-local BASE = Color3.fromRGB(232, 199, 174)
+local CRACK_FADE = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1),
+	NumberSequenceKeypoint.new(0.32, 0.75),
+	NumberSequenceKeypoint.new(0.49, 0),
+	NumberSequenceKeypoint.new(0.68, 0.68),
+	NumberSequenceKeypoint.new(1, 1),
+})
 
 local function addStop(colors, transparency, time, color, opacity)
 	local previous = colors[#colors]
@@ -14,18 +21,13 @@ local function addStop(colors, transparency, time, color, opacity)
 		colors[#colors] = nil
 		transparency[#transparency] = nil
 	end
-	local tint = Color3.new(
-		math.min(1, color.R / BASE.R),
-		math.min(1, color.G / BASE.G),
-		math.min(1, color.B / BASE.B)
-	)
-	colors[#colors + 1] = ColorSequenceKeypoint.new(time, tint)
+	colors[#colors + 1] = ColorSequenceKeypoint.new(time, color)
 	transparency[#transparency + 1] = NumberSequenceKeypoint.new(time, 1 - opacity)
 end
 
-local function makeStrip(surface, layer, colors, transparency)
+local function makeStrip(surface, layer, baseColor, opacity, colors)
 	local strip = Instance.new("Frame")
-	strip.BackgroundColor3 = BASE
+	strip.BackgroundColor3 = baseColor
 	strip.BackgroundTransparency = 1
 	strip.BorderSizePixel = 0
 	strip.Visible = false
@@ -33,11 +35,29 @@ local function makeStrip(surface, layer, colors, transparency)
 
 	local gradient = Instance.new("UIGradient")
 	gradient.Rotation = 90
-	gradient.Color = ColorSequence.new(colors)
-	gradient.Transparency = NumberSequence.new(transparency)
+	gradient.Transparency = opacity
+	if colors then
+		gradient.Color = ColorSequence.new(colors)
+	end
 	gradient.Parent = strip
 	strip.Parent = surface
 	return strip
+end
+
+local function makePaintedStrip(surface, layer, colors, transparency)
+	local red, green, blue = 0.001, 0.001, 0.001
+	for _, key in colors do
+		red = math.max(red, key.Value.R)
+		green = math.max(green, key.Value.G)
+		blue = math.max(blue, key.Value.B)
+	end
+	-- The frame keeps its local hue if the client drops the gradient.
+	for index, key in colors do
+		local color = key.Value
+		local tint = Color3.new(color.R / red, color.G / green, color.B / blue)
+		colors[index] = ColorSequenceKeypoint.new(key.Time, tint)
+	end
+	return makeStrip(surface, layer, Color3.new(red, green, blue), NumberSequence.new(transparency), colors)
 end
 
 return function(surface, halfHeight, horizonRow, horizonFade)
@@ -53,7 +73,7 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 		local left = 2 * column / SKY_COLUMNS - 1
 		local right = 2 * (column + 1) / SKY_COLUMNS - 1
 		local x = (left + right) / 2
-		local seam, span, fray = art.silhouette(x)
+		local seam, span = art.silhouette(x)
 		local colors, transparency = {}, {}
 		for step = 0, 19 do
 			local t = step / 19
@@ -61,37 +81,38 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 			local color, opacity = art.sky(x, y, seam, span)
 			addStop(colors, transparency, t, color, opacity * horizonFade(y))
 		end
-		local cloud = makeStrip(surface, 1, colors, transparency)
+		local cloud = makePaintedStrip(surface, 1, colors, transparency)
 		place(cloud, left, right, -halfHeight, halfHeight)
 		cloud.BackgroundTransparency = 0
 		cloud.Visible = true
 
-		if span > 0 then
-			local color, gap = art.crack(x, fray)
-			local strength = math.min(1, span * 1.7) * (0.10 + gap * 0.82)
-			local crackColors, crackTransparency = {}, {}
-			addStop(crackColors, crackTransparency, 0, color, 0)
-			addStop(crackColors, crackTransparency, 0.32, color, strength * 0.25)
-			addStop(crackColors, crackTransparency, 0.49, color, strength)
-			addStop(crackColors, crackTransparency, 0.68, color, strength * 0.32)
-			addStop(crackColors, crackTransparency, 1, color, 0)
-			local crack = makeStrip(surface, 4, crackColors, crackTransparency)
-			local top, bottom = art.aperture(seam, span, fray, 0)
-			place(crack, left, right, top, bottom)
-			cracks[#cracks + 1] = crack
-		end
 		if column % 64 == 63 then
 			task.wait()
 		end
 	end
 
-	local function makeHalf(x, low, high, top, bottom, fray)
+	for column = 0, CRACK_COLUMNS - 1 do
+		local left = -0.96 + 1.92 * column / CRACK_COLUMNS
+		local right = -0.96 + 1.92 * (column + 1) / CRACK_COLUMNS
+		local x = (left + right) / 2
+		local seam, span, fray = art.silhouette(x)
+		local color, gap = art.crack(x, fray)
+		local strip = makeStrip(surface, 4, color, CRACK_FADE)
+		local top, bottom = art.aperture(seam, span, fray, 0)
+		place(strip, left, right, top, bottom)
+		cracks[#cracks + 1] = {
+			strip = strip,
+			strength = math.min(1, span * 1.7) * (0.10 + gap * 0.82),
+		}
+	end
+
+	local function makeApertureStrip(x, low, high, top, bottom, fray)
 		local colors, transparency = {}, {}
 		for _, y in art.eyeRows(x, low, high, top, bottom) do
 			local opacity = art.apertureOpacity(x, y, top, bottom, fray) * horizonFade(y)
 			addStop(colors, transparency, (y - low) / (high - low), art.eye(x, y), opacity)
 		end
-		return makeStrip(surface, 3, colors, transparency)
+		return makePaintedStrip(surface, 3, colors, transparency)
 	end
 
 	local function addBand(startX, endX, columns)
@@ -101,12 +122,13 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 			local x = (left + right) / 2
 			local seam, span, fray = art.silhouette(x)
 			local top, bottom, middle = art.pose(seam, span, fray, 1, 0, horizonRow)
+			local split = math.abs(x) < art.PupilDetailRadius
 			apertureStrips[#apertureStrips + 1] = {
-				upper = makeHalf(x, top, middle, top, bottom, fray),
-				lower = makeHalf(x, middle, bottom, top, bottom, fray),
+				upper = makeApertureStrip(x, top, if split then middle else bottom, top, bottom, fray),
+				lower = if split then makeApertureStrip(x, middle, bottom, top, bottom, fray) else nil,
 				left = left, right = right,
 				leftWeight = art.gazeWeight(left), rightWeight = art.gazeWeight(right),
-				centerWeight = art.gazeWeight(x), seam = seam, span = span, fray = fray,
+				verticalWeight = art.verticalGazeWeight(x), seam = seam, span = span, fray = fray,
 			}
 			if column % 64 == 63 then
 				task.wait()
@@ -114,7 +136,7 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 		end
 	end
 
-	-- Give the pupil and iris about three times the horizontal sample density of the sky.
+	-- Keep the densest horizontal sampling in the iris and reserve two gradients for the pupil.
 	addBand(-0.96, -0.36, CORNER_COLUMNS)
 	addBand(-0.36, 0.36, IRIS_COLUMNS)
 	addBand(0.36, 0.96, CORNER_COLUMNS)
@@ -126,31 +148,42 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 		local body = reveal > 0
 		if lastReveal ~= reveal then
 			for _, crack in cracks do
-				crack.BackgroundTransparency = reveal
-				crack.Visible = reveal < 1
+				crack.strip.BackgroundTransparency = 1 - (1 - reveal) * crack.strength
+				crack.strip.Visible = reveal < 1
 			end
 		end
 		if body then
 			for _, slice in apertureStrips do
 				local left = slice.left + gazeX * slice.leftWeight
 				local right = slice.right + gazeX * slice.rightWeight
-				local top, bottom, middle = art.pose(slice.seam, slice.span, slice.fray,
-					opening, gazeY * slice.centerWeight, horizonRow)
-				place(slice.upper, left, right, top, middle)
-				place(slice.lower, left, right, middle, bottom)
+				local top, bottom, middle = art.pose(slice.seam, slice.span, slice.fray, opening,
+					gazeY * slice.verticalWeight, horizonRow)
+				local lower = slice.lower
+				if lower then
+					place(slice.upper, left, right, top, middle)
+					place(lower, left, right, middle, bottom)
+				else
+					place(slice.upper, left, right, top, bottom)
+				end
 				if lastReveal ~= reveal then
 					slice.upper.BackgroundTransparency = 1 - reveal
-					slice.lower.BackgroundTransparency = 1 - reveal
+					if lower then
+						lower.BackgroundTransparency = 1 - reveal
+					end
 				end
 				if not showingBody then
 					slice.upper.Visible = true
-					slice.lower.Visible = true
+					if lower then
+						lower.Visible = true
+					end
 				end
 			end
 		elseif showingBody then
 			for _, slice in apertureStrips do
 				slice.upper.Visible = false
-				slice.lower.Visible = false
+				if slice.lower then
+					slice.lower.Visible = false
+				end
 			end
 		end
 		showingBody, lastReveal = body, reveal

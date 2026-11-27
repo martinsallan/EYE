@@ -25,7 +25,11 @@ local function cloud(x, y)
 		+ 0.19 * math.noise(x * 4.7, y * 4.3 + 5, 8)
 end
 
-local art = { Direction = Vector3.new(0.62, 0.325, -1).Unit, IrisRadius = IRIS_RADIUS }
+local art = {
+	Direction = Vector3.new(0.62, 0.325, -1).Unit,
+	IrisRadius = IRIS_RADIUS,
+	PupilDetailRadius = 0.09,
+}
 
 function art.silhouette(x)
 	local across = math.abs(x)
@@ -162,11 +166,18 @@ function art.gazeWeight(x)
 	return 1 - smooth(0.31, 0.94, math.abs(x))
 end
 
+function art.verticalGazeWeight(x)
+	return 1 - smooth(PUPIL_WIDTH * 0.67, art.PupilDetailRadius, math.abs(x))
+end
+
 function art.pose(seam, span, fray, opening, gazeY, horizonRow)
 	local top, bottom = art.aperture(seam, span, fray, opening)
+	local openTop, openBottom = art.aperture(seam, span, fray, 1)
 	bottom = math.min(bottom, horizonRow)
-	local inset = (bottom - top) * 0.065
-	local middle = clamp(gazeY, top + inset, bottom - inset)
+	openBottom = math.min(openBottom, horizonRow)
+	local neutral = clamp(-openTop / (openBottom - openTop), 0.065, 0.935)
+	local height = bottom - top
+	local middle = top + height * clamp(neutral + gazeY / height, 0.065, 0.935)
 	return top, bottom, middle
 end
 

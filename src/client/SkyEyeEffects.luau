@@ -21,7 +21,8 @@ local function makeFilaments(surface, horizonRow, random)
 		local upper = position.Y < middle
 		local low, high = if upper then top else middle, if upper then middle else bottom
 		return {
-			x = position.X, weight = art.gazeWeight(position.X), upper = upper,
+			x = position.X, weight = art.gazeWeight(position.X), verticalWeight = art.verticalGazeWeight(position.X),
+			upper = upper,
 			fraction = (position.Y - low) / (high - low), seam = seam, span = span, fray = fray,
 		}
 	end
@@ -135,7 +136,7 @@ return function(surface, halfHeight, horizonRow, horizonFade)
 
 	local function placePoint(point, opening, gaze)
 		local top, bottom, middle = art.pose(point.seam, point.span, point.fray,
-			opening, gaze.Y * point.weight, horizonRow)
+			opening, gaze.Y * point.verticalWeight, horizonRow)
 		local low, high = if point.upper then top else middle, if point.upper then middle else bottom
 		return Vector2.new(point.x + gaze.X * point.weight, low + (high - low) * point.fraction)
 	end
