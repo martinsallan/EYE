@@ -1,16 +1,60 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
--- Body part, profile, rows, front/back columns, and first exposure band.
-local layout = {
-	{ "Left Leg", "Leg", 4, 2, 0 },
-	{ "Right Leg", "Leg", 4, 2, 0 },
-	{ "Left Arm", "Arm", 3, 2, 0.15 },
-	{ "Right Arm", "Arm", 3, 2, 0.15 },
-	{ "Torso", "Torso", 3, 4, 0.18 },
-	{ "Head", "Head", 3, 3, 0.44 },
+local front, back = -Vector3.zAxis, Vector3.zAxis
+local outer, inner = Vector3.xAxis, -Vector3.xAxis
+local shins, thighs, waist, shoulders, face = 1, 2, 3, 4, 5
+local onsetBands = {
+	{ 0.004, 0.13 },
+	{ 0.15, 0.29 },
+	{ 0.33, 0.49 },
+	{ 0.53, 0.69 },
+	{ 0.75, 0.90 },
 }
-local faces = { -Vector3.zAxis, Vector3.zAxis, -Vector3.xAxis, Vector3.xAxis }
+
+-- Exposure band, surface, position across/up the surface, and two size ratios.
+local legSites = {
+	{ shins, front, 0.20, -0.57, 0.74, 0.49 },
+	{ shins, outer, -0.07, -0.67, 0.81, 0.44 },
+	{ shins, back, -0.15, -0.49, 0.75, 0.48 },
+	{ thighs, front, -0.14, 0.33, 0.77, 0.52 },
+	{ thighs, outer, 0.13, 0.36, 0.75, 0.49 },
+	{ thighs, back, 0.18, 0.45, 0.72, 0.47 },
+}
+local armSites = {
+	{ waist, outer, -0.12, -0.53, 0.78, 0.47 },
+	{ waist, front, 0.11, -0.42, 0.73, 0.53 },
+	{ waist, back, -0.10, -0.27, 0.74, 0.49 },
+	{ shoulders, front, -0.16, 0.45, 0.75, 0.53 },
+	{ shoulders, outer, 0.08, 0.49, 0.79, 0.50 },
+	{ shoulders, back, 0.13, 0.53, 0.76, 0.46 },
+}
+local torsoSites = {
+	{ waist, front, -0.50, -0.49, 0.46, 0.48 },
+	{ waist, front, 0.47, -0.37, 0.48, 0.53 },
+	{ waist, back, -0.44, -0.40, 0.47, 0.50 },
+	{ waist, back, 0.53, -0.51, 0.44, 0.48 },
+	{ shoulders, front, -0.45, 0.43, 0.48, 0.48 },
+	{ shoulders, front, 0.47, 0.49, 0.45, 0.46 },
+	{ shoulders, back, -0.48, 0.48, 0.46, 0.46 },
+	{ shoulders, back, 0.45, 0.38, 0.48, 0.49 },
+}
+local headSites = {
+	{ face, front, -0.39, 0.49, 0.44, 0.32 },
+	{ face, front, 0.47, -0.45, 0.36, 0.34 },
+	{ face, outer, -0.06, 0.22, 0.66, 0.52 },
+	{ face, inner, 0.12, -0.15, 0.65, 0.50 },
+	{ face, back, -0.38, -0.25, 0.49, 0.52 },
+	{ face, back, 0.36, 0.29, 0.50, 0.51 },
+}
+local layout = {
+	{ "Left Leg", "Leg", legSites, -1 },
+	{ "Right Leg", "Leg", legSites, 1 },
+	{ "Left Arm", "Arm", armSites, -1 },
+	{ "Right Arm", "Arm", armSites, 1 },
+	{ "Torso", "Torso", torsoSites, 1 },
+	{ "Head", "Head", headSites, 1 },
+}
 -- The visual bounds of rounded R6 meshes are typically smaller than their collision blocks.
 local roundProfiles = {
 	Leg = { Vector2.new(0.82, 0.93), Vector2.new(0.86, 0.89) },
@@ -26,48 +70,36 @@ root.Name = "EyePetrificationEffects"
 root.Parent = workspace
 local effects = {}
 
-local function scatterStones(random, rows, frontColumns, onset, profile, isHead)
-	local stones = {}
-	for _, normal in faces do
-		local tangent = Vector3.yAxis:Cross(normal)
-		local acrossWidth = normal.Z ~= 0
-		local columns = if acrossWidth then frontColumns else 1
-		for row = 1, rows do
-			for column = 1, columns do
-				-- Keep the center of the face legible as plates form around it.
-				if isHead and normal.Z < 0 and row == 2 and column == 2 then
-					continue
-				end
-				local v = (row - 0.5 + random:NextNumber(-0.21, 0.21)) / rows
-				local u = (column - 0.5 + random:NextNumber(-0.23, 0.23)) * 2 / columns - 1
-				local fit = if profile then profile[1]:Lerp(profile[2], v) else Vector2.one
-				local edge = if profile then u * u * 0.30 else 0
-				local direction = normal + tangent * (if profile then u * 0.38 else 0)
-				local start = math.max(0.004, onset + v * 0.20 + random:NextNumber(-0.075, 0.25))
-				local shape = random:NextNumber()
-				table.insert(stones, {
-					anchor = tangent * u + Vector3.yAxis * (v * 2 - 1) + normal * (1 - edge),
-					normal = normal,
-					fit = Vector3.new(fit.X, 1, fit.Y),
-					acrossWidth = acrossWidth,
-					rotation = CFrame.lookAlong(Vector3.zero, direction) * CFrame.Angles(
-						random:NextNumber(-0.09, 0.09),
-						random:NextNumber(-0.11, 0.11),
-						random:NextNumber(-0.38, 0.38)
-					),
-					width = random:NextNumber(0.91, 1.27) / columns,
-					height = random:NextNumber(0.91, 1.24) / rows,
-					depth = if isHead then random:NextNumber(0.22, 0.35) else random:NextNumber(0.28, 0.43),
-					start = start,
-					span = math.min(1 - start, random:NextNumber(0.31, 0.60)),
-					shape = if shape < 0.52 then "Part" elseif shape < 0.88 then "WedgePart" else "CornerWedgePart",
-					color = darkStone:Lerp(lightStone, random:NextNumber()),
-					material = if random:NextNumber() < 0.75 then Enum.Material.Slate else Enum.Material.Rock,
-				})
-			end
-		end
-	end
-	return stones
+local function makeStone(random, site, profile, mirror)
+	local band, normal, u, v, width, height = table.unpack(site)
+	normal *= Vector3.new(mirror, 1, 1)
+	local tangent = Vector3.yAxis:Cross(normal)
+	u = u * mirror + random:NextNumber(-0.13, 0.13)
+	width *= random:NextNumber(0.88, 1.16)
+	height *= random:NextNumber(0.89, 1.15)
+	local verticalLimit = 1 - height * 0.88
+	v = math.clamp(v + random:NextNumber(-0.12, 0.12), -verticalLimit, verticalLimit)
+	local fit = if profile then profile[1]:Lerp(profile[2], (v + 1) * 0.5) else Vector2.one
+	local edge = if profile then u * u * 0.30 else 0
+	local direction = normal + tangent * (if profile then u * 0.38 else 0)
+	local shape = random:NextNumber()
+	return {
+		anchor = tangent * u + Vector3.yAxis * v + normal * (1 - edge),
+		normal = normal,
+		fit = Vector3.new(fit.X, 1, fit.Y),
+		acrossWidth = normal.Z ~= 0,
+		rotation = CFrame.lookAlong(Vector3.zero, direction) * CFrame.Angles(
+			random:NextNumber(-0.09, 0.09),
+			random:NextNumber(-0.11, 0.11),
+			random:NextNumber(-0.43, 0.43)
+		),
+		width = width,
+		height = height,
+		depth = if band == face then random:NextNumber(0.22, 0.35) else random:NextNumber(0.28, 0.43),
+		shape = if shape < 0.52 then "Part" elseif shape < 0.88 then "WedgePart" else "CornerWedgePart",
+		color = darkStone:Lerp(lightStone, random:NextNumber()),
+		material = if random:NextNumber() < 0.75 then Enum.Material.Slate else Enum.Material.Rock,
+	}
 end
 
 local function createEffect(character, seed)
@@ -82,10 +114,33 @@ local function createEffect(character, seed)
 			meshed[child.BodyPart.Name] = true
 		end
 	end
+	local stonesByBand = {}
+	for band in ipairs(onsetBands) do
+		stonesByBand[band] = {}
+	end
 	for _, group in layout do
-		local bodyName, profileName, rows, columns, onset = table.unpack(group)
+		local bodyName, profileName, sites, mirror = table.unpack(group)
 		local profile = if meshed[bodyName:gsub(" ", "")] then roundProfiles[profileName] else nil
-		effect.bodyStones[bodyName] = scatterStones(random, rows, columns, onset, profile, bodyName == "Head")
+		local stones = {}
+		for _, site in sites do
+			local stone = makeStone(random, site, profile, mirror)
+			table.insert(stones, stone)
+			table.insert(stonesByBand[site[1]], stone)
+		end
+		effect.bodyStones[bodyName] = stones
+	end
+	for band, interval in ipairs(onsetBands) do
+		local stones = stonesByBand[band]
+		for index = #stones, 2, -1 do
+			local other = random:NextInteger(1, index)
+			stones[index], stones[other] = stones[other], stones[index]
+		end
+		-- Give each stone its own onset interval while keeping the bands ordered.
+		local step = (interval[2] - interval[1]) / #stones
+		for index, stone in ipairs(stones) do
+			stone.start = interval[1] + step * (index - 1 + random:NextNumber(0, 0.45))
+			stone.span = math.min(1 - stone.start, random:NextNumber(0.18, 0.32))
+		end
 	end
 	return effect
 end
