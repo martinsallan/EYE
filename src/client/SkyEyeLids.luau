@@ -1,7 +1,6 @@
-local RGB = Color3.fromRGB
+local palette = require(script.Parent.SkyEyePalette)
 local WIDTH, HEIGHT = 2048, 960
 local STRIP = 8
-local EMBER = RGB(255, 184, 128)
 
 local function edgeOffset(u, arch, side, opening, motionTime, tension)
 	-- Both lids share the same seam motion. Their rolls separate only as the gap opens.
@@ -42,8 +41,8 @@ return function(surface, halfWidth, contour)
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
 			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
-			local rim = if side > 0 then RGB(112, 64, 71):Lerp(RGB(196, 111, 87), glint)
-				else RGB(75, 46, 56):Lerp(RGB(147, 86, 76), glint)
+			local rim = if side > 0 then palette.UpperShade:Lerp(palette.Copper, glint)
+				else palette.LowerShade:Lerp(palette.LowerCopper, glint)
 			fold.BackgroundColor3 = rim
 			fold.BackgroundTransparency = 1 - flank
 			fold.AnchorPoint = Vector2.new(0, if side > 0 then 1 else 0)
@@ -87,7 +86,7 @@ return function(surface, halfWidth, contour)
 				local glow = math.round(24 * resting * strip.arch * (0.15 + 0.85 * math.max(core, secondary)))
 				if glow ~= strip.glow then
 					local amount = glow / 24
-					strip.part.BackgroundColor3 = strip.rim:Lerp(EMBER, amount)
+					strip.part.BackgroundColor3 = strip.rim:Lerp(palette.Ember, amount)
 					strip.part.Size = UDim2.fromOffset(STRIP, strip.height + 11 * amount)
 					strip.glow = glow
 				end

@@ -1,11 +1,7 @@
-local RGB = Color3.fromRGB
+local palette = require(script.Parent.SkyEyePalette)
 local SAMPLE_WIDTH = 5
 local COLOR_STOPS = 16
-local ASH = RGB(154, 168, 156)
-local PEARL = RGB(227, 237, 217)
-local BRUISE = RGB(93, 77, 113)
-local MARBLING = RGB(60, 55, 79)
-local SHADOW = RGB(57, 33, 55)
+local BASE = palette.Copper:Lerp(palette.Ember, 0.22)
 
 local function tint(u)
 	local corner = math.clamp((math.abs(u) - 0.34) / 0.66, 0, 1)
@@ -21,8 +17,8 @@ local function tint(u)
 		local ridge = math.clamp(1 - math.abs(fold + 0.17) / 0.20, 0, 1) ^ 2
 		local rim = math.abs(2 * y - 1) ^ 2.1
 		local shade = 1 - (1 - 0.79 * rim) * (1 - 0.94 * corner ^ 1.3)
-		local color = ASH:Lerp(PEARL, pale):Lerp(BRUISE, stain):Lerp(MARBLING, 0.43 * ridge)
-		stops[index + 1] = ColorSequenceKeypoint.new(y, color:Lerp(SHADOW, shade))
+		local color = BASE:Lerp(palette.Ember, pale):Lerp(palette.UpperShade, stain):Lerp(palette.LowerShade, 0.43 * ridge)
+		stops[index + 1] = ColorSequenceKeypoint.new(y, color:Lerp(palette.DeepShadow, shade))
 	end
 	return ColorSequence.new(stops)
 end
