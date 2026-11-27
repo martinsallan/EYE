@@ -1,5 +1,5 @@
 local SAMPLE_WIDTH = 4
-local WHITE = Color3.fromRGB(255, 249, 245)
+local WHITE = Color3.fromRGB(255, 240, 246)
 local RIM = Color3.fromRGB(163, 77, 86)
 
 local function tint(u)
