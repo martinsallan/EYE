@@ -1,5 +1,4 @@
 local Lighting = game:GetService("Lighting")
-local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local skyEyeModel = require(script.Parent.SkyEyeModel)
@@ -8,7 +7,33 @@ local DRAW_DEPTH = 1020
 local RENDER_STEP = "TheEyeSky"
 local APERTURE_STEPS = 200
 local DRAW_INTERVAL = 1 / 30
-local WATCH_SECONDS = 0.12
+local OPENING_SECONDS = 0.72
+local FOCUS_SECONDS = 0.38
+local WARNING_APERTURE = 0.70
+
+local function ease(value)
+	local t = math.clamp(value, 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+-- Irregular fixations keep their timing even if a client misses a rendered frame.
+local random = Random.new(803)
+local fixations = {}
+for index = 1, 64 do
+	local angle = index * 2.4 + random:NextNumber(-0.65, 0.65)
+	local reach = random:NextNumber(0.42, 1)
+	fixations[index] = Vector3.new(67 * math.cos(angle) * reach, 39 * math.sin(angle) * reach, 0)
+end
+
+local function restlessGaze(elapsed)
+	local clock = math.max(0, elapsed) * 3.35 + 0.33 * math.sin(elapsed * 3.1)
+	local step = math.floor(clock)
+	local index = step % #fixations + 1
+	local target = fixations[index % #fixations + 1]
+	local travel = ease((clock - step) / 0.29)
+	local tremor = Vector3.new(7 * math.noise(elapsed * 10, 0.8, 1.6), 6 * math.noise(1.3, elapsed * 12, 0.2), 0)
+	return fixations[index]:Lerp(target, travel) + tremor
+end
 
 local function applyDusk()
 	local RGB = Color3.fromRGB
@@ -76,7 +101,8 @@ return function(scene, vehicle, config)
 		end
 	end
 
-	local opening, gaze = 0, Vector3.zero
+	local opening, gaze, focus = 0, Vector3.zero, 0
+	local pulse, growth = 0, 0
 	local nextFrame = 0
 	local round = vehicle:GetAttribute("Round")
 	RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, function(dt)
@@ -97,31 +123,44 @@ return function(scene, vehicle, config)
 		local now = workspace:GetServerTimeNow()
 		local phase = vehicle:GetAttribute("EyeState")
 		local remaining = (vehicle:GetAttribute("PhaseEnd") or now) - now
-		local progress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
-		local goal = if phase == "Acordado" then 1 elseif phase == "Despertando" then 0.06 + 0.64 * progress ^ 1.35 else 0
-		local blend = 1 - math.exp(-dt / WATCH_SECONDS)
 		local newRound = vehicle:GetAttribute("Round")
 		local resetting = round ~= newRound or vehicle:GetAttribute("MatchState") == "Resetting"
+		local closing = false
 		if resetting then
-			opening, gaze = 0, Vector3.zero
+			opening, gaze, focus = 0, Vector3.zero, 0
+			pulse, growth = 0, 0
 			round = newRound
+		elseif phase == "Despertando" then
+			local warningElapsed = math.clamp(config.WarningSeconds - remaining, 0, config.WarningSeconds)
+			local progress = warningElapsed / config.WarningSeconds
+			opening = WARNING_APERTURE * progress ^ 1.18
+			gaze, focus = restlessGaze(warningElapsed), 0
+			pulse = math.clamp((warningElapsed - 0.15) / 1.65, 0, 1)
+			growth = 0
+		elseif phase == "Acordado" then
+			local awakeElapsed = math.max(0, config.AwakeSeconds - remaining)
+			local arrival = ease(awakeElapsed / OPENING_SECONDS)
+			opening = math.lerp(WARNING_APERTURE, 1, arrival)
+			gaze = restlessGaze(config.WarningSeconds + awakeElapsed) * (1 - arrival)
+			focus = ease((awakeElapsed - OPENING_SECONDS) / FOCUS_SECONDS)
+			pulse = 1
+			growth = math.clamp(awakeElapsed / 1.65, 0, 1)
 		else
-			opening += (goal - opening) * blend
-			local character = Players.LocalPlayer.Character
-			local head = character and character:FindFirstChild("Head")
-			if head then
-				local offset = frame:PointToObjectSpace(head.Position)
-				local target = Vector3.new(math.clamp(offset.X * 0.07, -27, 27),
-					math.clamp(offset.Y * 0.07, -13, 13), 0)
-				gaze = gaze:Lerp(target, blend)
+			closing = true
+			opening *= math.exp(-dt / 0.12)
+			pulse *= math.exp(-dt / 0.20)
+			growth = math.min(growth, opening)
+			if opening <= 0.025 then
+				gaze, focus = Vector3.zero, 0
 			end
 		end
 
 		if now >= nextFrame or resetting then
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
 			local offset = if aperture > 0 then Vector3.new(math.round(gaze.X), math.round(gaze.Y), 0) else Vector3.zero
-			pose(drawFrame, aperture, offset)
-			updateStorm(now, phase, resetting, aperture)
+			local light = math.round(pulse * 64) / 64
+			pose(drawFrame, aperture, offset, math.round(focus * APERTURE_STEPS) / APERTURE_STEPS, light, closing)
+			updateStorm(now, phase, resetting, aperture, light, growth, closing)
 			nextFrame = now + DRAW_INTERVAL
 		end
 	end)

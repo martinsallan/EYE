@@ -27,7 +27,7 @@ return function(surface, halfWidth, contour)
 			local ripple = math.noise(u * 13.5, side, 2.8)
 			local flank = math.clamp((1.07 - math.abs(u)) / 0.34, 0, 1)
 			local height = (240 + 114 * arch + 104 * grain + 55 * ripple) * (0.4 + 0.6 * flank)
-			local travel = side * arch * (if side > 0 then 139 + 38 * grain else 96 + 29 * grain)
+			local travel = side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain)
 			local fold = Instance.new("Frame")
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
@@ -54,7 +54,7 @@ return function(surface, halfWidth, contour)
 				ColorSequenceKeypoint.new(1, RGB(136, 103, 123)),
 			})
 			gradient.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.43, 0),
+				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.36, 0),
 				NumberSequenceKeypoint.new(0.65 + grain * 0.13, 0.32),
 				NumberSequenceKeypoint.new(0.88, 0.83), NumberSequenceKeypoint.new(1, 1),
 			})
@@ -75,7 +75,7 @@ return function(surface, halfWidth, contour)
 			wisp.BackgroundTransparency = 1
 			wisp.Image = if index % 3 == 0 then SMOKE else BILLOW
 			wisp.ImageColor3 = RGB(58, 44, 64):Lerp(RGB(131, 100, 112), random:NextNumber())
-			wisp.ImageTransparency = random:NextNumber(0.24, 0.54) + 0.2 * (1 - arch)
+			wisp.ImageTransparency = random:NextNumber(0.32, 0.62) + 0.2 * (1 - arch)
 			wisp.AnchorPoint = Vector2.new(0.5, 0.5)
 			wisp.Size = UDim2.fromOffset(random:NextNumber(214, 466), random:NextNumber(81, 182))
 			wisp.Rotation = random:NextNumber(-16, 17) + 12 * side * u

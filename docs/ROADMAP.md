@@ -19,6 +19,7 @@
 | M5.1 · Olho integrado ao céu | Fenda e íris visíveis da estrada, com nuvens móveis e luz âmbar no crepúsculo de ameixa. |
 | M5.1 · Caminhada pesada do jogador | Passada procedural R6 com apoios longos, pés baixos e transferência de peso no tronco. |
 | M5.1 · Olho 3D no horizonte | Pálpebras de geometria nativa, íris de tamanho constante durante a abertura e névoa em primeiro plano. |
+| M5.1 · Abertura orgânica do Olho | Íris com fibras irregulares, olhar agitado no despertar, contração ao focar e veios luminosos que crescem na tempestade. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -175,3 +176,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Pálpebras de nuvem e olhar.** A sombra de cada pálpebra perde opacidade até revelar o céu. Dobras de fumaça acompanham a abertura desigual, com a pálpebra superior se erguendo primeiro. A fenda revela capilares, uma íris abaulada com fibras de cobre e uma pupila que se estreita. Dois véus de névoa passam diante da íris e ganham luz âmbar conforme o Olho abre.
 - **Conferência técnica.** O Rojo gerou o build e as quatro fontes foram conferidas no EYE em Edit. Em uma montagem temporária dos módulos, a fenda fechou no sono, abriu parcialmente no aviso e atingiu a maior abertura no estado acordado. Entre o aviso amostrado e a abertura total, a largura da pupila caiu de 37,6 para 13,3 studs e a emissão da névoa aumentou. O reinício restaurou a pose fechada. A avaliação visual durante o trajeto fica para o usuário.
 - **Leitura do Olho no crepúsculo.** As capturas do playtest mostraram a costura quase invisível no sono, a pupila perdida entre as fibras e céu aparente nos cantos. A borda superior agora tem um reflexo acobreado irregular. A íris e a pupila usam malhas ovais, e a pupila conserva 22,7 studs de largura na abertura máxima. A superfície vascularizada se estende até a junção das pálpebras e escurece nas pontas. Em Play solo, com as fases selecionadas no cliente e a câmera sobre a estrada, a janela do Studio mostrou a costura no sono, a pupila escura sobre a íris e os dois cantos preenchidos na abertura. A conferência usou um único ponto do trajeto.
+
+## M5.1 · Abertura orgânica do Olho em 27/11/2026
+
+- **Modelo e animação.** A íris abaulada ganhou fibras de cobre bifurcadas, um contorno escuro e reflexos na córnea. A pálpebra inferior recua mais. Durante o despertar, o olhar faz sacadas pseudorrandômicas com a pupila dilatada. Quando as pálpebras completam a abertura, o olhar fixa no centro e a pupila contrai.
+- **Veios.** Um pulso percorre os veios da tempestade no início do despertar e deixa um brilho coral enquanto o Olho abre e permanece acordado. Sete novos veios brotam dos existentes quando começa a abertura final, crescem pelas pontas e se bifurcam. Quando o Olho adormece, a luz se apaga e os novos ramos recuam.
+- **Integração.** O build do Rojo passou e os cinco módulos foram aplicados em Edit no EYE (PlaceId `76527856800261`). Em Play solo, com fases simuladas no cliente, a íris se deslocou 17,9 studs entre duas amostras do despertar e ficou centralizada no estado acordado. A largura da pupila caiu de 58,0 para 21,2 studs após a abertura total. O ensaio confirmou brilho estável, 70 segmentos de novos veios ao fim do crescimento e restauração da pose adormecida no reinício. A leitura visual ao longo da rota fica para o playtest do usuário.

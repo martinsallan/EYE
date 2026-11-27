@@ -4,6 +4,10 @@ local makeCloudLids = require(script.Parent.SkyEyeLids)
 local HALF_WIDTH = 920
 local SCALE = 0.36
 local CORNER = RGB(56, 39, 61)
+local RESTING_CAPILLARY = RGB(91, 44, 56)
+local LIT_CAPILLARY = RGB(219, 112, 109)
+local DILATED_PUPIL = Vector3.new(161, 189, 18)
+local FOCUSED_PUPIL = Vector3.new(59, 115, 18)
 
 local SkyEyeModel = {}
 SkyEyeModel.Position = Vector3.new(1400, 950, -2640)
@@ -97,8 +101,8 @@ local function makeSclera(parent, frame)
 		local nextTop, nextBottom = edges(t)
 		local mid = (previous + t) / 2
 		local corner = smoothstep(0.27, 1, math.abs(mid))
-		local grain = 0.5 + 0.5 * math.noise(mid * 4, 1.7, 3.2)
-		local color = RGB(131, 90, 84):Lerp(RGB(172, 133, 110), grain):Lerp(RGB(89, 53, 63), corner)
+		local grain = math.clamp(0.47 + 0.62 * math.noise(mid * 4, 1.7, 3.2), 0, 1)
+		local color = RGB(100, 78, 85):Lerp(RGB(192, 154, 132), grain):Lerp(RGB(81, 43, 58), corner)
 		if index > 1 then
 			poseTriangle(triangle(sclera, "ScleraSurface", color), top, nextTop, bottom)
 		end
@@ -111,6 +115,12 @@ local function makeSclera(parent, frame)
 
 	-- Trace tributaries on the globe itself so the lids uncover them with the iris.
 	local random = Random.new(1127)
+	local capillaries = {}
+	local function capillary(a, b, width, flow)
+		local vein = piece(sclera, "Capillary", RESTING_CAPILLARY, NEON)
+		line(vein, a, b, width, 0.20, frame.ZVector)
+		capillaries[#capillaries + 1] = { part = vein, flow = flow }
+	end
 	local function vesselPoint(x, y)
 		local u = x / HALF_WIDTH
 		local _, _, seam = contour(u)
@@ -125,18 +135,20 @@ local function makeSclera(parent, frame)
 				x -= side * random:NextNumber(58, 86)
 				y += random:NextNumber(-19, 21)
 				local b = vesselPoint(x, y)
-				local width = SCALE * (6 - limb * 0.86)
-				local vein = piece(sclera, "Capillary", RGB(96, 55, 59), NEON)
-				line(vein, a, b, width, 0.22, frame.ZVector)
+				local width = SCALE * (5.8 - limb * 0.9)
+				capillary(a, b, width, (5 - limb) * 0.10)
 				if limb == 2 or limb == 4 then
-					local tip = vesselPoint(x - side * 66, y + random:NextNumber(-42, 42))
-					line(piece(sclera, "Capillary", vein.Color, NEON), b, tip, width * 0.53, 0.18, frame.ZVector)
+					local rise = random:NextNumber(-42, 42)
+					local joint = vesselPoint(x - side * 29, y + rise * 0.38)
+					local tip = vesselPoint(x - side * 66, y + rise)
+					capillary(b, joint, width * 0.57, (5 - limb) * 0.10 + 0.08)
+					capillary(joint, tip, width * 0.27, (5 - limb) * 0.10 + 0.18)
 				end
 				a = b
 			end
 		end
 	end
-	return sclera:GetChildren()
+	return sclera:GetChildren(), capillaries
 end
 
 local function makeIris(parent, frame)
@@ -154,33 +166,60 @@ local function makeIris(parent, frame)
 		return part
 	end
 
-	oval("Limbus", RGB(54, 38, 45), Vector3.new(309, 302, 25), Vector3.new(0, 0, 5), 0)
-	oval("Copper", RGB(183, 104, 56), Vector3.new(290, 290, 36), Vector3.new(0, 0, 11), 0, NEON)
+	oval("Limbus", RGB(54, 32, 43), Vector3.new(316, 303, 35), Vector3.new(0, 0, 1), -0.035)
+	local stroma = oval("Stroma", RGB(111, 64, 39), Vector3.new(302, 293, 42), Vector3.new(0, 0, 7), 0)
 	local random = Random.new(803)
-	local function fiberPoint(radius, angle)
-		local z = 13 + 18 * math.sqrt(1 - (radius / 145) ^ 2)
-		return frame:PointToWorldSpace(SCALE * Vector3.new(math.cos(angle) * radius, math.sin(angle) * radius, z))
+	local fibers = {}
+	local function fiberNode(radius, angle)
+		local z = 4 + 23 * math.sqrt(1 - (radius / 156) ^ 2)
+		local node = Instance.new("Attachment")
+		node.Position = SCALE * Vector3.new(math.cos(angle) * radius, math.sin(angle) * radius * 0.97, z)
+		node.Parent = stroma
+		return node
 	end
-	for index = 1, 46 do
-		local angle = 2 * math.pi * (index + random:NextNumber(-0.28, 0.28)) / 46
-		local bend = random:NextNumber(-0.14, 0.19)
-		local a = fiberPoint(random:NextNumber(28, 73), angle)
-		local b = fiberPoint(random:NextNumber(94, 114), angle + bend)
-		local c = fiberPoint(random:NextNumber(118, 139), angle + 1.45 * bend)
-		local width = SCALE * random:NextNumber(1.6, 5.3)
-		local light = random:NextNumber()
-		local color = RGB(125, 66, 47):Lerp(RGB(206, 138, 83), light ^ 1.4)
-		line(piece(iris, "IrisFiber", color, NEON), a, b, width, 0.36, frame.ZVector)
-		line(piece(iris, "IrisFiber", color:Lerp(RGB(137, 77, 54), 0.48), NEON),
-			b, c, width * 0.67, 0.36, frame.ZVector)
+	local function fiber(first, last, width0, width1, color0, color1)
+		local beam = Instance.new("Beam")
+		beam.Name = "IrisFiber"
+		beam.Attachment0, beam.Attachment1 = first, last
+		beam.FaceCamera = true
+		beam.Segments = 2
+		beam.Width0, beam.Width1 = width0 * SCALE, width1 * SCALE
+		beam.Color = ColorSequence.new(color0, color1)
+		beam.Transparency = NumberSequence.new(0.13)
+		beam.LightInfluence = 0.13
+		beam.Parent = stroma
+		fibers[#fibers + 1] = beam
+	end
+	for index = 1, 132 do
+		local angle = 2 * math.pi * (index + random:NextNumber(-0.54, 0.54)) / 132
+		local fold = math.noise(math.cos(angle) * 2.3, math.sin(angle) * 2.3, 0.6)
+		local bend = fold * 0.21 + random:NextNumber(-0.09, 0.09)
+		local width = random:NextNumber(1.0, 6.9)
+		local color = RGB(86, 41, 37):Lerp(RGB(219, 154, 84), random:NextNumber() ^ 1.1)
+		local inner = color:Lerp(RGB(96, 45, 32), 0.30)
+		local edge = color:Lerp(RGB(60, 43, 46), 0.72)
+		local a = fiberNode(random:NextNumber(22, 76), angle)
+		local b = fiberNode(79 + 35 * fold + random:NextNumber(-18, 20), angle + bend)
+		local c = fiberNode(random:NextNumber(139, 154), angle + bend * 1.41)
+		fiber(a, b, width * 0.25, width, inner, color)
+		fiber(b, c, width, width * 0.10, color, edge)
+		if index % 3 == 0 then
+			local tip = fiberNode(random:NextNumber(103, 135), angle + bend * 0.6 + 0.045)
+			fiber(b, tip, width * 0.55, width * 0.12, color, edge)
+		end
 	end
 
-	local pupil = oval("Pupil", RGB(17, 14, 24), Vector3.new(124, 246, 11), Vector3.new(-3, 0, 34), -0.09)
-	oval("CornealReflection", RGB(185, 157, 153), Vector3.new(26, 8, 2), Vector3.new(-28, 42, 41), 0.24)
-	oval("CornealReflection", RGB(134, 116, 124), Vector3.new(7, 5, 2), Vector3.new(-48, 37, 40), 0.16)
+	local collar = oval("PupilCollar", RGB(65, 33, 34), DILATED_PUPIL * 1.13, Vector3.new(0, 0, 26), -0.09)
+	local pupil = oval("Pupil", RGB(15, 12, 22), DILATED_PUPIL, Vector3.new(0, 0, 32), -0.09)
+	oval("CornealReflection", RGB(182, 145, 133), Vector3.new(28, 9, 3), Vector3.new(-37, 53, 44), 0.26)
+	oval("CornealReflection", RGB(124, 99, 109), Vector3.new(12, 5, 2), Vector3.new(-59, 44, 40), 0.43)
 
 	iris.Parent = parent
-	return iris, pupil
+	local function dilatePupil(focus)
+		local size = SCALE * DILATED_PUPIL:Lerp(FOCUSED_PUPIL, focus)
+		pupil.Size, collar.Size = size, size * 1.13
+	end
+	return iris, dilatePupil, fibers
 end
 
 function SkyEyeModel.create(frame)
@@ -188,19 +227,18 @@ function SkyEyeModel.create(frame)
 	model.Name = "ChapterSkyEye"
 	model.WorldPivot = frame
 
-	local scleraParts = makeSclera(model, frame)
+	local scleraParts, capillaries = makeSclera(model, frame)
 	local surface = piece(model, "LidMist", CORNER)
 	surface.Transparency = 1
 	surface.CFrame = frame * CFrame.new(0, 0, LID_DEPTH * SCALE)
 	local moveLids, canvasSize = makeCloudLids(surface, HALF_WIDTH, contour)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
-	local iris, pupil = makeIris(model, frame)
+	local iris, dilatePupil, fibers = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
-	local lastOpening, lastOffset, wasVisible
-	local function pose(drawFrame, opening, offset)
+	local lastOpening, lastOffset, lastFocus, lastPulse, wasClosing, wasVisible
+	local function pose(drawFrame, opening, offset, focus, pulse, closing)
 		if opening ~= lastOpening then
 			moveLids(opening)
-			pupil.Size = SCALE * Vector3.new(124 - 61 * smoothstep(0.25, 1, opening), 246, 11)
 			if not lastOpening or math.min(opening, lastOpening) < 0.32 then
 				local haze = 1 - smoothstep(0, 0.32, opening)
 				for _, part in scleraParts do
@@ -209,10 +247,24 @@ function SkyEyeModel.create(frame)
 			end
 			lastOpening = opening
 		end
+		if focus ~= lastFocus then
+			dilatePupil(focus)
+			lastFocus = focus
+		end
+		if pulse ~= lastPulse or closing ~= wasClosing then
+			for _, vein in capillaries do
+				local glow = if closing then pulse else smoothstep(vein.flow, vein.flow + 0.18, pulse)
+				vein.part.Color = RESTING_CAPILLARY:Lerp(LIT_CAPILLARY, glow)
+			end
+			lastPulse, wasClosing = pulse, closing
+		end
 		local visible = opening > 0.025
 		if visible ~= wasVisible then
 			for _, part in irisParts do
 				part.LocalTransparencyModifier = if visible then 0 else 1
+			end
+			for _, beam in fibers do
+				beam.Enabled = visible
 			end
 			wasVisible = visible
 		end
@@ -221,7 +273,7 @@ function SkyEyeModel.create(frame)
 			lastOffset = offset
 		end
 	end
-	pose(frame, 0, Vector3.zero)
+	pose(frame, 0, Vector3.zero, 0, 0, true)
 	return model, pose
 end
 

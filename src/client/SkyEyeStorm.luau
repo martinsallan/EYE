@@ -211,7 +211,7 @@ return function(model, frame)
 		end
 	end
 
-	return function(now, phase, resetting, opening)
+	return function(now, phase, resetting, opening, pulse, growth, closing)
 		if not seeded then
 			for _, cloud in crossing do
 				cloud:Emit(4)
@@ -238,7 +238,7 @@ return function(model, frame)
 			lastLight = light
 		end
 		local agitated = phase == "Despertando" or phase == "Acordado"
-		updateVeins(now, agitated and not resetting)
+		updateVeins(pulse, growth, closing)
 		if resetting then
 			if strikeStarted then
 				draw(0)
