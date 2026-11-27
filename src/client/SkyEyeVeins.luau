@@ -1,19 +1,9 @@
 local RGB = Color3.fromRGB
 local Point = Vector3.new
-local PULSE_PERIOD = 2.35
-local PULSE_STEPS = 8
+local VEIN_COLOR = ColorSequence.new(RGB(209, 133, 108), RGB(153, 88, 77))
 local ROOT_FADE_END = 0.30
 local TRANSPARENCY_SCALE = 0.80
 local CLIP_STEPS = 12
-local palettes = {}
-
-for step = 0, PULSE_STEPS do
-	local strength = step / PULSE_STEPS
-	palettes[step] = ColorSequence.new(
-		RGB(96, 46, 79):Lerp(RGB(227, 110, 123), strength),
-		RGB(105, 56, 94):Lerp(RGB(184, 69, 112), strength)
-	)
-end
 
 local function taperedOpacity(opacity, progress)
 	if progress == 1 then
@@ -79,7 +69,8 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 		beam.CurveSize1 = curve
 		beam.Width0 = width * (1 - 0.96 * t0 ^ 1.2)
 		beam.Width1 = width * (1 - 0.96 * t1 ^ 1.2)
-		beam.Color = palettes[0]
+		beam.Color = VEIN_COLOR
+		beam.LightEmission = 0
 		beam.LightInfluence = 0.12
 		local opacity0 = taperedOpacity(opacity, t0)
 		local opacity1 = taperedOpacity(opacity, t1)
@@ -107,7 +98,6 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 			beam = beam, first = first, last = last, tip = tip, curve = curve,
 			width0 = beam.Width0, width1 = beam.Width1,
 			fade = fade, keys = keys, samples = samples, baseSegments = baseSegments,
-			flow = (flow0 + flow1) * 0.5, pulse = 0,
 		}
 		if growth then
 			vessel.begins = math.lerp(growth.first, growth.last, t0)
@@ -220,16 +210,6 @@ local function moveNodes(nodes)
 	end
 end
 
-local function drawPulse(vessel, activity, beat, front)
-	local wave = math.max(0, 1 - math.abs(front - vessel.flow) / 0.28)
-	local step = math.round(PULSE_STEPS * activity * (0.52 * beat + 0.48 * wave ^ 2))
-	if vessel.pulse ~= step then
-		vessel.beam.Color = palettes[step]
-		vessel.beam.LightEmission = 0.65 * step / PULSE_STEPS
-		vessel.pulse = step
-	end
-end
-
 local function drawFade(vessel, length, reveals, covered)
 	local beam = vessel.beam
 	if covered or length < 1 then
@@ -294,14 +274,10 @@ return function(origin, lids)
 	local base, sprouts = makeNetwork(origin, lids.ripple)
 	local reveals = table.create(CLIP_STEPS + 1)
 	local hadGrowth = false
-	return function(activity, growth, time, camera, clip)
-		local cycle = (time / PULSE_PERIOD) % 1
-		local beat = math.sin(math.pi * cycle) ^ 2
-		local front = math.lerp(-0.25, 1.25, cycle)
+	return function(growth, camera, clip)
 		moveNodes(base.nodes)
 		for _, vessel in base.vessels do
 			drawVessel(vessel, 1, camera, clip, lids, reveals)
-			drawPulse(vessel, activity, beat, front)
 		end
 		if growth > 0 then
 			moveNodes(sprouts.nodes)
@@ -310,7 +286,6 @@ return function(origin, lids)
 				if drawn then
 					local length = math.min(1, (growth - vessel.begins) / (vessel.ends - vessel.begins))
 					drawVessel(vessel, length, camera, clip, lids, reveals)
-					drawPulse(vessel, activity, beat, front)
 				end
 				if vessel.beam.Enabled ~= drawn then
 					vessel.beam.Enabled = drawn

@@ -104,7 +104,7 @@ return function(model, frame, lids)
 
 	return function(now, phase, resetting, activity, growth, opening, time, tension, camera)
 		local agitated = phase == "Despertando" or phase == "Acordado"
-		updateVeins(activity, growth, time, camera, opening > 0.025)
+		updateVeins(growth, camera, opening > 0.025)
 		updateAnomalies(activity, growth, time, tension)
 		if resetting then
 			if strikeStarted then
