@@ -17,6 +17,7 @@
 | M5.1 · Terreno do primeiro capítulo | Encostas secas atrás da cidade, vale e cortes de rocha até o posto do viaduto em Terrain nativo. |
 | M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma, vento com poeira e luzes âmbar nas paradas. |
 | M5.1 · Olho integrado ao céu | Fenda e íris visíveis da estrada, com nuvens móveis e luz âmbar no crepúsculo de ameixa. |
+| M5.1 · Caminhada pesada do jogador | Passada procedural R6 com apoios longos, pés baixos e transferência de peso no tronco. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -154,3 +155,8 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Arte e efeitos.** As pálpebras se dissolvem em bandas irregulares de nuvens e a abertura perde opacidade ao se aproximar do horizonte. Vinte e oito véus texturizados se deslocam ao redor e à frente da íris. Filamentos ramificados e um halo difuso acendem durante o despertar. O Rojo gerou o build e o Studio confirmou os três estados, o movimento dos véus e o carregamento das duas texturas de fumaça incluídas no Roblox. A leitura durante a condução e o desempenho em celular ficam para o playtest.
 - **Nitidez e transição de abertura.** Os gradientes passam a ser preparados antes de o Olho aparecer. A animação altera o tamanho, a posição e a opacidade das faixas já pintadas. A amostragem horizontal da região da íris foi triplicada, os filamentos acompanham a abertura e o brilho âmbar cresce gradualmente. A verificação visual do clarão reportado e da nitidez fica para o playtest do usuário.
 - **Gradientes durante a abertura.** A versão com a metade direita clara chegou a 1.464 gradientes visíveis no Studio, acima da recomendação de 1.000 publicada pelo Roblox. A revisão conserva as amostras horizontais da íris, usa duas faixas apenas junto à pupila e simplifica as nuvens de fundo e a fenda. A composição passa a criar no máximo 940 gradientes, incluindo os efeitos. Cada faixa tem uma cor-base local para que o desenho mantenha tons do Olho se o cliente perder um gradiente. A conferência visual fica para o playtest do usuário.
+
+## M5.1 · Caminhada pesada do jogador em 26/11/2026
+
+- **Passada.** O [script do cliente](../src/client/ChapterWalk.client.luau) usa a velocidade no chão para ditar o ritmo. Cada perna passa mais tempo apoiada, raspa ao iniciar o movimento para a frente e sobe pouco. O tronco pesa sobre a perna de apoio e os braços fazem um balanço curto. O script anima as seis juntas confirmadas no R6 e devolve a pose ao Animator nas transições de salto e assento.
+- **Integração.** O Rojo gerou o build e o LocalScript foi aplicado em Edit no EYE. No playtest, caminhe da casa à oficina, solte o movimento, mude de direção, salte e embarque. A leitura do peso da passada e as transições em movimento ficam para o playtest do usuário.
