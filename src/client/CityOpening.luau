@@ -1,7 +1,7 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
-local eyeDirection = require(script.Parent.SkyEyeArt).Direction
+local skyEyePosition = require(script.Parent.SkyEyeModel).Position
 
 local function ease(progress)
 	local t = math.clamp(progress, 0, 1)
@@ -40,6 +40,7 @@ return function(player, scene, vehicle, gui, panel)
 	local character = player.Character
 	local throughWindow = (windowEnd.LookVector * Vector3.new(1, 0, 1)).Unit
 	local beyondPorch = windowEnd + throughWindow * 12
+	local eyeDirection = skyEyePosition - beyondPorch.Position
 	local skyReveal = CFrame.lookAlong(beyondPorch.Position, eyeDirection * Vector3.new(1, 0.69, 1))
 
 	local overlay = Instance.new("Frame")

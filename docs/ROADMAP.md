@@ -18,6 +18,7 @@
 | M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma, vento com poeira e luzes âmbar nas paradas. |
 | M5.1 · Olho integrado ao céu | Fenda e íris visíveis da estrada, com nuvens móveis e luz âmbar no crepúsculo de ameixa. |
 | M5.1 · Caminhada pesada do jogador | Passada procedural R6 com apoios longos, pés baixos e transferência de peso no tronco. |
+| M5.1 · Olho 3D no horizonte | Pálpebras de geometria nativa, íris de tamanho constante durante a abertura e névoa em primeiro plano. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -163,3 +164,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Revisão da passada.** À velocidade de referência de 16 studs/s, a cadência calculada passou de cerca de 1,8 para 2,8 passos por segundo. Os passos alcançam mais à frente e atrás. O pé sai rente ao chão, sobe durante o balanço e assenta antes do próximo apoio. A recuperação do tronco e o contrabalanço dos braços reforçam a alternância dos apoios. A conferência visual fica para o playtest do usuário.
 - **Balanço lateral.** O retorno do playtest confirmou a melhora da passada e indicou excesso de movimento de um lado para o outro. O deslocamento lateral e a inclinação alternada do tronco foram reduzidos a aproximadamente metade. O movimento dos braços para os lados também foi suavizado. A cadência e o alcance da passada foram preservados.
 - **Alinhamento dos pés.** O playtest seguinte apontou que as pernas ainda abriam demais. A inclinação lateral de cada quadril foi reduzida e o pé passou a seguir uma faixa estreita em torno da posição neutra, inclusive quando o tronco gira. O deslocamento lateral do tronco e dos braços foi suavizado novamente. A avaliação visual fica para o playtest do usuário.
+
+## M5.1 · Olho 3D no horizonte em 27/11/2026
+
+- **Modelo e abertura.** As pálpebras se afastam diante da íris de cobre e dos filamentos âmbar. A pupila e os filamentos mantêm a forma durante a abertura. Partículas de névoa atravessam o céu em primeiro plano. A câmera da abertura enquadra o ponto do Olho além do viaduto.
+- **Alcance.** A primeira montagem em 3D desapareceu no Studio à distância de cerca de 3.400 studs. O cliente agora desenha a geometria a até 1.020 studs, na direção do mesmo ponto distante. A composição usa a profundidade da cena para passar atrás de telhados e do relevo.
+- **Integração.** O Rojo gerou o build e o código foi aplicado em Edit no EYE (PlaceId `76527856800261`). O modelo é montado ao entrar em Play. A conferência visual da versão final e a leitura ao longo da rota ficam para o usuário.
