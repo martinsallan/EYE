@@ -56,7 +56,9 @@ local function makeRig(character, isLocal)
 
 	for _, leg in { leftLeg, rightLeg } do
 		leg.halfSize = leg.motor.Part1.Size / 2
-		leg.restY = lowestY(waist.anchor * waist.endFrame * leg.anchor * leg.endFrame, leg.halfSize)
+		local rest = waist.anchor * waist.endFrame * leg.anchor * leg.endFrame
+		leg.restY = lowestY(rest, leg.halfSize)
+		leg.restFootX = rest.Position.X - rest.UpVector.X * leg.halfSize.Y
 	end
 	return {
 		character = character, humanoid = humanoid, root = root, isLocal = isLocal,
@@ -92,14 +94,17 @@ local function poseLeg(leg, phase, direction, torso, pace, weight)
 	end
 
 	local pitch = -direction.Z * reach * (0.33 + 0.47 * pace)
-	local roll = direction.X * reach * (0.25 + 0.29 * pace)
-	local advance = (direction * GROUND_PLANE) * reach * (0.08 + 0.24 * pace)
-	local rotation = CFrame.Angles(pitch, 0, roll)
-	local swingPose = CFrame.new(advance) * rotation
+	local sideStep = direction.X * reach
+	local forward = direction.Z * reach * (0.08 + 0.24 * pace)
+	local swingPose = CFrame.new(0, 0, forward) * CFrame.Angles(pitch, 0, sideStep * 0.08)
 	local foot = torso * leg.anchor * swingPose * leg.endFrame
-	local correction = math.clamp((leg.restY + lift - lowestY(foot, leg.halfSize)) / torso.UpVector.Y,
-		-0.39, 0.37)
-	pose(leg, CFrame.new(0, correction, 0) * swingPose, weight)
+	local footX = foot.Position.X - foot.UpVector.X * leg.halfSize.Y
+	-- Keep each foot near its neutral track even as the torso twists.
+	local targetX = leg.restFootX + sideStep * (0.08 + 0.07 * pace)
+	local side = math.clamp((targetX - footX) / torso.RightVector.X, -0.26, 0.26)
+	local groundY = lowestY(foot, leg.halfSize) + side * torso.RightVector.Y
+	local height = math.clamp((leg.restY + lift - groundY) / torso.UpVector.Y, -0.39, 0.37)
+	pose(leg, CFrame.new(side, height, 0) * swingPose, weight)
 end
 
 local function updateWalk(rig, dt)
@@ -144,9 +149,9 @@ local function updateWalk(rig, dt)
 	local twist = math.cos(TAU * (phase - 0.06))
 	local direction = rig.direction
 	local lean = direction.Z * (0.085 + 0.060 * pace + weightTransfer * 0.040)
-	local bank = -sway * (0.025 + 0.022 * pace) - direction.X * 0.052
-	local yaw = twist * (0.040 + 0.077 * pace)
-	local body = CFrame.new(-sway * (0.034 + 0.042 * pace),
+	local bank = -sway * (0.012 + 0.010 * pace) - direction.X * 0.037
+	local yaw = twist * (0.033 + 0.042 * pace)
+	local body = CFrame.new(-sway * (0.015 + 0.018 * pace),
 		rise - 0.035 - weightTransfer * (0.095 + 0.075 * pace), -direction.Z * 0.052 * pace)
 		* CFrame.Angles(lean, yaw, bank)
 	local torso = rig.waist.anchor * body * rig.waist.endFrame
@@ -158,8 +163,8 @@ local function updateWalk(rig, dt)
 	poseLeg(rig.rightLeg, (phase + 0.5) % 1, direction, torso, pace, weight)
 	local armSwing = -direction.Z * math.cos(TAU * (phase - 0.085)) * (0.16 + 0.25 * pace)
 	local armSpread = 0.067 + 0.05 * math.abs(direction.X)
-	pose(rig.leftArm, CFrame.Angles(0.065 - armSwing, -yaw * 0.27, -armSpread - sway * 0.012), weight)
-	pose(rig.rightArm, CFrame.Angles(0.065 + armSwing, -yaw * 0.27, armSpread - sway * 0.012), weight)
+	pose(rig.leftArm, CFrame.Angles(0.065 - armSwing, -yaw * 0.27, -armSpread - sway * 0.006), weight)
+	pose(rig.rightArm, CFrame.Angles(0.065 + armSwing, -yaw * 0.27, armSpread - sway * 0.006), weight)
 end
 
 RunService.PreAnimation:Connect(function()
