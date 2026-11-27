@@ -88,8 +88,8 @@ return function(scene, vehicle, config)
 	end
 	local camera = workspace.CurrentCamera
 	local drawFrame = if camera then placeFor(camera.CFrame.Position) else frame
-	local model, pose = skyEyeModel.create(drawFrame)
-	local updateStorm = makeStorm(model, drawFrame)
+	local model, pose, lidBounds = skyEyeModel.create(drawFrame)
+	local updateStorm = makeStorm(model, drawFrame, lidBounds)
 	model.Parent = workspace
 
 	local route = scene:FindFirstChild("Route")
@@ -127,7 +127,6 @@ return function(scene, vehicle, config)
 		local remaining = (vehicle:GetAttribute("PhaseEnd") or now) - now
 		local newRound = vehicle:GetAttribute("Round")
 		local resetting = round ~= newRound or vehicle:GetAttribute("MatchState") == "Resetting"
-		local closing = false
 		local tension = 0
 		if resetting then
 			opening, gaze, focus = 0, Vector3.zero, 0
@@ -152,7 +151,6 @@ return function(scene, vehicle, config)
 			growth = math.clamp(awakeElapsed / 1.65, 0, 1)
 			tension = math.lerp(1, 0.24, ease(awakeElapsed / 1.45))
 		else
-			closing = true
 			opening *= math.exp(-dt / 0.12)
 			pulse *= math.exp(-dt / 0.20)
 			growth = math.min(growth, opening)
@@ -170,8 +168,8 @@ return function(scene, vehicle, config)
 			local light = math.round(pulse * 64) / 64
 			local view = if currentCamera then drawFrame:PointToObjectSpace(currentCamera.CFrame.Position)
 				else Vector3.new(0, 0, DRAW_DEPTH)
-			pose(drawFrame, view, aperture, offset, focus, light, closing, motionTime, tension)
-			updateStorm(now, phase, resetting, light, growth, closing, motionTime, tension)
+			pose(drawFrame, view, aperture, offset, focus, motionTime, tension)
+			updateStorm(now, phase, resetting, light, growth, aperture, motionTime, tension, view)
 			lastFrame = frameIndex
 		end
 	end)

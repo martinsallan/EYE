@@ -90,20 +90,98 @@ local function makeBolt(part)
 	return strike, draw
 end
 
-return function(model, frame)
+local function makeVeinMotion(origin, lidBounds)
+	local divisions = 12
+	local nodes, veins = {}, {}
+	for _, child in origin:GetChildren() do
+		if child:IsA("Attachment") then
+			local rest = child.Position
+			nodes[child] = {
+				rest = rest,
+				phase = rest.X * 0.014 + rest.Y * 0.008,
+				reach = math.clamp((math.abs(rest.X) + math.abs(rest.Y) - 95) / 520, 0.16, 1),
+			}
+		elseif child:IsA("Beam") then
+			local fade = child.Transparency
+			local endpoints = fade.Keypoints
+			local samples = {}
+			for index = 0, divisions do
+				local t = index / divisions
+				samples[index + 1] = {
+					time = t,
+					opacity = 1 - math.lerp(endpoints[1].Value, endpoints[#endpoints].Value, t),
+				}
+			end
+			veins[#veins + 1] = { beam = child, fade = fade, segments = child.Segments, samples = samples,
+				width0 = child.Width0, width1 = child.Width1 }
+		end
+	end
+
+	return function(camera, visible, time, tension)
+		-- The same spatial wave drives coincident nodes on both sides of each fork.
+		for attachment, node in nodes do
+			local wave = time * 1.92 - node.phase
+			local ripple = time * 3.37 + node.phase * 1.56
+			local amplitude = (15 + 17 * tension) * node.reach
+			attachment.Position = node.rest + amplitude * Vector3.new(0.31 * math.sin(ripple),
+				0.76 * math.sin(wave) + 0.24 * math.sin(ripple), 0.48 * math.cos(wave + 0.8))
+			node.swell = 1 + 0.14 * node.reach * math.sin(wave - 0.52)
+		end
+
+		for _, vein in veins do
+			local beam = vein.beam
+			local first, last = beam.Attachment0, beam.Attachment1
+			beam.Width0 = vein.width0 * nodes[first].swell
+			beam.Width1 = vein.width1 * nodes[last].swell
+			-- Re-evaluate the painted aperture against the deformed curve.
+			local covered = false
+			if visible then
+				local a, d = first.Position, last.Position
+				local b, c = a + first.Axis * beam.CurveSize0, d - last.Axis * beam.CurveSize1
+				for _, sample in vein.samples do
+					local t = sample.time
+					local left, middle, right = a:Lerp(b, t), b:Lerp(c, t), c:Lerp(d, t)
+					local p = left:Lerp(middle, t):Lerp(middle:Lerp(right, t), t)
+					local top, bottom = lidBounds(camera, p.X, p.Z)
+					local gap = math.max(p.Y - top, bottom - p.Y) - math.lerp(beam.Width0, beam.Width1, t) * 0.5
+					sample.reveal = if top > bottom then math.clamp((gap - 1.5) / 5, 0, 1) else 1
+					covered = covered or sample.reveal < 1
+				end
+			end
+			if covered then
+				local keys = table.create(#vein.samples)
+				for index, sample in vein.samples do
+					keys[index] = NumberSequenceKeypoint.new(sample.time, 1 - sample.opacity * sample.reveal)
+				end
+				beam.Segments = divisions
+				beam.Transparency = NumberSequence.new(keys)
+			elseif vein.covered then
+				beam.Segments = vein.segments
+				beam.Transparency = vein.fade
+			end
+			vein.covered = covered
+		end
+	end
+end
+
+return function(model, frame, lidBounds)
 	local storm = Instance.new("Folder")
 	storm.Name = "Storm"
 	storm.Parent = model
 
-	local updateVeins = makeVeins(anchor(storm, "VeinsOrigin", frame))
+	local veinsOrigin = anchor(storm, "VeinsOrigin", frame)
+	local updateVeins = makeVeins(veinsOrigin)
+	local moveVeins = makeVeinMotion(veinsOrigin, lidBounds)
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame))
 	local updateAnomalies = makeAnomalies(anchor(storm, "AnomalyOrigin", frame))
 	local random = Random.new()
 	local previousPhase, nextStrike
 	local strikeStarted, duration
 
-	return function(now, phase, resetting, pulse, growth, closing, time, tension)
-		updateVeins(pulse, growth, closing, time, tension)
+	return function(now, phase, resetting, pulse, growth, opening, time, tension, camera)
+		local agitated = phase == "Despertando" or phase == "Acordado"
+		updateVeins(now, agitated and not resetting)
+		moveVeins(camera, opening > 0.025, time, tension)
 		updateAnomalies(pulse, growth, time, tension)
 		if resetting then
 			if strikeStarted then
@@ -114,7 +192,6 @@ return function(model, frame)
 			return
 		end
 
-		local agitated = phase == "Despertando" or phase == "Acordado"
 		if phase ~= previousPhase or not nextStrike then
 			nextStrike = now + (if agitated then random:NextNumber(0.35, 1.1) else random:NextNumber(9, 16))
 			previousPhase = phase
