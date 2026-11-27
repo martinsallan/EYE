@@ -1,6 +1,7 @@
 local RGB = Color3.fromRGB
 local WIDTH, HEIGHT = 2048, 960
 local STRIP = 8
+local EMBER = RGB(255, 184, 128)
 
 local function edgeOffset(u, arch, side, opening, motionTime, tension)
 	-- Both lids share the same seam motion. Their rolls separate only as the gap opens.
@@ -41,8 +42,9 @@ return function(surface, halfWidth, contour)
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
 			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
-			fold.BackgroundColor3 = if side > 0 then RGB(112, 64, 71):Lerp(RGB(196, 111, 87), glint)
+			local rim = if side > 0 then RGB(112, 64, 71):Lerp(RGB(196, 111, 87), glint)
 				else RGB(75, 46, 56):Lerp(RGB(147, 86, 76), glint)
+			fold.BackgroundColor3 = rim
 			fold.BackgroundTransparency = 1 - flank
 			fold.AnchorPoint = Vector2.new(0, if side > 0 then 1 else 0)
 			fold.Size = UDim2.fromOffset(STRIP, height)
@@ -50,23 +52,45 @@ return function(surface, halfWidth, contour)
 			fold.ZIndex = if side > 0 then 2 else 1
 			fold.Parent = canvas
 			table.insert(strips, { part = fold, x = left, y = HEIGHT / 2 - seam + side * 2,
-				travel = travel, side = side, u = u, arch = arch })
+				travel = travel, side = side, u = u, arch = arch, height = height, rim = rim, glow = 0 })
 		end
 	end
 
 	local opening, motionTime, tension = 0, 0, 0
 	local upper, lower = 0, 0
+	local lastResting
 	local function edgeMotion(u, arch, side, travel)
 		return travel * (if side > 0 then upper else lower) + edgeOffset(u, arch, side, opening, motionTime, tension)
 	end
 	local function move(aperture, time, strain)
 		opening, motionTime, tension = aperture, time, strain
 		upper, lower = opening ^ 0.84, opening ^ 1.38
+		local resting = (1 - math.clamp(opening / 0.20, 0, 1)) ^ 2
+		if resting ~= lastResting then
+			canvas.LightInfluence = math.lerp(0.28, 0.02, resting)
+			canvas.Brightness = 1 + 1.8 * resting
+			lastResting = resting
+		end
+		local travel = (time / 7.5) % 1
+		local ember = math.lerp(-0.83, 0.83, travel)
+		local echo = 0.70 * math.sin(time * 0.46 + 1.1)
+		local strength = math.sin(math.pi * travel) ^ 0.7
 		for _, strip in strips do
 			local y = math.round(strip.y - edgeMotion(strip.u, strip.arch, strip.side, strip.travel))
 			if y ~= strip.lastY then
 				strip.part.Position = UDim2.fromOffset(strip.x, y)
 				strip.lastY = y
+			end
+			if strip.side > 0 then
+				local core = math.max(0, 1 - math.abs(strip.u - ember) / 0.34) ^ 2 * strength
+				local secondary = math.max(0, 1 - math.abs(strip.u - echo) / 0.25) ^ 2 * 0.62
+				local glow = math.round(24 * resting * strip.arch * (0.15 + 0.85 * math.max(core, secondary)))
+				if glow ~= strip.glow then
+					local amount = glow / 24
+					strip.part.BackgroundColor3 = strip.rim:Lerp(EMBER, amount)
+					strip.part.Size = UDim2.fromOffset(STRIP, strip.height + 11 * amount)
+					strip.glow = glow
+				end
 			end
 		end
 	end
