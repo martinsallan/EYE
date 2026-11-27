@@ -121,7 +121,7 @@ return function(scene, vehicle, config)
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
 			local offset = if aperture > 0 then Vector3.new(math.round(gaze.X), math.round(gaze.Y), 0) else Vector3.zero
 			pose(drawFrame, aperture, offset)
-			updateStorm(now, phase, resetting)
+			updateStorm(now, phase, resetting, aperture)
 			nextFrame = now + DRAW_INTERVAL
 		end
 	end)

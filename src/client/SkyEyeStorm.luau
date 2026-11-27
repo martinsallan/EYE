@@ -171,6 +171,12 @@ return function(model, frame)
 	storm.Parent = model
 	local canopy = makeCanopy(storm, frame)
 	local updateVeins = makeVeins(anchor(storm, "VeinsOrigin", frame, Vector3.one))
+	local crossing = {
+		makeCloud(storm, frame, 1, { name = "MistAcrossIris", x = -58, y = 28, z = 43,
+			span = 164, height = 9, size = 107, squash = -1.24, opacity = 0.44, rate = 0.33 }),
+		makeCloud(storm, frame, 1, { name = "MistAcrossIris", x = 39, y = -31, z = 58,
+			span = 112, height = 7, size = 89, squash = -1.02, opacity = 0.36, rate = 0.26 }),
+	}
 	local banks = {
 		{ name = "OuterCloud", x = 351, y = 84, z = -51, span = 90, height = 25,
 			size = 189, squash = -0.6, opacity = 0.40, billowing = true },
@@ -194,6 +200,7 @@ return function(model, frame)
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame, Vector3.one))
 	local random = Random.new()
 	local seeded = false
+	local lastLight
 	local previousPhase, nextStrike
 	local strikeStarted, duration, strikeSide
 
@@ -204,8 +211,11 @@ return function(model, frame)
 		end
 	end
 
-	return function(now, phase, resetting)
+	return function(now, phase, resetting, opening)
 		if not seeded then
+			for _, cloud in crossing do
+				cloud:Emit(4)
+			end
 			for _, cloud in canopy do
 				cloud:Emit(4)
 			end
@@ -215,6 +225,17 @@ return function(model, frame)
 				end
 			end
 			seeded = true
+		end
+		local light = math.round(opening * 16)
+		if light ~= lastLight then
+			local spill = light / 16
+			local tint = ColorSequence.new(RGB(83, 66, 87):Lerp(RGB(164, 103, 79), spill),
+				RGB(104, 83, 105):Lerp(RGB(125, 90, 100), spill))
+			for _, cloud in crossing do
+				cloud.Color = tint
+				cloud.LightEmission = CLOUD_LIGHT + 0.09 * spill
+			end
+			lastLight = light
 		end
 		local agitated = phase == "Despertando" or phase == "Acordado"
 		updateVeins(now, agitated and not resetting)
