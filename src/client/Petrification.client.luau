@@ -62,8 +62,7 @@ local roundProfiles = {
 	Torso = { Vector2.new(0.76, 0.80), Vector2.new(0.95, 0.93) },
 	Head = { Vector2.new(0.60, 0.91), Vector2.new(0.64, 0.93) },
 }
-local darkStone = Color3.fromRGB(117, 115, 124)
-local lightStone = Color3.fromRGB(178, 168, 157)
+local stoneColor = Color3.fromRGB(148, 143, 142)
 
 local root = Instance.new("Folder")
 root.Name = "EyePetrificationEffects"
@@ -71,7 +70,7 @@ root.Parent = workspace
 local effects = {}
 
 local function makeStone(random, site, profile, mirror)
-	local band, normal, u, v, width, height = table.unpack(site)
+	local _, normal, u, v, width, height = table.unpack(site)
 	normal *= Vector3.new(mirror, 1, 1)
 	local tangent = Vector3.yAxis:Cross(normal)
 	u = u * mirror + random:NextNumber(-0.13, 0.13)
@@ -82,7 +81,6 @@ local function makeStone(random, site, profile, mirror)
 	local fit = if profile then profile[1]:Lerp(profile[2], (v + 1) * 0.5) else Vector2.one
 	local edge = if profile then u * u * 0.30 else 0
 	local direction = normal + tangent * (if profile then u * 0.38 else 0)
-	local shape = random:NextNumber()
 	return {
 		anchor = tangent * u + Vector3.yAxis * v + normal * (1 - edge),
 		normal = normal,
@@ -95,10 +93,6 @@ local function makeStone(random, site, profile, mirror)
 		),
 		width = width,
 		height = height,
-		depth = if band == face then random:NextNumber(0.22, 0.35) else random:NextNumber(0.28, 0.43),
-		shape = if shape < 0.52 then "Part" elseif shape < 0.88 then "WedgePart" else "CornerWedgePart",
-		color = darkStone:Lerp(lightStone, random:NextNumber()),
-		material = if random:NextNumber() < 0.75 then Enum.Material.Slate else Enum.Material.Rock,
 	}
 end
 
@@ -148,15 +142,18 @@ end
 local function drawStone(folder, stone, body, halfSize, growth)
 	local rock = stone.part
 	if not rock then
-		rock = Instance.new(stone.shape)
+		rock = Instance.new("Part")
 		rock.Name = body.Name .. " Stone"
+		rock.Shape = Enum.PartType.Block
+		rock.TopSurface = Enum.SurfaceType.Smooth
+		rock.BottomSurface = Enum.SurfaceType.Smooth
 		rock.Anchored = true
 		rock.CanCollide = false
 		rock.CanTouch = false
 		rock.CanQuery = false
 		rock.CastShadow = false
-		rock.Material = stone.material
-		rock.Color = stone.color
+		rock.Material = Enum.Material.Slate
+		rock.Color = stoneColor
 		stone.part = rock
 	end
 	if growth ~= stone.growth or halfSize ~= stone.lastHalfSize then
@@ -164,16 +161,13 @@ local function drawStone(folder, stone, body, halfSize, growth)
 		local eased = growth * growth * (3 - 2 * growth)
 		local width = if stone.acrossWidth then fittedHalf.X else fittedHalf.Z
 		local spread = 0.13 + 0.87 * eased
-		local depth = math.min(halfSize.X, halfSize.Z) * stone.depth
-		rock.Size = Vector3.new(
-			2 * width * stone.width * spread,
-			2 * fittedHalf.Y * stone.height * spread,
-			depth * (0.40 + 0.60 * eased)
-		)
+		-- A square with the same footprint gives the cube an edge suited to its location.
+		local side = 2 * math.sqrt(width * stone.width * fittedHalf.Y * stone.height) * spread
+		rock.Size = Vector3.one * side
 		rock.Transparency = 1 - math.min(growth * 8, 1)
-		-- Bury each plate's base so most of its growth spreads across the skin.
-		local surface = stone.anchor * fittedHalf - stone.normal * (0.22 * rock.Size.Z)
-		stone.localFrame = CFrame.new(surface) * stone.rotation
+		-- Let the cube grow outward with its base still embedded in the body.
+		local center = stone.anchor * fittedHalf + stone.normal * (0.24 * side)
+		stone.localFrame = CFrame.new(center) * stone.rotation
 		stone.growth = growth
 		stone.lastHalfSize = halfSize
 	end
