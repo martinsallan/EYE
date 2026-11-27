@@ -4,6 +4,16 @@ local STRIP = 8
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local BILLOW = "rbxasset://textures/particles/explosion01_smoke_main.dds"
 
+local function edgeOffset(layer, opening, motionTime, tension)
+	local u = layer.u
+	-- Both lids share the same seam motion. Their rolls separate only as the gap opens.
+	local seam = 4.8 * math.sin(motionTime * 1.3 + u * 3.6)
+		+ 2.3 * math.sin(motionTime * 2.2 - u * 7.8)
+	local roll = (9 + 24 * tension) * math.sin(motionTime * 2.45 - u * 5.8 + layer.side * 0.9)
+		+ 5 * math.sin(motionTime * 4.1 + u * 10.7 - layer.side)
+	return layer.arch * (seam + opening * roll)
+end
+
 -- The inner edge masks the globe. The outward gradient turns the same fold
 -- into a cloud shadow and lets the actual sky show through its wispy edge.
 return function(surface, halfWidth, contour)
@@ -62,7 +72,8 @@ return function(surface, halfWidth, contour)
 			-- The upper lip overlaps the lower lip by four pixels in the sleeping pose.
 			fold.ZIndex = if side > 0 then 2 else 1
 			fold.Parent = canvas
-			table.insert(strips, { part = fold, x = left, y = HEIGHT / 2 - seam + side * 2, travel = travel, side = side })
+			table.insert(strips, { part = fold, x = left, y = HEIGHT / 2 - seam + side * 2,
+				travel = travel, side = side, u = u, arch = arch })
 		end
 
 		-- Fixed smoke texture gives the fold an irregular silhouette even before
@@ -83,17 +94,29 @@ return function(surface, halfWidth, contour)
 			wisp.Parent = canvas
 			table.insert(wisps, { part = wisp, x = WIDTH / 2 + u * halfWidth,
 				y = HEIGHT / 2 - seam - side * random:NextNumber(22, 192) * arch,
-				travel = side * arch * random:NextNumber(31, 75), side = side })
+				travel = side * arch * random:NextNumber(31, 75), side = side, u = u, arch = arch,
+				rotation = wisp.Rotation, drift = random:NextNumber(13, 34), speed = random:NextNumber(0.6, 1.5) })
 		end
 	end
 
-	return function(opening)
+	return function(opening, motionTime, tension)
 		local upper, lower = opening ^ 0.84, opening ^ 1.38
-		for _, layers in { strips, wisps } do
-			for _, layer in layers do
-				local travel = layer.travel * (if layer.side > 0 then upper else lower)
-				layer.part.Position = UDim2.fromOffset(layer.x, layer.y - travel)
+		for _, strip in strips do
+			local travel = strip.travel * (if strip.side > 0 then upper else lower)
+			local y = math.round(strip.y - travel - edgeOffset(strip, opening, motionTime, tension))
+			if y ~= strip.lastY then
+				strip.part.Position = UDim2.fromOffset(strip.x, y)
+				strip.lastY = y
 			end
+		end
+		for _, wisp in wisps do
+			local travel = wisp.travel * (if wisp.side > 0 then upper else lower)
+			local clock = motionTime * wisp.speed + wisp.u * 6
+			local drift = wisp.drift * math.sin(clock)
+			local rise = 12 * math.sin(clock * 0.83 + wisp.side)
+			wisp.part.Position = UDim2.fromOffset(wisp.x + drift,
+				wisp.y - travel - edgeOffset(wisp, opening, motionTime, tension) + rise)
+			wisp.part.Rotation = wisp.rotation + 5 * math.sin(clock * 0.72)
 		end
 	end, Vector2.new(WIDTH, HEIGHT)
 end

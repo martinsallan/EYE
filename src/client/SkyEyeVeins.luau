@@ -17,7 +17,7 @@ local function tangentAt(point, direction)
 	return CFrame.lookAlong(point, direction) * CFrame.Angles(0, math.pi / 2, 0)
 end
 
-local function addVessel(origin, points, width, opacity, flowStart, flowEnd, vessels, growing)
+local function addVessel(origin, points, width, opacity, flowStart, flowEnd, network, growing)
 	local nodes = {}
 	for index, point in points do
 		local before = points[math.max(1, index - 1)]
@@ -26,6 +26,11 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 		node.CFrame = tangentAt(point, after - before)
 		node.Parent = origin
 		nodes[index] = node
+		network.nodes[#network.nodes + 1] = {
+			attachment = node, rest = point,
+			ripple = point.X * 0.011 + point.Y * 0.017,
+			flex = math.clamp((math.abs(point.X) + math.abs(point.Y) - 95) / 540 + 0.2, 0, 1),
+		}
 	end
 
 	for index = 1, #nodes - 1 do
@@ -58,15 +63,14 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, ves
 			beam.Enabled = false
 			vessel.first = math.lerp(flowStart, flowEnd, t0)
 			vessel.last = math.lerp(flowStart, flowEnd, t1)
-			vessel.a, vessel.d = points[index], points[index + 1]
-			vessel.b = vessel.a + nodes[index].Axis * curve
-			vessel.c = vessel.d - nodes[index + 1].Axis * curve
+			vessel.startControl = nodes[index].Axis * curve
+			vessel.endControl = nodes[index + 1].Axis * curve
 			vessel.tip, vessel.endNode = tip, nodes[index + 1]
 			vessel.curve, vessel.width1 = curve, beam.Width1
 			vessel.fade0, vessel.fade1 = fade0, fade1
 			vessel.length = 0
 		end
-		vessels[#vessels + 1] = vessel
+		network.segments[#network.segments + 1] = vessel
 		beam.Parent = origin
 	end
 end
@@ -111,7 +115,8 @@ local function makeNetwork(origin)
 			forks = { { 2, Point(113, 6, -31) }, { 4, Point(136, -44, -32) } },
 		},
 	}
-	local vessels, growth = {}, {}
+	local vessels = { nodes = {}, segments = {} }
+	local growth = { nodes = {}, segments = {} }
 	local random = Random.new(517)
 	for _, root in roots do
 		addVessel(origin, root.path, root.width, root.opacity, 0, 1, vessels)
@@ -173,27 +178,45 @@ local function grow(vessel, length)
 		beam.Width1 = vessel.width1
 		beam.Transparency = NumberSequence.new(vessel.fade0, vessel.fade1)
 	elseif length > 0 then
-		-- Split the cubic at the advancing tip, keeping the revealed curve in place.
-		local a = vessel.a:Lerp(vessel.b, length)
-		local b = vessel.b:Lerp(vessel.c, length)
-		local c = vessel.c:Lerp(vessel.d, length)
+		-- Split the deformed cubic so the tip advances along the same curve as the rest of the vein.
+		local first, last = beam.Attachment0.Position, vessel.endNode.Position
+		local startControl, endControl = first + vessel.startControl, last - vessel.endControl
+		local a = first:Lerp(startControl, length)
+		local b = startControl:Lerp(endControl, length)
+		local c = endControl:Lerp(last, length)
 		local d, e = a:Lerp(b, length), b:Lerp(c, length)
 		local tip = d:Lerp(e, length)
 		vessel.tip.CFrame = tangentAt(tip, e - d)
 		beam.Attachment1 = vessel.tip
-		beam.CurveSize0, beam.CurveSize1 = (a - vessel.a).Magnitude, (tip - d).Magnitude
+		beam.CurveSize0, beam.CurveSize1 = (a - first).Magnitude, (tip - d).Magnitude
 		beam.Width1 = math.lerp(beam.Width0, vessel.width1, length) * (0.23 + 0.77 * length ^ 3)
 		beam.Transparency = NumberSequence.new(vessel.fade0, math.lerp(vessel.fade0, vessel.fade1, length))
 	end
 	vessel.length = length
 end
 
+local function flex(nodes, time, tension)
+	-- A shared field keeps both sides of every fork together as the network flexes.
+	for _, node in nodes do
+		local wave = time * 1.95 - node.ripple
+		local reach = node.flex * (9 + 17 * tension)
+		local offset = Vector3.new(0.28 * math.sin(wave * 0.85),
+			0.75 * math.sin(wave) + 0.25 * math.sin(time * 3.1 + node.ripple * 1.7),
+			0.52 * math.cos(wave + 1.1))
+		node.attachment.Position = node.rest + reach * offset
+	end
+end
+
 return function(origin)
 	local vessels, sprouts = makeNetwork(origin)
 	local lastPulse, lastGrowth, wasClosing
-	return function(pulse, growth, closing)
+	return function(pulse, growth, closing, time, tension)
+		flex(vessels.nodes, time, tension)
+		if growth > 0 then
+			flex(sprouts.nodes, time, tension)
+		end
 		if pulse ~= lastPulse or closing ~= wasClosing then
-			for _, vessel in vessels do
+			for _, vessel in vessels.segments do
 				local strength = pulse * HELD_LIGHT
 				if not closing then
 					local arrival = 0.06 + 0.66 * vessel.flow
@@ -206,7 +229,7 @@ return function(origin)
 			lastPulse, wasClosing = pulse, closing
 		end
 		if growth ~= lastGrowth then
-			for _, vessel in sprouts do
+			for _, vessel in sprouts.segments do
 				local length = math.clamp((growth - vessel.first) / (vessel.last - vessel.first), 0, 1)
 				if length ~= vessel.length then
 					grow(vessel, length)

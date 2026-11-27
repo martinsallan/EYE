@@ -6,7 +6,7 @@ local makeStorm = require(script.Parent.SkyEyeStorm)
 local DRAW_DEPTH = 1020
 local RENDER_STEP = "TheEyeSky"
 local APERTURE_STEPS = 200
-local DRAW_INTERVAL = 1 / 30
+local DRAW_RATE = 30
 local OPENING_SECONDS = 0.72
 local FOCUS_SECONDS = 0.38
 local WARNING_APERTURE = 0.70
@@ -103,7 +103,8 @@ return function(scene, vehicle, config)
 
 	local opening, gaze, focus = 0, Vector3.zero, 0
 	local pulse, growth = 0, 0
-	local nextFrame = 0
+	local motionStart = workspace:GetServerTimeNow()
+	local lastFrame
 	local round = vehicle:GetAttribute("Round")
 	RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, function(dt)
 		if not vehicle:IsDescendantOf(workspace) then
@@ -126,9 +127,11 @@ return function(scene, vehicle, config)
 		local newRound = vehicle:GetAttribute("Round")
 		local resetting = round ~= newRound or vehicle:GetAttribute("MatchState") == "Resetting"
 		local closing = false
+		local tension = 0
 		if resetting then
 			opening, gaze, focus = 0, Vector3.zero, 0
 			pulse, growth = 0, 0
+			motionStart = now
 			round = newRound
 		elseif phase == "Despertando" then
 			local warningElapsed = math.clamp(config.WarningSeconds - remaining, 0, config.WarningSeconds)
@@ -137,6 +140,7 @@ return function(scene, vehicle, config)
 			gaze, focus = restlessGaze(warningElapsed), 0
 			pulse = math.clamp((warningElapsed - 0.15) / 1.65, 0, 1)
 			growth = 0
+			tension = 0.25 + 0.65 * progress
 		elseif phase == "Acordado" then
 			local awakeElapsed = math.max(0, config.AwakeSeconds - remaining)
 			local arrival = ease(awakeElapsed / OPENING_SECONDS)
@@ -145,23 +149,27 @@ return function(scene, vehicle, config)
 			focus = ease((awakeElapsed - OPENING_SECONDS) / FOCUS_SECONDS)
 			pulse = 1
 			growth = math.clamp(awakeElapsed / 1.65, 0, 1)
+			tension = math.lerp(1, 0.24, ease(awakeElapsed / 1.45))
 		else
 			closing = true
 			opening *= math.exp(-dt / 0.12)
 			pulse *= math.exp(-dt / 0.20)
 			growth = math.min(growth, opening)
+			tension = 0.5 * opening
 			if opening <= 0.025 then
 				gaze, focus = Vector3.zero, 0
 			end
 		end
 
-		if now >= nextFrame or resetting then
+		local motionTime = now - motionStart
+		local frameIndex = math.floor(motionTime * DRAW_RATE)
+		if frameIndex ~= lastFrame or resetting then
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
-			local offset = if aperture > 0 then Vector3.new(math.round(gaze.X), math.round(gaze.Y), 0) else Vector3.zero
+			local offset = if aperture > 0 then gaze else Vector3.zero
 			local light = math.round(pulse * 64) / 64
-			pose(drawFrame, aperture, offset, math.round(focus * APERTURE_STEPS) / APERTURE_STEPS, light, closing)
-			updateStorm(now, phase, resetting, aperture, light, growth, closing)
-			nextFrame = now + DRAW_INTERVAL
+			pose(drawFrame, aperture, offset, focus, light, closing, motionTime, tension)
+			updateStorm(now, phase, resetting, aperture, light, growth, closing, drawFrame, motionTime, tension)
+			lastFrame = frameIndex
 		end
 	end)
 end

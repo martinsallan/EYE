@@ -197,6 +197,15 @@ return function(model, frame)
 			table.insert(clouds[side], makeCloud(storm, bankFrame, side, bank))
 		end
 	end
+	local banksInMotion = {}
+	for _, layer in { canopy, clouds[-1], clouds[1], crossing } do
+		for _, cloud in layer do
+			local part = cloud.Parent
+			local rest = frame:ToObjectSpace(part.CFrame)
+			banksInMotion[#banksInMotion + 1] = { part = part, rest = rest,
+				phase = rest.X * 0.014 + rest.Y * 0.021, front = layer == crossing }
+		end
+	end
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame, Vector3.one))
 	local random = Random.new()
 	local seeded = false
@@ -211,7 +220,7 @@ return function(model, frame)
 		end
 	end
 
-	return function(now, phase, resetting, opening, pulse, growth, closing)
+	return function(now, phase, resetting, opening, pulse, growth, closing, drawFrame, time, tension)
 		if not seeded then
 			for _, cloud in crossing do
 				cloud:Emit(4)
@@ -238,7 +247,16 @@ return function(model, frame)
 			lastLight = light
 		end
 		local agitated = phase == "Despertando" or phase == "Acordado"
-		updateVeins(pulse, growth, closing)
+		updateVeins(pulse, growth, closing, time, tension)
+		for _, bank in banksInMotion do
+			local wave = time * (if bank.front then 1.31 else 0.72) + bank.phase
+			local force = 0.65 + 0.65 * tension
+			local x = (if bank.front then 23 else 15) * math.sin(wave)
+			local y = 8 * math.sin(wave * 1.37 + 1.3)
+			local z = 5 * math.sin(wave + bank.phase)
+			bank.part.CFrame = drawFrame * CFrame.new(force * Vector3.new(x, y, z))
+				* CFrame.Angles(0, 0, force * 0.045 * math.sin(wave)) * bank.rest
+		end
 		if resetting then
 			if strikeStarted then
 				draw(0)
