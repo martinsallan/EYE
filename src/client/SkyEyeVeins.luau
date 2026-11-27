@@ -1,6 +1,6 @@
 local RGB = Color3.fromRGB
 local Point = Vector3.new
-local VEIN_COLOR = ColorSequence.new(RGB(209, 133, 108), RGB(153, 88, 77))
+local VEIN_COLOR = ColorSequence.new(RGB(96, 46, 79), RGB(105, 56, 94))
 local ROOT_FADE_END = 0.30
 local TRANSPARENCY_SCALE = 0.80
 local CLIP_STEPS = 12
