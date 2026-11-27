@@ -15,7 +15,7 @@
 | M5.1 · Casa e bairro inicial | Nascimento dentro da casa, abertura pela janela e bairro com cruzamento, comércio e praça de evacuação. |
 | M5.1 · Praça e interiores | Praça dos Ipês, dez imóveis exploráveis no bairro, oficina mobiliada e treze registros sobre os moradores e a evacuação. |
 | M5.1 · Terreno do primeiro capítulo | Encostas secas atrás da cidade, vale e cortes de rocha até o posto do viaduto em Terrain nativo. |
-| M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma, vento com poeira e luzes âmbar nas paradas. |
+| M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma e luzes âmbar nas paradas. |
 | M5.1 · Olho integrado ao céu | Fenda e íris visíveis da estrada, com nuvens móveis e luz âmbar no crepúsculo de ameixa. |
 | M5.1 · Caminhada pesada do jogador | Passada procedural R6 com apoios longos, pés baixos e transferência de peso no tronco. |
 | M5.1 · Olho 3D no horizonte | Pálpebras de geometria nativa, íris de tamanho constante durante a abertura e névoa em primeiro plano. |
@@ -139,6 +139,7 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Rajadas animadas em 27/11/2026.** O cliente pulsa o vento global e usa dois emissores nativos em um encaixe do Terrain. A poeira nasce perto do chão em áreas abertas. Os fiapos se alongam e as nuvens giram, crescem e se dissipam durante a passagem. O build do Rojo passou e a revisão foi sincronizada no OLHO em Edit. As 28 zonas antigas foram arquivadas no ServerStorage. No playtest, observe a forma da rajada com a câmera parada em um trecho aberto da subida ao viaduto.
 - **Fios de vento em 27/11/2026.** Os emissores de poeira deram lugar a fios finos que surgem em posições e intervalos aleatórios ao ar livre. Cada fio se alonga enquanto é levado pelo vento global. Uma onda percorre sua extensão, as pontas são afiladas e o centro se divide em dois fiapos que somem. O build do Rojo passou e a fonte foi conferida no OLHO em Edit. A leitura do efeito em movimento fica para o playtest do usuário.
 - **Ritmo dos fios de vento.** Após a primeira observação em Play, o limite caiu de dez para quatro fios simultâneos e o intervalo entre aparições aumentou. O comprimento de referência passou de 11–26 para 22–42 studs. Os fios levam mais tempo para se dispersar e ondulam e avançam mais devagar. O build passou e o Rojo sincronizou uma única cópia ativa de `ChapterWind` no OLHO em Edit. A leitura visual da nova regulagem fica para o playtest.
+- **Retirada dos fios de vento.** A revisão remove o script que desenhava os fios e pulsava o vento global. O build e o mapa de instâncias do Rojo confirmaram a retirada de `ChapterWind`.
 - **Revisão do vento.** Os emissores arredondados deram lugar a fios de 10 a 22 studs com pontas suaves, animados localmente na direção do vento. A montagem confirmou as 28 zonas e o deslocamento da geometria em Edit. A percepção do efeito em movimento fica para o playtest.
 
 ## M5.1 · Oficina da Nina e postes da cidade em 26/11/2026
