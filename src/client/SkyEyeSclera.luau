@@ -1,24 +1,15 @@
-local palette = require(script.Parent.SkyEyePalette)
-local SAMPLE_WIDTH = 5
-local COLOR_STOPS = 16
-local BASE = palette.Copper:Lerp(palette.Ember, 0.22)
+local SAMPLE_WIDTH = 4
+local WHITE = Color3.fromRGB(255, 249, 245)
+local RIM = Color3.fromRGB(163, 77, 86)
 
 local function tint(u)
 	local corner = math.clamp((math.abs(u) - 0.34) / 0.66, 0, 1)
-	local stops = table.create(COLOR_STOPS + 1)
-	for index = 0, COLOR_STOPS do
-		local y = index / COLOR_STOPS
-		local warp = math.noise(u * 2.8, y * 1.9, 4.7)
-		-- The pattern lives in aperture coordinates so it folds into the seam when the eye closes.
-		local pooling = math.noise(u * 3.2 + warp * 0.6, y * 2.9, 2.6)
-		local fold = math.noise(u * 6.4 + y * 1.8 + warp * 1.7, y * 2.7 + warp, 6.3)
-		local pale = math.clamp(0.48 + 1.40 * pooling + 0.45 * fold, 0, 1)
-		local stain = math.clamp(0.18 - 1.8 * pooling + 0.48 * fold, 0, 0.92)
-		local ridge = math.clamp(1 - math.abs(fold + 0.17) / 0.20, 0, 1) ^ 2
-		local rim = math.abs(2 * y - 1) ^ 2.1
-		local shade = 1 - (1 - 0.79 * rim) * (1 - 0.94 * corner ^ 1.3)
-		local color = BASE:Lerp(palette.Ember, pale):Lerp(palette.UpperShade, stain):Lerp(palette.LowerShade, 0.43 * ridge)
-		stops[index + 1] = ColorSequenceKeypoint.new(y, color:Lerp(palette.DeepShadow, shade))
+	local center = WHITE:Lerp(RIM, 0.86 * corner ^ 1.8)
+	local stops = table.create(9)
+	for index = 0, 8 do
+		local y = index / 8
+		local edge = math.abs(2 * y - 1) ^ 3
+		stops[index + 1] = ColorSequenceKeypoint.new(y, center:Lerp(RIM, 0.52 * edge))
 	end
 	return ColorSequence.new(stops)
 end
@@ -30,26 +21,26 @@ return function(surface, canvasSize, halfWidth, scale, boundsAt)
 	canvas.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	canvas.CanvasSize = canvasSize
 	canvas.LightInfluence = 0.03
-	canvas.Brightness = 1.68
+	canvas.Brightness = 3.65
 	canvas.Enabled = false
-	canvas.Parent = surface
 
 	local halfCanvas = canvasSize / 2
 	local columns = {}
 	for left = 0, canvasSize.X - 1, SAMPLE_WIDTH do
-		local x = (left + SAMPLE_WIDTH / 2 - halfCanvas.X) * scale
-		local frame = Instance.new("Frame")
-		frame.Name = "ScleraSample"
-		frame.BorderSizePixel = 0
-		frame.BackgroundColor3 = Color3.new(1, 1, 1)
-		frame.Visible = false
-		frame.Parent = canvas
-		local shade = Instance.new("UIGradient")
-		shade.Rotation = 90
-		shade.Color = tint(x / (halfWidth * scale))
-		shade.Parent = frame
-		columns[#columns + 1] = { frame = frame, x = x, left = left }
+		local u = (left + SAMPLE_WIDTH / 2 - halfCanvas.X) / halfWidth
+		local column = Instance.new("Frame")
+		column.Name = "ScleraSample"
+		column.BorderSizePixel = 0
+		column.BackgroundColor3 = Color3.new(1, 1, 1)
+		column.Visible = false
+		local gradient = Instance.new("UIGradient")
+		gradient.Rotation = 90
+		gradient.Color = tint(u)
+		gradient.Parent = column
+		column.Parent = canvas
+		columns[#columns + 1] = { frame = column, x = u * halfWidth * scale, left = left }
 	end
+	canvas.Parent = surface
 
 	return function(camera, visible)
 		canvas.Enabled = visible
@@ -63,7 +54,7 @@ return function(surface, canvasSize, halfWidth, scale, boundsAt)
 			column.frame.Visible = open
 			if open then
 				column.frame.Position = UDim2.fromOffset(column.left, halfCanvas.Y - top / scale)
-				-- Samples sit below a screen pixel at road distance. A fractional overlap closes raster gaps.
+				-- A fractional overlap closes raster gaps between columns.
 				column.frame.Size = UDim2.fromOffset(SAMPLE_WIDTH + 0.25, height)
 			end
 		end

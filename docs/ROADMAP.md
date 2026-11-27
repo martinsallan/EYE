@@ -21,6 +21,7 @@
 | M5.1 · Olho 3D no horizonte | Pálpebras de geometria nativa, íris de tamanho constante durante a abertura e névoa em primeiro plano. |
 | M5.1 · Abertura orgânica do Olho | Íris com fibras irregulares, olhar agitado no despertar, contração ao focar e veios luminosos que crescem na tempestade. |
 | M5.1 · Paleta do Olho aberto | Branco marmorizado e íris com fibras em cobre e âmbar, na paleta das pálpebras fechadas. |
+| M5.1 · Fundo liso do Olho | Fundo branco com bordas avermelhadas e íris vermelha, conferido nas três fases no Studio. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -206,3 +207,5 @@ O branco do Olho ganhou manchas cinzentas e violetas, sulcos marmorizados e somb
 O Rojo gerou o build e os dois módulos foram aplicados no EYE (PlaceId `76527856800261`). Em Play solo, com fases simuladas no cliente, a pintura apareceu dentro da fenda durante o despertar e sumiu ao fechar. A pupila passou de 58,0 para 21,2 studs de largura ao focar. As capturas do morro registraram a textura com o Olho aberto e a fenda fina com o Olho adormecido. O ensaio usou uma câmera fixa e a leitura ao longo da rota fica para o playtest do capítulo.
 
 - **Paleta da fenda fechada.** O branco marmorizado e a íris adotaram os mesmos tons de cobre e âmbar das pálpebras. A textura varia do cobre escuro nos sulcos ao âmbar nas zonas claras, e as fibras ganham luz em volta da pupila escura. O build do Rojo passou. No EYE, as capturas do mesmo ponto do morro permitiram comparar a fenda fechada com a abertura total. Em fases simuladas, a pupila continuou a dilatar no despertar e a contrair ao focar. A leitura durante a condução fica para o playtest do capítulo.
+
+- **Fundo liso.** A pintura marmorizada deu lugar a um branco uniforme no centro e a uma transição suave para o vermelho junto às pálpebras e nos cantos. O fundo acompanha a abertura e a íris mantém o vermelho. O build do Rojo passou. No EYE, as fases simuladas em Play solo confirmaram o recorte durante o despertar e a abertura total, e o fundo voltou a sumir no sono. A conferência visual usou uma câmera elevada com zoom.
