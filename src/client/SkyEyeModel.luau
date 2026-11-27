@@ -89,8 +89,8 @@ local function makeIris(parent, frame)
 		return part
 	end
 
-	local limbus = oval("Limbus", RGB(54, 38, 45), Vector3.new(316, 303, 35), Vector3.new(0, 0, 1), -0.035)
-	local stroma = oval("Stroma", RGB(183, 104, 56), Vector3.new(302, 293, 42), Vector3.new(0, 0, 7), 0, NEON)
+	local limbus = oval("Limbus", RGB(25, 33, 44), Vector3.new(316, 303, 35), Vector3.new(0, 0, 1), -0.035)
+	local stroma = oval("Stroma", RGB(49, 84, 93), Vector3.new(302, 293, 42), Vector3.new(0, 0, 7), 0, NEON)
 	local limbusSize, stromaSize = limbus.Size, stroma.Size
 	local random = Random.new(803)
 	local fibers, nodes = {}, {}
@@ -116,7 +116,8 @@ local function makeIris(parent, frame)
 		beam.Width0, beam.Width1 = width0 * SCALE, width1 * SCALE
 		beam.Color = ColorSequence.new(color0, color1)
 		beam.Transparency = NumberSequence.new(0.13)
-		beam.LightInfluence = 0.13
+		beam.LightEmission = 0.23
+		beam.LightInfluence = 0.08
 		beam.Parent = stroma
 		fibers[#fibers + 1] = beam
 	end
@@ -125,12 +126,14 @@ local function makeIris(parent, frame)
 		local fold = math.noise(math.cos(angle) * 2.3, math.sin(angle) * 2.3, 0.6)
 		local bend = fold * 0.21 + random:NextNumber(-0.09, 0.09)
 		local width = random:NextNumber(1.0, 6.9)
-		local color = RGB(125, 66, 47):Lerp(RGB(206, 138, 83), random:NextNumber() ^ 1.4)
-		local edge = color:Lerp(RGB(137, 77, 54), 0.48)
+		local bright = math.clamp(0.38 + fold * 0.9 + random:NextNumber() ^ 1.6 * 0.58, 0, 1)
+		local color = RGB(25, 37, 55):Lerp(RGB(196, 224, 166), bright)
+		local inner = color:Lerp(RGB(122, 168, 162), 0.42)
+		local edge = color:Lerp(RGB(36, 56, 78), 0.76)
 		local a = fiberNode(random:NextNumber(22, 76), angle)
 		local b = fiberNode(79 + 35 * fold + random:NextNumber(-18, 20), angle + bend)
 		local c = fiberNode(random:NextNumber(139, 154), angle + bend * 1.41)
-		fiber(a, b, width * 0.25, width, color, color)
+		fiber(a, b, width * 0.25, width, inner, color)
 		fiber(b, c, width, width * 0.10, color, edge)
 		if index % 3 == 0 then
 			local tip = fiberNode(random:NextNumber(103, 135), angle + bend * 0.6 + 0.045)
@@ -138,13 +141,13 @@ local function makeIris(parent, frame)
 		end
 	end
 
-	local collar = oval("PupilCollar", RGB(65, 33, 34), DILATED_PUPIL * 1.13, Vector3.new(0, 0, 26), -0.09)
-	local pupil = oval("Pupil", RGB(17, 14, 24), DILATED_PUPIL, Vector3.new(0, 0, 32), -0.09)
+	local collar = oval("PupilCollar", RGB(28, 55, 69), DILATED_PUPIL * 1.13, Vector3.new(0, 0, 26), -0.09)
+	local pupil = oval("Pupil", RGB(4, 11, 18), DILATED_PUPIL, Vector3.new(0, 0, 32), -0.09)
 	local pupilMesh = pupil:FindFirstChildOfClass("SpecialMesh")
 	local collarMesh = collar:FindFirstChildOfClass("SpecialMesh")
 	local reflections = {
-		oval("CornealReflection", RGB(185, 157, 153), Vector3.new(28, 9, 3), Vector3.new(-37, 53, 44), 0.26),
-		oval("CornealReflection", RGB(134, 116, 124), Vector3.new(12, 5, 2), Vector3.new(-59, 44, 40), 0.43),
+		oval("CornealReflection", RGB(187, 216, 205), Vector3.new(28, 9, 3), Vector3.new(-37, 53, 44), 0.26, NEON),
+		oval("CornealReflection", RGB(110, 156, 154), Vector3.new(12, 5, 2), Vector3.new(-59, 44, 40), 0.43, NEON),
 	}
 	local glints = {}
 	for index, part in reflections do

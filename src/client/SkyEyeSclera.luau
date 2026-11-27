@@ -1,22 +1,30 @@
 local RGB = Color3.fromRGB
 local SAMPLE_WIDTH = 5
+local COLOR_STOPS = 16
+local ASH = RGB(154, 168, 156)
+local PEARL = RGB(227, 237, 217)
+local BRUISE = RGB(93, 77, 113)
+local MARBLING = RGB(60, 55, 79)
+local SHADOW = RGB(57, 33, 55)
 
 local function tint(u)
-	local corner = math.clamp((math.abs(u) - 0.12) / 0.88, 0, 1)
-	corner = corner * corner * (3 - 2 * corner)
-	local folds = math.noise(u * 2.6, 0.32, 0.7)
-	local mottling = math.noise(u * 5.8, 1.7, 0.15)
-	local color = RGB(187, 150, 147):Lerp(RGB(94, 53, 74), corner)
-	color = color:Lerp(RGB(169, 105, 115), math.clamp(0.19 + folds * 0.30 + mottling * 0.14, 0, 0.42))
-	local lightY = 0.46 + 0.10 * folds + 0.04 * u
-	local sheen = color:Lerp(RGB(222, 171, 154), 0.30 * (1 - corner))
-	return ColorSequence.new({
-		ColorSequenceKeypoint.new(0, color:Lerp(RGB(80, 40, 64), 0.60)),
-		ColorSequenceKeypoint.new(0.16, color:Lerp(RGB(119, 67, 82), 0.38)),
-		ColorSequenceKeypoint.new(lightY, sheen),
-		ColorSequenceKeypoint.new(0.74, color:Lerp(RGB(137, 80, 98), 0.23 + 0.13 * mottling)),
-		ColorSequenceKeypoint.new(1, color:Lerp(RGB(83, 38, 65), 0.57)),
-	})
+	local corner = math.clamp((math.abs(u) - 0.34) / 0.66, 0, 1)
+	local stops = table.create(COLOR_STOPS + 1)
+	for index = 0, COLOR_STOPS do
+		local y = index / COLOR_STOPS
+		local warp = math.noise(u * 2.8, y * 1.9, 4.7)
+		-- The pattern lives in aperture coordinates so it folds into the seam when the eye closes.
+		local pooling = math.noise(u * 3.2 + warp * 0.6, y * 2.9, 2.6)
+		local fold = math.noise(u * 6.4 + y * 1.8 + warp * 1.7, y * 2.7 + warp, 6.3)
+		local pale = math.clamp(0.48 + 1.40 * pooling + 0.45 * fold, 0, 1)
+		local stain = math.clamp(0.18 - 1.8 * pooling + 0.48 * fold, 0, 0.92)
+		local ridge = math.clamp(1 - math.abs(fold + 0.17) / 0.20, 0, 1) ^ 2
+		local rim = math.abs(2 * y - 1) ^ 2.1
+		local shade = 1 - (1 - 0.79 * rim) * (1 - 0.94 * corner ^ 1.3)
+		local color = ASH:Lerp(PEARL, pale):Lerp(BRUISE, stain):Lerp(MARBLING, 0.43 * ridge)
+		stops[index + 1] = ColorSequenceKeypoint.new(y, color:Lerp(SHADOW, shade))
+	end
+	return ColorSequence.new(stops)
 end
 
 return function(surface, canvasSize, halfWidth, scale, boundsAt)
@@ -26,7 +34,7 @@ return function(surface, canvasSize, halfWidth, scale, boundsAt)
 	canvas.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	canvas.CanvasSize = canvasSize
 	canvas.LightInfluence = 0.03
-	canvas.Brightness = 1.72
+	canvas.Brightness = 1.68
 	canvas.Enabled = false
 	canvas.Parent = surface
 

@@ -20,6 +20,7 @@
 | M5.1 · Caminhada pesada do jogador | Passada procedural R6 com apoios longos, pés baixos e transferência de peso no tronco. |
 | M5.1 · Olho 3D no horizonte | Pálpebras de geometria nativa, íris de tamanho constante durante a abertura e névoa em primeiro plano. |
 | M5.1 · Abertura orgânica do Olho | Íris com fibras irregulares, olhar agitado no despertar, contração ao focar e veios luminosos que crescem na tempestade. |
+| M5.1 · Paleta do Olho aberto | Branco marmorizado em cinza e violeta, íris azul-petróleo com fibras claras e pupila azul-negra. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -197,3 +198,9 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Crescimento e pulso dos veios restaurados.** Sete veios brotam na abertura final, avançam pelas pontas e se bifurcam. O pulso percorre toda a rede, incluindo os brotos. O build do Rojo passou. Em Play solo no EYE, com fases simuladas no cliente, os 70 segmentos novos cresceram, os 136 segmentos pulsaram e o reinício restaurou o sono. Em três ângulos, a comparação com a revisão anterior confirmou a forma, a ondulação e a transparência de base dos 66 segmentos originais, com 29% menos amostras de recorte para esses segmentos. A inspeção visual usou um ponto elevado. A leitura durante a condução e o desempenho em dispositivos móveis ficam para o playtest.
 - **Cor acobreada dos veios.** Os veios e brotos ganharam um degradê fixo de cobre, inspirado na pálpebra fechada, e a pulsação luminosa foi removida. O build do Rojo passou. Em Play solo no EYE, com fases simuladas, os 136 segmentos mantiveram a cor e a emissão zerada, e os 70 segmentos dos brotos cresceram e recuaram. A inspeção visual comparou o Olho fechado e aberto a partir de um ponto elevado.
 - **Paleta anterior dos veios.** O degradê ameixa voltou aos veios e aos brotos. O build do Rojo passou. Em Play solo no EYE, com a fase aberta simulada, os 136 segmentos usaram a paleta anterior com emissão zerada.
+
+## M5.1 · Paleta do Olho aberto em 27/11/2026
+
+O branco do Olho ganhou manchas cinzentas e violetas, sulcos marmorizados e sombras junto às pálpebras. A íris azul-petróleo tem fibras esverdeadas que clareiam em torno da pupila azul-negra. A pintura acompanha a fenda e desaparece no sono, revelando a mesma silhueta fechada com os veios externos.
+
+O Rojo gerou o build e os dois módulos foram aplicados no EYE (PlaceId `76527856800261`). Em Play solo, com fases simuladas no cliente, a pintura apareceu dentro da fenda durante o despertar e sumiu ao fechar. A pupila passou de 58,0 para 21,2 studs de largura ao focar. As capturas do morro registraram a textura com o Olho aberto e a fenda fina com o Olho adormecido. O ensaio usou uma câmera fixa e a leitura ao longo da rota fica para o playtest do capítulo.
