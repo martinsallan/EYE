@@ -40,7 +40,7 @@ return function(player, scene, vehicle, gui, panel)
 	local character = player.Character
 	local throughWindow = (windowEnd.LookVector * Vector3.new(1, 0, 1)).Unit
 	local beyondPorch = windowEnd + throughWindow * 12
-	local skyReveal = CFrame.lookAlong(beyondPorch.Position, eyeDirection * Vector3.new(1, 0.59, 1))
+	local skyReveal = CFrame.lookAlong(beyondPorch.Position, eyeDirection * Vector3.new(1, 0.69, 1))
 
 	local overlay = Instance.new("Frame")
 	overlay.Name = "CityOpening"

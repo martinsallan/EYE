@@ -1,8 +1,8 @@
 local RGB = Color3.fromRGB
 local clamp = math.clamp
 
-local stormDark = RGB(51, 54, 88)
-local stormLight = RGB(133, 133, 160)
+local stormDark = RGB(52, 35, 66)
+local stormLight = RGB(152, 108, 133)
 local lidShadow = RGB(57, 31, 47)
 local lidLight = RGB(158, 84, 90)
 local ash = RGB(250, 193, 161)
@@ -24,7 +24,7 @@ local function cloud(x, y)
 		+ 0.19 * math.noise(x * 4.7, y * 4.3 + 5, 8)
 end
 
-local art = { Direction = Vector3.new(0.12, 1.58, -1).Unit }
+local art = { Direction = Vector3.new(0.12, 0.77, -1).Unit }
 
 function art.silhouette(x)
 	local across = math.abs(x)
@@ -38,8 +38,9 @@ function art.sky(x, y, seam, span)
 	local distance = math.abs(y - seam)
 	local curl = y + across ^ 1.65 * (if y < seam then 0.19 else -0.15)
 	local noise = cloud(x * 2.2 + y * 1.6, curl * 9.5 + 3)
+	local radius = math.sqrt((across * 0.8) ^ 2 + (distance * 1.75) ^ 2)
 	local edge = smooth(0.025, 0.29, 1 - across)
-		* (1 - smooth(0.27, 0.58, distance + noise * 0.14))
+		* (1 - smooth(0.39, 1.01, radius + noise * 0.14))
 		* smooth(0.055, 0.19, 0.643 - math.abs(y))
 	local clouds = stormDark:Lerp(stormLight, smooth(-0.36, 0.46, noise + y * 0.48))
 	local socket = (1 - smooth(0.075, 0.44 + span * 0.13, distance)) * edge

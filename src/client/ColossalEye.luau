@@ -1,14 +1,43 @@
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local art = require(script.Parent.SkyEyeArt)
 local COLUMNS = 320
-local SKY_DEPTH = 410
-local SKY_WIDTH = 2000
+local SKY_DEPTH = 320
+local SKY_WIDTH = 890
 local HALF_HEIGHT = 0.643
+local VERTICAL_SCALE = 0.72
 local DRAW_INTERVAL = 1 / 18
 local WATCH_SECONDS = 0.12
 local RENDER_STEP = "TheEyeSky"
+
+local function applyDusk()
+	local RGB = Color3.fromRGB
+	Lighting.ClockTime = 18.94
+	Lighting.Ambient = RGB(96, 80, 92)
+	Lighting.OutdoorAmbient = RGB(139, 117, 134)
+
+	local sky = Lighting:FindFirstChildOfClass("Sky")
+	if sky then
+		sky.MoonAngularSize = 2
+	end
+
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere")
+	atmosphere.Density = 0.392
+	atmosphere.Offset = 0.065
+	atmosphere.Haze = 2.55
+	atmosphere.Glare = 0.06
+	atmosphere.Color = RGB(235, 151, 166)
+	atmosphere.Decay = RGB(181, 99, 121)
+	atmosphere.Parent = Lighting
+
+	local grade = Lighting:FindFirstChild("Chapter01_ColdDusk")
+	if grade and grade:IsA("ColorCorrectionEffect") then
+		grade.TintColor = RGB(255, 225, 226)
+		grade.Saturation = -0.16
+	end
+end
 
 local function makeStrip(surface, column, layer)
 	local panel = Instance.new("Frame")
@@ -93,9 +122,10 @@ local function paintEye(slices, opening, gazeX, gazeY, pulse)
 end
 
 return function(scene, vehicle, config)
+	applyDusk()
 	local canvas = Instance.new("Part")
 	canvas.Name = "ChapterSkyEye"
-	canvas.Size = Vector3.new(SKY_WIDTH, SKY_WIDTH * HALF_HEIGHT, 0.05)
+	canvas.Size = Vector3.new(SKY_WIDTH, SKY_WIDTH * HALF_HEIGHT * VERTICAL_SCALE, 0.05)
 	canvas.Anchored = true
 	canvas.CanCollide = false
 	canvas.CanQuery = false

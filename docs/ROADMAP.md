@@ -16,7 +16,7 @@
 | M5.1 · Praça e interiores | Praça dos Ipês, dez imóveis exploráveis no bairro, oficina mobiliada e treze registros sobre os moradores e a evacuação. |
 | M5.1 · Terreno do primeiro capítulo | Encostas secas atrás da cidade, vale e cortes de rocha até o posto do viaduto em Terrain nativo. |
 | M5.1 · Atmosfera do primeiro capítulo | Entardecer frio, bruma, vento com poeira e luzes âmbar nas paradas. |
-| M5.1 · Olho integrado ao céu | Arte estilizada de escala celeste, visível em Play e animada pelo ciclo do capítulo. |
+| M5.1 · Olho integrado ao céu | Arte estilizada e animada pelo ciclo do capítulo, sobre um crepúsculo em tons de ameixa com bruma no horizonte. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -149,3 +149,4 @@ O percurso mantém o veículo de dois assentos e os 120 studs da pista do EYE. O
 - **Composição.** O conteúdo temporário das malhas do Olho anterior já não estava presente no EYE. A versão atual usa arte vetorial estilizada numa superfície 3D local. Fendas âmbar e nuvens em tons de ameixa se dissolvem no céu frio. Telhados e terreno passam à frente. A abertura leva a câmera pela janela e só ergue o olhar depois do beiral.
 - **Escala.** O Studio mediu cerca de 133° entre os cantos do Olho com a câmera na casa, na oficina, no meio da rota e no viaduto. A direção celeste também permaneceu fixa ao virar a câmera para o zênite.
 - **Integração.** O build do Rojo passou. Em Play solo no EYE (PlaceId `76527856800261`), o embarque e a partida iniciaram o ciclo real. A fenda abriu progressivamente durante o aviso, atingiu a abertura máxima com o campo ativo e voltou à altura inicial ao adormecer. O visual é gerado ao entrar em Play. A avaliação ao longo do percurso e o desempenho em dispositivos móveis ficam para o playtest.
+- **Revisão de composição.** O Olho baixou de cerca de 58° para 37° acima do horizonte e passou de 133° para 106° de largura. A abertura ficou mais horizontal, com cerca de 32° de altura. O crepúsculo em tons de ameixa combina com as pálpebras e a íris âmbar. A bruma atenua o terreno em camadas. Em Play, a rua e as construções próximas continuaram legíveis na cidade, no vale e no posto do viaduto.
