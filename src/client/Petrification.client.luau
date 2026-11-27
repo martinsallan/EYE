@@ -69,15 +69,20 @@ root.Name = "EyePetrificationEffects"
 root.Parent = workspace
 local effects = {}
 
-local function makeStone(random, site, profile, mirror)
+local function makeStone(random, site, profile, mirror, isLimb)
 	local _, normal, u, v, width, height = table.unpack(site)
 	normal *= Vector3.new(mirror, 1, 1)
 	local tangent = Vector3.yAxis:Cross(normal)
 	u = u * mirror + random:NextNumber(-0.13, 0.13)
 	width *= random:NextNumber(0.88, 1.16)
 	height *= random:NextNumber(0.89, 1.15)
+	v += random:NextNumber(-0.12, 0.12)
+	if isLimb then
+		u *= 0.58
+		v *= 0.84
+	end
 	local verticalLimit = 1 - height * 0.88
-	v = math.clamp(v + random:NextNumber(-0.12, 0.12), -verticalLimit, verticalLimit)
+	v = math.clamp(v, -verticalLimit, verticalLimit)
 	local fit = if profile then profile[1]:Lerp(profile[2], (v + 1) * 0.5) else Vector2.one
 	local edge = if profile then u * u * 0.30 else 0
 	local direction = normal + tangent * (if profile then u * 0.38 else 0)
@@ -93,6 +98,7 @@ local function makeStone(random, site, profile, mirror)
 		),
 		width = width,
 		height = height,
+		surfaceOffset = if isLimb then -0.18 else 0.24,
 	}
 end
 
@@ -115,9 +121,10 @@ local function createEffect(character, seed)
 	for _, group in layout do
 		local bodyName, profileName, sites, mirror = table.unpack(group)
 		local profile = if meshed[bodyName:gsub(" ", "")] then roundProfiles[profileName] else nil
+		local isLimb = profileName == "Arm" or profileName == "Leg"
 		local stones = {}
 		for _, site in sites do
-			local stone = makeStone(random, site, profile, mirror)
+			local stone = makeStone(random, site, profile, mirror, isLimb)
 			table.insert(stones, stone)
 			table.insert(stonesByBand[site[1]], stone)
 		end
@@ -165,8 +172,8 @@ local function drawStone(folder, stone, body, halfSize, growth)
 		local side = 2 * math.sqrt(width * stone.width * fittedHalf.Y * stone.height) * spread
 		rock.Size = Vector3.one * side
 		rock.Transparency = 1 - math.min(growth * 8, 1)
-		-- Let the cube grow outward with its base still embedded in the body.
-		local center = stone.anchor * fittedHalf + stone.normal * (0.24 * side)
+		-- Keep limb cubes centered deeper inside the body as they grow.
+		local center = stone.anchor * fittedHalf + stone.normal * (stone.surfaceOffset * side)
 		stone.localFrame = CFrame.new(center) * stone.rotation
 		stone.growth = growth
 		stone.lastHalfSize = halfSize
