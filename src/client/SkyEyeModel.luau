@@ -22,11 +22,9 @@ local function piece(parent, name, color, material, class)
 	return part
 end
 
-local function triangle(parent, name, color, transparency)
-	local first = piece(parent, name, color, nil, "WedgePart")
-	local second = piece(parent, name, color, nil, "WedgePart")
-	first.Transparency = transparency or 0
-	second.Transparency = first.Transparency
+local function triangle(parent, name, color)
+	local first = piece(parent, name, color, NEON, "WedgePart")
+	local second = piece(parent, name, color, NEON, "WedgePart")
 	return {
 		first,
 		second,
@@ -68,8 +66,14 @@ local function contour(u)
 	local arch = (1 - u * u) ^ 0.76
 	local seam = (-9 + 32 * u + 27 * math.noise(u * 4.3, 1.8, 1.4)
 		+ 9 * math.noise(u * 13.8, 2, 1.1)) * arch
-	local depth = 52 - 0.00014 * x * x
-	return x, arch, seam, depth
+	return x, arch, seam
+end
+
+-- Recess the middle behind the iris, but bring the corners up to the lid
+-- plane so parallax cannot open gaps at the tips when seen from the road.
+local LID_DEPTH = 49
+local function scleraDepth(u)
+	return math.lerp(-10, LID_DEPTH - 2, smoothstep(0.28, 0.80, math.abs(u)))
 end
 
 local function makeSclera(parent, frame)
@@ -77,39 +81,40 @@ local function makeSclera(parent, frame)
 	sclera.Name = "Sclera"
 	sclera.Parent = parent
 
-	-- A recessed surface follows the lids' curvature. Its tapered tips leave room for the cloud banks.
-	local function edges(t)
-		local x, arch, seam, depth = contour(t * 0.92)
-		local height = arch * (1 - smoothstep(0.82, 1, math.abs(t)))
-		local z = depth - 61
-		return frame:PointToWorldSpace(SCALE * Vector3.new(x, seam + 161 * height, z)),
-			frame:PointToWorldSpace(SCALE * Vector3.new(x, seam - 136 * height, z))
+	local function edges(u)
+		local x, arch, seam = contour(u)
+		local z = scleraDepth(u)
+		return frame:PointToWorldSpace(SCALE * Vector3.new(x, seam + 175 * arch, z)),
+			frame:PointToWorldSpace(SCALE * Vector3.new(x, seam - 138 * arch, z))
 	end
 
-	local panels = 24
+	local panels = 44
+	local previous = -1
 	local top, bottom = edges(-1)
 	for index = 1, panels do
-		local t = 2 * index / panels - 1
+		-- Sample more densely near the pointed tear ducts.
+		local t = -math.cos(math.pi * index / panels)
 		local nextTop, nextBottom = edges(t)
-		local across = math.abs(t - 1 / panels)
-		local corner = smoothstep(0.25, 0.89, across)
-		local grain = 0.5 + 0.5 * math.noise(t * 11, 1.7, 3.2)
-		local color = RGB(98, 76, 83):Lerp(RGB(162, 134, 118), grain):Lerp(CORNER, corner)
-		local transparency = smoothstep(0.71, 1, across)
+		local mid = (previous + t) / 2
+		local corner = smoothstep(0.27, 1, math.abs(mid))
+		local grain = 0.5 + 0.5 * math.noise(mid * 4, 1.7, 3.2)
+		local color = RGB(131, 90, 84):Lerp(RGB(172, 133, 110), grain):Lerp(RGB(89, 53, 63), corner)
 		if index > 1 then
-			poseTriangle(triangle(sclera, "ScleraSurface", color, transparency), top, nextTop, bottom)
+			poseTriangle(triangle(sclera, "ScleraSurface", color), top, nextTop, bottom)
 		end
 		if index < panels then
-			poseTriangle(triangle(sclera, "ScleraSurface", color, transparency), nextTop, nextBottom, bottom)
+			poseTriangle(triangle(sclera, "ScleraSurface", color), nextTop, nextBottom, bottom)
 		end
 		top, bottom = nextTop, nextBottom
+		previous = t
 	end
 
 	-- Trace tributaries on the globe itself so the lids uncover them with the iris.
 	local random = Random.new(1127)
 	local function vesselPoint(x, y)
-		local _, _, seam, depth = contour(x / HALF_WIDTH)
-		return frame:PointToWorldSpace(SCALE * Vector3.new(x, seam + y, depth - 58))
+		local u = x / HALF_WIDTH
+		local _, _, seam = contour(u)
+		return frame:PointToWorldSpace(SCALE * Vector3.new(x, seam + y, scleraDepth(u) + 1.5))
 	end
 	for _, side in { -1, 1 } do
 		for root = 1, 5 do
@@ -121,11 +126,11 @@ local function makeSclera(parent, frame)
 				y += random:NextNumber(-19, 21)
 				local b = vesselPoint(x, y)
 				local width = SCALE * (6 - limb * 0.86)
-				local vein = piece(sclera, "Capillary", RGB(94, 53, 64))
+				local vein = piece(sclera, "Capillary", RGB(96, 55, 59), NEON)
 				line(vein, a, b, width, 0.22, frame.ZVector)
 				if limb == 2 or limb == 4 then
 					local tip = vesselPoint(x - side * 66, y + random:NextNumber(-42, 42))
-					line(piece(sclera, "Capillary", vein.Color), b, tip, width * 0.53, 0.18, frame.ZVector)
+					line(piece(sclera, "Capillary", vein.Color, NEON), b, tip, width * 0.53, 0.18, frame.ZVector)
 				end
 				a = b
 			end
@@ -141,14 +146,16 @@ local function makeIris(parent, frame)
 
 	local function oval(name, color, size, center, tilt, material)
 		local part = piece(iris, name, color, material)
-		part.Shape = Enum.PartType.Ball
 		part.Size = SCALE * size
 		part.CFrame = frame * CFrame.new(center * SCALE) * CFrame.Angles(0, 0, tilt)
+		local mesh = Instance.new("SpecialMesh")
+		mesh.MeshType = Enum.MeshType.Sphere
+		mesh.Parent = part
 		return part
 	end
 
 	oval("Limbus", RGB(54, 38, 45), Vector3.new(309, 302, 25), Vector3.new(0, 0, 5), 0)
-	oval("Copper", RGB(142, 82, 56), Vector3.new(290, 290, 36), Vector3.new(0, 0, 11), 0)
+	oval("Copper", RGB(183, 104, 56), Vector3.new(290, 290, 36), Vector3.new(0, 0, 11), 0, NEON)
 	local random = Random.new(803)
 	local function fiberPoint(radius, angle)
 		local z = 13 + 18 * math.sqrt(1 - (radius / 145) ^ 2)
@@ -162,9 +169,9 @@ local function makeIris(parent, frame)
 		local c = fiberPoint(random:NextNumber(118, 139), angle + 1.45 * bend)
 		local width = SCALE * random:NextNumber(1.6, 5.3)
 		local light = random:NextNumber()
-		local color = RGB(74, 43, 49):Lerp(RGB(225, 154, 89), light ^ 1.4)
-		line(piece(iris, "IrisFiber", color, if light > 0.85 then NEON else nil), a, b, width, 0.36, frame.ZVector)
-		line(piece(iris, "IrisFiber", color:Lerp(RGB(95, 58, 50), 0.48)),
+		local color = RGB(125, 66, 47):Lerp(RGB(206, 138, 83), light ^ 1.4)
+		line(piece(iris, "IrisFiber", color, NEON), a, b, width, 0.36, frame.ZVector)
+		line(piece(iris, "IrisFiber", color:Lerp(RGB(137, 77, 54), 0.48), NEON),
 			b, c, width * 0.67, 0.36, frame.ZVector)
 	end
 
@@ -184,7 +191,7 @@ function SkyEyeModel.create(frame)
 	local scleraParts = makeSclera(model, frame)
 	local surface = piece(model, "LidMist", CORNER)
 	surface.Transparency = 1
-	surface.CFrame = frame * CFrame.new(0, 0, 49 * SCALE)
+	surface.CFrame = frame * CFrame.new(0, 0, LID_DEPTH * SCALE)
 	local moveLids, canvasSize = makeCloudLids(surface, HALF_WIDTH, contour)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
 	local iris, pupil = makeIris(model, frame)
@@ -193,7 +200,7 @@ function SkyEyeModel.create(frame)
 	local function pose(drawFrame, opening, offset)
 		if opening ~= lastOpening then
 			moveLids(opening)
-			pupil.Size = SCALE * Vector3.new(124 - 87 * smoothstep(0.25, 1, opening), 246, 11)
+			pupil.Size = SCALE * Vector3.new(124 - 61 * smoothstep(0.25, 1, opening), 246, 11)
 			if not lastOpening or math.min(opening, lastOpening) < 0.32 then
 				local haze = 1 - smoothstep(0, 0.32, opening)
 				for _, part in scleraParts do

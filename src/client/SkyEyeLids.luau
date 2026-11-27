@@ -13,7 +13,7 @@ return function(surface, halfWidth, contour)
 	canvas.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
 	canvas.CanvasSize = Vector2.new(WIDTH, HEIGHT)
 	canvas.AlwaysOnTop = false
-	canvas.LightInfluence = 0.55
+	canvas.LightInfluence = 0.28
 	canvas.MaxDistance = 0
 	canvas.Parent = surface
 
@@ -38,12 +38,16 @@ return function(surface, halfWidth, contour)
 			local gradient = Instance.new("UIGradient")
 			gradient.Rotation = -side * 90
 			local mottling = math.clamp(0.42 + 0.86 * grain + 0.42 * ripple, 0, 1)
-			local rim = RGB(52, 34, 48):Lerp(RGB(146, 83, 73), mottling * arch)
+			-- Broken warm patches on the meeting edge keep the sleeping seam readable.
+			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
+			local rim = if side > 0 then RGB(127, 76, 78):Lerp(RGB(250, 160, 117), glint)
+				else RGB(75, 46, 56):Lerp(RGB(167, 103, 85), glint)
 			local bank = RGB(54, 43, 63):Lerp(RGB(105, 83, 102), mottling)
 			local crease = 0.24 + grain * 0.12
 			gradient.Color = ColorSequence.new({
 				ColorSequenceKeypoint.new(0, rim),
-				ColorSequenceKeypoint.new(0.045, RGB(35, 29, 42)),
+				ColorSequenceKeypoint.new(0.023, rim:Lerp(RGB(79, 47, 56), 0.24)),
+				ColorSequenceKeypoint.new(0.052, RGB(34, 25, 37)),
 				ColorSequenceKeypoint.new(crease, bank),
 				ColorSequenceKeypoint.new(crease + 0.11, bank:Lerp(RGB(39, 34, 53), 0.66)),
 				ColorSequenceKeypoint.new(0.69, bank),
@@ -55,6 +59,8 @@ return function(surface, halfWidth, contour)
 				NumberSequenceKeypoint.new(0.88, 0.83), NumberSequenceKeypoint.new(1, 1),
 			})
 			gradient.Parent = fold
+			-- The upper lip overlaps the lower lip by four pixels in the sleeping pose.
+			fold.ZIndex = if side > 0 then 2 else 1
 			fold.Parent = canvas
 			table.insert(strips, { part = fold, x = left, y = HEIGHT / 2 - seam + side * 2, travel = travel, side = side })
 		end
@@ -73,7 +79,7 @@ return function(surface, halfWidth, contour)
 			wisp.AnchorPoint = Vector2.new(0.5, 0.5)
 			wisp.Size = UDim2.fromOffset(random:NextNumber(214, 466), random:NextNumber(81, 182))
 			wisp.Rotation = random:NextNumber(-16, 17) + 12 * side * u
-			wisp.ZIndex = 2
+			wisp.ZIndex = 3
 			wisp.Parent = canvas
 			table.insert(wisps, { part = wisp, x = WIDTH / 2 + u * halfWidth,
 				y = HEIGHT / 2 - seam - side * random:NextNumber(22, 192) * arch,
