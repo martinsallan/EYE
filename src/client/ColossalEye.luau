@@ -10,6 +10,7 @@ local DRAW_RATE = 30
 local OPENING_SECONDS = 0.72
 local FOCUS_SECONDS = 0.38
 local WARNING_APERTURE = 0.70
+local GAZE_HORIZONTAL_REACH = 154
 
 local function ease(value)
 	local t = math.clamp(value, 0, 1)
@@ -22,7 +23,7 @@ local fixations = {}
 for index = 1, 64 do
 	local angle = index * 2.4 + random:NextNumber(-0.65, 0.65)
 	local reach = random:NextNumber(0.42, 1)
-	fixations[index] = Vector3.new(67 * math.cos(angle) * reach, 39 * math.sin(angle) * reach, 0)
+	fixations[index] = Vector3.new(GAZE_HORIZONTAL_REACH * math.cos(angle) * reach, 39 * math.sin(angle) * reach, 0)
 end
 
 local function restlessGaze(elapsed)
@@ -170,7 +171,7 @@ return function(scene, vehicle, config)
 			local view = if currentCamera then drawFrame:PointToObjectSpace(currentCamera.CFrame.Position)
 				else Vector3.new(0, 0, DRAW_DEPTH)
 			pose(drawFrame, view, aperture, offset, focus, light, closing, motionTime, tension)
-			updateStorm(now, phase, resetting, aperture, light, growth, closing, drawFrame, motionTime, tension)
+			updateStorm(now, phase, resetting, light, growth, closing, motionTime, tension)
 			lastFrame = frameIndex
 		end
 	end)

@@ -1,8 +1,6 @@
 local RGB = Color3.fromRGB
 local WIDTH, HEIGHT = 2048, 960
 local STRIP = 8
-local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
-local BILLOW = "rbxasset://textures/particles/explosion01_smoke_main.dds"
 
 local function edgeOffset(u, arch, side, opening, motionTime, tension)
 	-- Both lids share the same seam motion. Their rolls separate only as the gap opens.
@@ -18,8 +16,7 @@ local function lidTravel(u, arch, side)
 	return side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain), grain
 end
 
--- The inner edge masks the globe. The outward gradient turns the same fold
--- into a cloud shadow and lets the actual sky show through its wispy edge.
+-- The inner edge masks the globe. The outward gradient softens the outer edge of the fold.
 return function(surface, halfWidth, contour)
 	local canvas = Instance.new("SurfaceGui")
 	canvas.Name = "CloudLids"
@@ -31,8 +28,7 @@ return function(surface, halfWidth, contour)
 	canvas.MaxDistance = 0
 	canvas.Parent = surface
 
-	local strips, wisps = {}, {}
-	local random = Random.new(347)
+	local strips = {}
 	for _, side in { 1, -1 } do
 		for left = 0, WIDTH - STRIP, STRIP do
 			local u = (left + STRIP / 2 - WIDTH / 2) / halfWidth
@@ -40,7 +36,7 @@ return function(surface, halfWidth, contour)
 			local travel, grain = lidTravel(u, arch, side)
 			local ripple = math.noise(u * 13.5, side, 2.8)
 			local flank = math.clamp((1.07 - math.abs(u)) / 0.34, 0, 1)
-			local height = (240 + 114 * arch + 104 * grain + 55 * ripple) * (0.4 + 0.6 * flank)
+			local height = (132 + 82 * arch + 36 * grain + 18 * ripple) * (0.4 + 0.6 * flank)
 			local fold = Instance.new("Frame")
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
@@ -55,21 +51,21 @@ return function(surface, halfWidth, contour)
 			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
 			local rim = if side > 0 then RGB(127, 76, 78):Lerp(RGB(250, 160, 117), glint)
 				else RGB(75, 46, 56):Lerp(RGB(167, 103, 85), glint)
-			local bank = RGB(54, 43, 63):Lerp(RGB(105, 83, 102), mottling)
+			local foldColor = RGB(74, 42, 58):Lerp(RGB(111, 70, 85), mottling)
 			local crease = 0.24 + grain * 0.12
 			gradient.Color = ColorSequence.new({
 				ColorSequenceKeypoint.new(0, rim),
 				ColorSequenceKeypoint.new(0.023, rim:Lerp(RGB(79, 47, 56), 0.24)),
 				ColorSequenceKeypoint.new(0.052, RGB(34, 25, 37)),
-				ColorSequenceKeypoint.new(crease, bank),
-				ColorSequenceKeypoint.new(crease + 0.11, bank:Lerp(RGB(39, 34, 53), 0.66)),
-				ColorSequenceKeypoint.new(0.69, bank),
+				ColorSequenceKeypoint.new(crease, foldColor),
+				ColorSequenceKeypoint.new(crease + 0.11, foldColor:Lerp(RGB(58, 37, 58), 0.54)),
+				ColorSequenceKeypoint.new(0.69, foldColor),
 				ColorSequenceKeypoint.new(1, RGB(136, 103, 123)),
 			})
 			gradient.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.36, 0),
-				NumberSequenceKeypoint.new(0.65 + grain * 0.13, 0.32),
-				NumberSequenceKeypoint.new(0.88, 0.83), NumberSequenceKeypoint.new(1, 1),
+				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.58, 0),
+				NumberSequenceKeypoint.new(0.73 + grain * 0.09, 0.58),
+				NumberSequenceKeypoint.new(0.91, 0.94), NumberSequenceKeypoint.new(1, 1),
 			})
 			gradient.Parent = fold
 			-- The upper lip overlaps the lower lip by four pixels in the sleeping pose.
@@ -77,28 +73,6 @@ return function(surface, halfWidth, contour)
 			fold.Parent = canvas
 			table.insert(strips, { part = fold, x = left, y = HEIGHT / 2 - seam + side * 2,
 				travel = travel, side = side, u = u, arch = arch })
-		end
-
-		-- Fixed smoke texture gives the fold an irregular silhouette even before
-		-- the particle banks have filled in. Wisps lift with their patch of lid.
-		for index = 1, 22 do
-			local u = 2 * (index - 0.5 + random:NextNumber(-0.3, 0.3)) / 22 - 1
-			local _, arch, seam = contour(u)
-			local wisp = Instance.new("ImageLabel")
-			wisp.Name = "CloudFold"
-			wisp.BackgroundTransparency = 1
-			wisp.Image = if index % 3 == 0 then SMOKE else BILLOW
-			wisp.ImageColor3 = RGB(58, 44, 64):Lerp(RGB(131, 100, 112), random:NextNumber())
-			wisp.ImageTransparency = random:NextNumber(0.32, 0.62) + 0.2 * (1 - arch)
-			wisp.AnchorPoint = Vector2.new(0.5, 0.5)
-			wisp.Size = UDim2.fromOffset(random:NextNumber(214, 466), random:NextNumber(81, 182))
-			wisp.Rotation = random:NextNumber(-16, 17) + 12 * side * u
-			wisp.ZIndex = 3
-			wisp.Parent = canvas
-			table.insert(wisps, { part = wisp, x = WIDTH / 2 + u * halfWidth,
-				y = HEIGHT / 2 - seam - side * random:NextNumber(22, 192) * arch,
-				travel = side * arch * random:NextNumber(31, 75), side = side, u = u, arch = arch,
-				rotation = wisp.Rotation, drift = random:NextNumber(13, 34), speed = random:NextNumber(0.6, 1.5) })
 		end
 	end
 
@@ -116,14 +90,6 @@ return function(surface, halfWidth, contour)
 				strip.part.Position = UDim2.fromOffset(strip.x, y)
 				strip.lastY = y
 			end
-		end
-		for _, wisp in wisps do
-			local clock = motionTime * wisp.speed + wisp.u * 6
-			local drift = wisp.drift * math.sin(clock)
-			local rise = 12 * math.sin(clock * 0.83 + wisp.side)
-			wisp.part.Position = UDim2.fromOffset(wisp.x + drift,
-				wisp.y - edgeMotion(wisp.u, wisp.arch, wisp.side, wisp.travel) + rise)
-			wisp.part.Rotation = wisp.rotation + 5 * math.sin(clock * 0.72)
 		end
 	end
 	local function apertureAt(x)

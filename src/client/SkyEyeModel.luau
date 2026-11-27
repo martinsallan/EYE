@@ -309,28 +309,30 @@ local function makeIris(parent, frame)
 		local size = SCALE * DILATED_PUPIL:Lerp(FOCUSED_PUPIL, focus)
 		pupil.Size, collar.Size = size, size * 1.13
 	end
-	local function flex(time, tension, focus)
+	local function flex(time, tension, focus, height)
 		local swell = (0.009 + 0.015 * tension) * math.sin(time * 1.85)
-		limbus.Size = limbusSize * Vector3.new(1 + swell, 1 - swell * 0.45, 1)
-		stroma.Size = stromaSize * Vector3.new(1 + swell, 1 - swell * 0.45, 1 + swell * 4)
+		limbus.Size = limbusSize * Vector3.new(1 + swell, height * (1 - swell * 0.45), 1)
+		stroma.Size = stromaSize * Vector3.new(1 + swell, height * (1 - swell * 0.45), 1 + swell * 4)
 		local tremor = tension * (1 - focus) * 0.045 * math.sin(time * 7.4)
-		local pupilShape = Vector3.new(1 + tremor, 1 - tremor * 0.48, 1)
+		local pupilShape = Vector3.new(1 + tremor, height * (1 - tremor * 0.48), 1)
 		pupilMesh.Scale, collarMesh.Scale = pupilShape, pupilShape
 		for _, node in nodes do
 			local wave = time * 3.3 - node.angle * 3
 			local reach = (1 - focus) * 7 + (4 + tension * 7) * math.sin(wave)
 			local twist = (1.2 + tension * 5) * math.sin(time * 2.3 + node.angle * 2)
-			node.attachment.Position = node.rest + SCALE * node.mobility * (node.radial * reach + node.tangent * twist)
+			local position = node.rest + SCALE * node.mobility * (node.radial * reach + node.tangent * twist)
+			node.attachment.Position = position * Vector3.new(1, height, 1)
 		end
 	end
-	local function reflect(time, offset)
+	local function reflect(time, offset, height)
 		local pivot = iris:GetPivot()
 		for index, glint in glints do
 			local phase = time * (1.45 + 0.32 * index) + index
 			local shimmer = math.sin(time * 2.3 + index * 0.7)
 			local drift = Vector3.new(2.9 * math.sin(phase), 1.6 * math.cos(phase) + shimmer, 0) - offset * (0.07 * SCALE)
-			glint.part.CFrame = pivot * CFrame.new(drift) * glint.pose * CFrame.Angles(0, 0, 0.18 * shimmer)
-			glint.part.Size = glint.size * Vector3.new(1 + 0.16 * shimmer, 1 - shimmer * 0.08, 1)
+			local position = (drift + glint.pose.Position) * Vector3.new(1, height, 1)
+			glint.part.CFrame = pivot * CFrame.new(position) * glint.pose.Rotation * CFrame.Angles(0, 0, 0.18 * shimmer)
+			glint.part.Size = glint.size * Vector3.new(1 + 0.16 * shimmer, height * (1 - shimmer * 0.08), 1)
 			glint.part.Transparency = 0.10 + 0.08 * shimmer
 		end
 	end
@@ -383,10 +385,12 @@ function SkyEyeModel.create(frame)
 			lastOffset = offset
 		end
 		if visible then
-			reflect(motionTime, offset)
+			-- Keep the optics inside the shadow of the thinner eyelids while the opening is narrow.
+			local height = math.lerp(0.61, 1, smoothstep(0.09, 0.48, opening))
+			reflect(motionTime, offset, height)
 			local flexIndex = math.floor(motionTime * 15)
 			if flexIndex ~= lastFlex then
-				flexIris(motionTime, tension, focus)
+				flexIris(motionTime, tension, focus, height)
 				lastFlex = flexIndex
 			end
 		else
