@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
 local skyEyeModel = require(script.Parent.SkyEyeModel)
+local makeStorm = require(script.Parent.SkyEyeStorm)
 local DRAW_DEPTH = 1020
 local RENDER_STEP = "TheEyeSky"
 local APERTURE_STEPS = 200
@@ -62,6 +63,7 @@ return function(scene, vehicle, config)
 	local camera = workspace.CurrentCamera
 	local drawFrame = if camera then placeFor(camera.CFrame.Position) else frame
 	local model, pose = skyEyeModel.create(drawFrame)
+	local updateStorm = makeStorm(model, drawFrame)
 	model.Parent = workspace
 
 	local route = scene:FindFirstChild("Route")
@@ -119,6 +121,7 @@ return function(scene, vehicle, config)
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
 			local offset = if aperture > 0 then Vector3.new(math.round(gaze.X), math.round(gaze.Y), 0) else Vector3.zero
 			pose(drawFrame, aperture, offset)
+			updateStorm(now, phase, resetting)
 			nextFrame = now + DRAW_INTERVAL
 		end
 	end)

@@ -3,6 +3,7 @@ local NEON = Enum.Material.Neon
 local SEGMENTS = 36
 local HALF_WIDTH = 920
 local SCALE = 0.36
+local CORNER = RGB(56, 39, 61)
 
 local SkyEyeModel = {}
 SkyEyeModel.Position = Vector3.new(1400, 950, -2640)
@@ -21,10 +22,14 @@ local function piece(parent, name, color, material, class)
 	return part
 end
 
-local function triangle(parent, color)
+local function triangle(parent, name, color, transparency)
+	local first = piece(parent, name, color, nil, "WedgePart")
+	local second = piece(parent, name, color, nil, "WedgePart")
+	first.Transparency = transparency or 0
+	second.Transparency = first.Transparency
 	return {
-		piece(parent, "LidSurface", color, nil, "WedgePart"),
-		piece(parent, "LidSurface", color, nil, "WedgePart"),
+		first,
+		second,
 	}
 end
 
@@ -53,6 +58,19 @@ local function line(part, a, b, width, depth, normal)
 	part.CFrame = CFrame.lookAt((a + b) / 2, b, normal)
 end
 
+local function smoothstep(first, last, value)
+	local t = math.clamp((value - first) / (last - first), 0, 1)
+	return t * t * (3 - 2 * t)
+end
+
+local function contour(u)
+	local x = u * HALF_WIDTH
+	local arch = (1 - u * u) ^ 0.76
+	local seam = (-9 + 15 * u + 12 * math.noise(u * 7.8, 1.8, 1.4)) * arch
+	local depth = 52 - 0.00014 * x * x
+	return x, arch, seam, depth
+end
+
 local function makeLid(parent, side)
 	local lid = Instance.new("Folder")
 	lid.Name = if side > 0 then "UpperLid" else "LowerLid"
@@ -61,26 +79,32 @@ local function makeLid(parent, side)
 	local points, panels = {}, {}
 	for index = 0, SEGMENTS do
 		local u = 2 * index / SEGMENTS - 1
-		local x = u * HALF_WIDTH
-		local arch = (1 - u * u) ^ 0.76
+		local x, arch, seam, depth = contour(u)
 		local grain = math.noise(u * 7.8, side * 0.59, 1.4)
-		local seam = (-9 + 15 * u + 12 * math.noise(u * 7.8, 1.8, 1.4)) * arch
-		local depth = 52 - 0.00014 * x * x
-		local spread = (if side > 0 then 206 else 171) + 35 * grain
+		local ridge = math.noise(u * 15.7, side, 2.8)
+		local spread = (if side > 0 then 206 else 171) + 38 * grain + 27 * ridge
 		points[index + 1] = {
 			inner = SCALE * Vector3.new(x, seam - side * 1.1 * arch, depth),
 			outer = SCALE * Vector3.new(x, seam + side * spread * arch, depth + 24 * arch),
 			travel = SCALE * Vector3.new(0, side * (if side > 0 then 150 else 124) * arch, -10 * arch),
 		}
 		if index > 0 then
-			local brown = math.clamp(0.28 + grain * 0.63 + 0.16 * math.sin(u * 20), 0, 1)
-			local color = RGB(46, 34, 53):Lerp(RGB(104, 66, 75), brown)
-			local edge = RGB(95, 44, 54):Lerp(RGB(208, 107, 71), math.clamp(0.46 + grain, 0, 1) * arch)
+			local center = u - 1 / SEGMENTS
+			local corner = smoothstep(0.59, 0.92, math.abs(center))
+			local brown = math.clamp(0.27 + grain * 0.59 + 0.14 * math.sin(u * 20), 0, 1)
+			local color = RGB(46, 34, 53):Lerp(RGB(98, 64, 77), brown):Lerp(CORNER, corner)
+			local glow = 1 - smoothstep(0.49, 0.83, math.abs(center))
+			local rim
+			if glow > 0.06 then
+				local edge = RGB(91, 42, 55):Lerp(RGB(191, 96, 68), math.clamp(0.46 + grain, 0, 1) * arch)
+				rim = piece(lid, "EmberRim", edge, if side > 0 then NEON else nil)
+				rim.Transparency = 1 - glow
+			end
 			panels[index] = {
-				first = if index > 1 then triangle(lid, color) else nil,
-				second = if index < SEGMENTS then triangle(lid, color) else nil,
-				rim = piece(lid, "EmberRim", edge, if side > 0 then NEON else nil),
-				width = SCALE * (1.3 + arch * (3.2 + 2.8 * grain)),
+				first = if index > 1 then triangle(lid, "LidSurface", color) else nil,
+				second = if index < SEGMENTS then triangle(lid, "LidSurface", color) else nil,
+				rim = rim,
+				width = SCALE * (1 + arch * (3.2 + 2.8 * grain)) * glow,
 			}
 		end
 	end
@@ -100,9 +124,45 @@ local function makeLid(parent, side)
 			if panel.second then
 				poseTriangle(panel.second, b, nextOuter, outer)
 			end
-			line(panel.rim, a + lip, b + lip, panel.width, panel.width, frame.ZVector)
+			if panel.rim then
+				line(panel.rim, a + lip, b + lip, panel.width, panel.width, frame.ZVector)
+			end
 			a, outer = b, nextOuter
 		end
+	end
+end
+
+local function makeSclera(parent, frame)
+	local sclera = Instance.new("Folder")
+	sclera.Name = "Sclera"
+	sclera.Parent = parent
+
+	-- A recessed surface follows the lids' curvature. Its tapered tips leave room for the cloud banks.
+	local function edges(t)
+		local x, arch, seam, depth = contour(t * 0.92)
+		local height = arch * (1 - smoothstep(0.82, 1, math.abs(t)))
+		local z = depth - 61
+		return frame:PointToWorldSpace(SCALE * Vector3.new(x, seam + 161 * height, z)),
+			frame:PointToWorldSpace(SCALE * Vector3.new(x, seam - 136 * height, z))
+	end
+
+	local panels = 24
+	local top, bottom = edges(-1)
+	for index = 1, panels do
+		local t = 2 * index / panels - 1
+		local nextTop, nextBottom = edges(t)
+		local across = math.abs(t - 1 / panels)
+		local corner = smoothstep(0.25, 0.89, across)
+		local grain = 0.5 + 0.5 * math.noise(t * 11, 1.7, 3.2)
+		local color = RGB(111, 77, 87):Lerp(RGB(139, 90, 87), grain):Lerp(CORNER, corner)
+		local transparency = smoothstep(0.71, 1, across)
+		if index > 1 then
+			poseTriangle(triangle(sclera, "ScleraSurface", color, transparency), top, nextTop, bottom)
+		end
+		if index < panels then
+			poseTriangle(triangle(sclera, "ScleraSurface", color, transparency), nextTop, nextBottom, bottom)
+		end
+		top, bottom = nextTop, nextBottom
 	end
 end
 
@@ -147,7 +207,7 @@ local function makeIris(parent, frame)
 			local t = index / 9
 			local center = top:Lerp(bottom, t)
 			local edge = center + frame.XVector * (SCALE * side * 37 * math.sin(math.pi * t) ^ 1.12)
-			poseTriangle(triangle(iris, pupil), previous, edge, bottom)
+			poseTriangle(triangle(iris, "PupilSurface", pupil), previous, edge, bottom)
 			previous = edge
 		end
 	end
@@ -156,58 +216,16 @@ local function makeIris(parent, frame)
 	return iris
 end
 
-local function makeVeils(parent, frame)
-	local anchors = {
-		Vector3.new(-620, 90, 680), Vector3.new(-240, 127, 600), Vector3.new(325, 177, 720),
-		Vector3.new(560, -59, 970), Vector3.new(-80, -95, 935), Vector3.new(-830, -58, 805),
-	}
-	for index, position in anchors do
-		local layer = piece(parent, "DriftingCloud", RGB(124, 87, 111))
-		layer.Size = SCALE * Vector3.new(205, 28, 22)
-		layer.CFrame = frame * CFrame.new(position * SCALE) * CFrame.Angles(0, math.pi / 2, 0)
-		layer.Transparency = 1
-		local mist = Instance.new("ParticleEmitter")
-		mist.Texture = "rbxasset://textures/particles/smoke_main.dds"
-		mist.EmissionDirection = Enum.NormalId.Front
-		mist.Orientation = Enum.ParticleOrientation.FacingCamera
-		mist.Lifetime = NumberRange.new(22, 32)
-		mist.Speed = NumberRange.new(7 * SCALE, 13 * SCALE)
-		mist.Rate = 0.42
-		mist.LightInfluence = 0
-		mist.LockedToPart = true
-		mist.Color = ColorSequence.new(RGB(92, 69, 102), RGB(121, 85, 111))
-		mist.Size = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, SCALE * (235 + index * 13)),
-			NumberSequenceKeypoint.new(1, SCALE * (330 + index * 21)),
-		})
-		mist.Squash = NumberSequence.new(-0.59)
-		mist.Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 1),
-			NumberSequenceKeypoint.new(0.26, 0.56),
-			NumberSequenceKeypoint.new(0.72, 0.64),
-			NumberSequenceKeypoint.new(1, 1),
-		})
-		mist.Parent = layer
-	end
-end
-
 function SkyEyeModel.create(frame)
 	local model = Instance.new("Model")
 	model.Name = "ChapterSkyEye"
 	model.WorldPivot = frame
-	local sclera = piece(model, "Sclera", RGB(157, 113, 112))
-	sclera.Size = Vector3.one
-	local shape = Instance.new("SpecialMesh")
-	shape.MeshType = Enum.MeshType.Sphere
-	shape.Scale = SCALE * Vector3.new(1740, 286, 39)
-	shape.Parent = sclera
-	sclera.CFrame = frame * CFrame.new(0, -10 * SCALE, -15 * SCALE)
 
+	makeSclera(model, frame)
 	local upper = makeLid(model, 1)
 	local lower = makeLid(model, -1)
 	local iris = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
-	makeVeils(model, frame)
 	local lastOpening, lastOffset, wasVisible
 	local function pose(drawFrame, opening, offset)
 		if opening ~= lastOpening then
@@ -220,7 +238,6 @@ function SkyEyeModel.create(frame)
 			for _, part in irisParts do
 				part.LocalTransparencyModifier = if visible then 0 else 1
 			end
-			sclera.LocalTransparencyModifier = if visible then 0 else 1
 			wasVisible = visible
 		end
 		if visible and offset ~= lastOffset then
