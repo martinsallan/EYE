@@ -91,6 +91,27 @@ local function scleraDepth(u)
 	return math.lerp(-10, LID_DEPTH - 2, smoothstep(0.28, 0.80, math.abs(u)))
 end
 
+local function apertureBounds(camera, x, z, apertureAt)
+	local depth = LID_DEPTH * SCALE
+	local ratio = if camera.Z > depth + 1 then (camera.Z - depth) / (camera.Z - z) else 1
+	local top, bottom = apertureAt(math.lerp(camera.X, x, ratio) / SCALE)
+	return camera.Y + (top * SCALE - camera.Y) / ratio, camera.Y + (bottom * SCALE - camera.Y) / ratio
+end
+
+local function fitIris(camera, offset, apertureAt)
+	local x = offset.X * SCALE
+	local top, bottom = apertureBounds(camera, x, 19 * SCALE, apertureAt)
+	local inset = math.max(0, top - bottom) * 0.30
+	local y = math.clamp(offset.Y * SCALE, math.min(bottom + inset, (top + bottom) / 2),
+		math.max(top - inset, (top + bottom) / 2))
+	local radius = math.min(top - y, y - bottom)
+	for _, side in { -1, 1 } do
+		local upper, lower = apertureBounds(camera, x + side * 100 * SCALE, 19 * SCALE, apertureAt)
+		radius = math.min(radius, (upper - y) / 0.77, (y - lower) / 0.77)
+	end
+	return Vector3.new(offset.X, y / SCALE, 0), math.clamp((radius - 0.55) / (156 * SCALE), 0, 1)
+end
+
 local function clipRange(first, last, start, finish)
 	if first < 0 and last < 0 then
 		return 1, 0
@@ -172,13 +193,9 @@ local function makeSclera(parent)
 			return
 		end
 
-		local faceDepth = LID_DEPTH * SCALE
 		-- Trace the lid opening back from its plane to the globe along the camera rays.
 		local function bounds(point)
-			local ratio = if camera.Z > faceDepth + 1 then (camera.Z - faceDepth) / (camera.Z - point.Z) else 1
-			local x = math.lerp(camera.X, point.X, ratio) / SCALE
-			local top, bottom = apertureAt(x)
-			return camera.Y + (top * SCALE - camera.Y) / ratio, camera.Y + (bottom * SCALE - camera.Y) / ratio
+			return apertureBounds(camera, point.X, point.Z, apertureAt)
 		end
 		local function displaced(point)
 			local u = point.X / (HALF_WIDTH * SCALE)
@@ -352,7 +369,7 @@ function SkyEyeModel.create(frame)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
 	local iris, dilatePupil, fibers, flexIris, reflect = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
-	local lastOffset, lastFocus, lastPulse, wasClosing, wasVisible
+	local lastOffset, lastFocus, lastPulse, wasClosing, wasVisible, wasIrisVisible
 	local lastFlex
 	local function pose(drawFrame, camera, opening, offset, focus, pulse, closing, motionTime, tension)
 		moveLids(opening, motionTime, tension)
@@ -370,26 +387,30 @@ function SkyEyeModel.create(frame)
 		local visible = opening > 0.025
 		if visible or visible ~= wasVisible then
 			flexSclera(drawFrame, camera, apertureAt, motionTime, tension, visible)
-		end
-		if visible ~= wasVisible then
-			for _, part in irisParts do
-				part.LocalTransparencyModifier = if visible then 0 else 1
-			end
-			for _, beam in fibers do
-				beam.Enabled = visible
-			end
 			wasVisible = visible
 		end
-		if visible and offset ~= lastOffset then
-			iris:PivotTo(drawFrame * CFrame.new(offset * SCALE))
-			lastOffset = offset
-		end
+		local fittedOffset, height = offset, 0
 		if visible then
-			-- Keep the optics inside the shadow of the thinner eyelids while the opening is narrow.
-			local height = math.lerp(0.61, 1, smoothstep(0.09, 0.48, opening))
-			reflect(motionTime, offset, height)
+			fittedOffset, height = fitIris(camera, offset, apertureAt)
+		end
+		local irisVisible = visible and height > 0.025
+		if irisVisible ~= wasIrisVisible then
+			for _, part in irisParts do
+				part.LocalTransparencyModifier = if irisVisible then 0 else 1
+			end
+			for _, beam in fibers do
+				beam.Enabled = irisVisible
+			end
+			wasIrisVisible = irisVisible
+		end
+		if irisVisible and fittedOffset ~= lastOffset then
+			iris:PivotTo(drawFrame * CFrame.new(fittedOffset * SCALE))
+			lastOffset = fittedOffset
+		end
+		if irisVisible then
+			reflect(motionTime, fittedOffset, height)
 			local flexIndex = math.floor(motionTime * 15)
-			if flexIndex ~= lastFlex then
+			if flexIndex ~= lastFlex or height < 1 then
 				flexIris(motionTime, tension, focus, height)
 				lastFlex = flexIndex
 			end

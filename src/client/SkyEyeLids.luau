@@ -16,7 +16,7 @@ local function lidTravel(u, arch, side)
 	return side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain), grain
 end
 
--- The inner edge masks the globe. The outward gradient softens the outer edge of the fold.
+-- Draw only the lip of each eyelid along the aperture.
 return function(surface, halfWidth, contour)
 	local canvas = Instance.new("SurfaceGui")
 	canvas.Name = "CloudLids"
@@ -36,38 +36,16 @@ return function(surface, halfWidth, contour)
 			local travel, grain = lidTravel(u, arch, side)
 			local ripple = math.noise(u * 13.5, side, 2.8)
 			local flank = math.clamp((1.07 - math.abs(u)) / 0.34, 0, 1)
-			local height = (132 + 82 * arch + 36 * grain + 18 * ripple) * (0.4 + 0.6 * flank)
+			local height = 3 + 4 * arch
 			local fold = Instance.new("Frame")
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
-			fold.BackgroundColor3 = Color3.new(1, 1, 1)
+			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
+			fold.BackgroundColor3 = if side > 0 then RGB(112, 64, 71):Lerp(RGB(196, 111, 87), glint)
+				else RGB(75, 46, 56):Lerp(RGB(147, 86, 76), glint)
 			fold.BackgroundTransparency = 1 - flank
 			fold.AnchorPoint = Vector2.new(0, if side > 0 then 1 else 0)
 			fold.Size = UDim2.fromOffset(STRIP, height)
-			local gradient = Instance.new("UIGradient")
-			gradient.Rotation = -side * 90
-			local mottling = math.clamp(0.42 + 0.86 * grain + 0.42 * ripple, 0, 1)
-			-- Broken warm patches on the meeting edge keep the sleeping seam readable.
-			local glint = arch * math.clamp(0.55 + 1.25 * grain + 0.7 * ripple, 0, 1)
-			local rim = if side > 0 then RGB(127, 76, 78):Lerp(RGB(250, 160, 117), glint)
-				else RGB(75, 46, 56):Lerp(RGB(167, 103, 85), glint)
-			local foldColor = RGB(74, 42, 58):Lerp(RGB(111, 70, 85), mottling)
-			local crease = 0.24 + grain * 0.12
-			gradient.Color = ColorSequence.new({
-				ColorSequenceKeypoint.new(0, rim),
-				ColorSequenceKeypoint.new(0.023, rim:Lerp(RGB(79, 47, 56), 0.24)),
-				ColorSequenceKeypoint.new(0.052, RGB(34, 25, 37)),
-				ColorSequenceKeypoint.new(crease, foldColor),
-				ColorSequenceKeypoint.new(crease + 0.11, foldColor:Lerp(RGB(58, 37, 58), 0.54)),
-				ColorSequenceKeypoint.new(0.69, foldColor),
-				ColorSequenceKeypoint.new(1, RGB(136, 103, 123)),
-			})
-			gradient.Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.58, 0),
-				NumberSequenceKeypoint.new(0.73 + grain * 0.09, 0.58),
-				NumberSequenceKeypoint.new(0.91, 0.94), NumberSequenceKeypoint.new(1, 1),
-			})
-			gradient.Parent = fold
 			-- The upper lip overlaps the lower lip by four pixels in the sleeping pose.
 			fold.ZIndex = if side > 0 then 2 else 1
 			fold.Parent = canvas
