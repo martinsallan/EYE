@@ -1,5 +1,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
 local UserInputService = game:GetService("UserInputService")
 
@@ -37,7 +38,6 @@ returnBoundary.Parent = fieldVolume
 local drawField, drawReferenceEye
 if chapterSignals then
 	drawField = chapterSignals.fieldAppearance(fieldVolume)
-	task.spawn(require(script.Parent.ColossalEye), scene, vehicle, config)
 else
 	local eyeAnchor = Instance.new("Attachment")
 	eyeAnchor.Name = "EyeMarkerAnchor"
@@ -348,6 +348,23 @@ local function render()
 end
 
 if chapter then
+	local previewButton
+	if RunService:IsStudio() then
+		previewButton = Instance.new("TextButton")
+		previewButton.Name = "EyePreview"
+		previewButton.Position = UDim2.new(0, 0, 1, 8)
+		previewButton.Size = UDim2.new(1, 0, 0, 44)
+		previewButton.BackgroundColor3 = panel.BackgroundColor3
+		previewButton.TextColor3 = light
+		previewButton.Font = Enum.Font.GothamBold
+		previewButton.TextSize = 14
+		previewButton.Text = "Teste visual · Iniciar abertura"
+		local buttonCorners = Instance.new("UICorner")
+		buttonCorners.CornerRadius = corners.CornerRadius
+		buttonCorners.Parent = previewButton
+		previewButton.Parent = panel
+	end
+	task.spawn(require(script.Parent.ColossalEye), scene, vehicle, config, previewButton)
 	task.spawn(require(script.Parent.CityOpening), player, scene, vehicle, gui, panel)
 end
 

@@ -22,6 +22,7 @@
 | M5.1 · Abertura orgânica do Olho | Íris com fibras irregulares, olhar agitado no despertar, contração ao focar e veios luminosos que crescem na tempestade. |
 | M5.1 · Paleta do Olho aberto | Branco marmorizado e íris com fibras em cobre e âmbar, na paleta das pálpebras fechadas. |
 | M5.1 · Fundo liso do Olho | Fundo branco com bordas avermelhadas e íris vermelha, conferido nas três fases no Studio. |
+| M5.1 · Controle de teste do Olho | Botão no HUD do Studio para iniciar a abertura ou o fechamento visual. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
@@ -210,3 +211,9 @@ O Rojo gerou o build e os dois módulos foram aplicados no EYE (PlaceId `7652785
 
 - **Fundo liso.** A pintura marmorizada deu lugar a um branco uniforme no centro e a uma transição suave para o vermelho junto às pálpebras e nos cantos. O fundo acompanha a abertura e a íris mantém o vermelho. O build do Rojo passou. No EYE, as fases simuladas em Play solo confirmaram o recorte durante o despertar e a abertura total, e o fundo voltou a sumir no sono. A conferência visual usou uma câmera elevada com zoom.
 - **Branco rosado.** O centro do fundo liso ganhou um leve tom rosado. O build do Rojo passou e a cor foi conferida no EYE em Play solo, com a fase aberta simulada e a câmera elevada.
+
+## M5.1 · Controle de teste do Olho em 27/11/2026
+
+Em Play no Studio, o botão **Teste visual** aparece abaixo do HUD do capítulo. Ele inicia a abertura no ritmo do capítulo e segura o Olho aberto para inspeção. O próximo clique inicia o fechamento. O reinício da partida restaura a apresentação do ciclo normal. O servidor continua controlando o ciclo, o campo e a petrificação.
+
+O build do Rojo passou. No EYE em Play solo, o primeiro clique iniciou a abertura visual e trocou o texto para **Iniciar fechamento** com o ciclo do servidor ainda adormecido, o campo desligado e a petrificação em 0%. A avaliação do fechamento e de novas aberturas fica para o teste do usuário.

@@ -10,6 +10,7 @@ local DRAW_RATE = 30
 local OPENING_SECONDS = 0.72
 local FOCUS_SECONDS = 0.38
 local WARNING_APERTURE = 0.70
+local WARNING_CURVE = 1.18
 local GAZE_HORIZONTAL_REACH = 154
 
 local function ease(value)
@@ -73,7 +74,7 @@ local function applyDusk()
 	end
 end
 
-return function(scene, vehicle, config)
+return function(scene, vehicle, config, previewButton)
 	applyDusk()
 	local position = skyEyeModel.Position
 	local frame = CFrame.lookAlong(position, position - Vector3.new(-350, 22, -100))
@@ -108,10 +109,32 @@ return function(scene, vehicle, config)
 	local motionStart = workspace:GetServerTimeNow()
 	local lastFrame
 	local round = vehicle:GetAttribute("Round")
+
+	local previewOpen, previewWarningEnd
+	local function canClose(phase)
+		return if previewOpen ~= nil then previewOpen else phase == "Despertando" or phase == "Acordado"
+	end
+	if previewButton then
+		previewButton.Activated:Connect(function()
+			if vehicle:GetAttribute("MatchState") == "Resetting" then
+				return
+			end
+			previewOpen = not canClose(vehicle:GetAttribute("EyeState"))
+			if previewOpen then
+				-- Resume from the current aperture when a closing preview is interrupted.
+				local progress = math.min(opening / WARNING_APERTURE, 1) ^ (1 / WARNING_CURVE)
+				previewWarningEnd = workspace:GetServerTimeNow() + config.WarningSeconds * (1 - progress)
+			end
+		end)
+	end
+
 	RunService:BindToRenderStep(RENDER_STEP, Enum.RenderPriority.Camera.Value + 1, function(dt)
 		if not vehicle:IsDescendantOf(workspace) then
 			RunService:UnbindFromRenderStep(RENDER_STEP)
 			model:Destroy()
+			if previewButton then
+				previewButton:Destroy()
+			end
 			return
 		end
 		local currentCamera = workspace.CurrentCamera
@@ -128,6 +151,24 @@ return function(scene, vehicle, config)
 		local remaining = (vehicle:GetAttribute("PhaseEnd") or now) - now
 		local newRound = vehicle:GetAttribute("Round")
 		local resetting = round ~= newRound or vehicle:GetAttribute("MatchState") == "Resetting"
+		if previewButton then
+			if resetting then
+				previewOpen = nil
+			elseif previewOpen then
+				local warningLeft = previewWarningEnd - now
+				if warningLeft > 0 then
+					phase, remaining = "Despertando", warningLeft
+				else
+					phase, remaining = "Acordado", config.AwakeSeconds + warningLeft
+				end
+			elseif previewOpen == false then
+				phase = "Adormecido"
+			end
+			local caption = if canClose(phase) then "Teste visual · Iniciar fechamento" else "Teste visual · Iniciar abertura"
+			if previewButton.Text ~= caption then
+				previewButton.Text = caption
+			end
+		end
 		local tension = 0
 		if resetting then
 			opening, gaze, focus = 0, Vector3.zero, 0
@@ -137,7 +178,7 @@ return function(scene, vehicle, config)
 		elseif phase == "Despertando" then
 			local warningElapsed = math.clamp(config.WarningSeconds - remaining, 0, config.WarningSeconds)
 			local progress = warningElapsed / config.WarningSeconds
-			opening = WARNING_APERTURE * progress ^ 1.18
+			opening = WARNING_APERTURE * progress ^ WARNING_CURVE
 			gaze, focus = restlessGaze(warningElapsed), 0
 			activity = math.clamp((warningElapsed - 0.15) / 1.65, 0, 1)
 			growth = 0
