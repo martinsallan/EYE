@@ -4,8 +4,9 @@ local makeCloudLids = require(script.Parent.SkyEyeLids)
 local HALF_WIDTH = 920
 local SCALE = 0.36
 local CORNER = RGB(56, 39, 61)
+local SCLERA_COLOR = RGB(132, 103, 111)
 local RESTING_CAPILLARY = RGB(87, 43, 55)
-local LIT_CAPILLARY = RGB(197, 93, 101)
+local LIT_CAPILLARY = RGB(245, 108, 106)
 local DILATED_PUPIL = Vector3.new(161, 189, 18)
 local FOCUSED_PUPIL = Vector3.new(59, 115, 18)
 
@@ -133,15 +134,12 @@ local function makeSclera(parent)
 	for index = 0, panels do
 		-- Sample more densely near the pointed tear ducts.
 		local t = -math.cos(math.pi * index / panels)
-		columns[index + 1] = { point = SCALE * Vector3.new(t * HALF_WIDTH, 0, scleraDepth(t)), u = t }
+		columns[index + 1] = { point = SCALE * Vector3.new(t * HALF_WIDTH, 0, scleraDepth(t)) }
 	end
 	for index = 1, panels do
-		local mid = (columns[index].u + columns[index + 1].u) / 2
-		local corner = smoothstep(0.32, 0.99, math.abs(mid))
-		local color = RGB(139, 100, 106):Lerp(RGB(86, 51, 69), corner)
 		wedges[index] = {
-			top = triangle(sclera, "ScleraSurface", color),
-			bottom = triangle(sclera, "ScleraSurface", color),
+			top = triangle(sclera, "ScleraSurface", SCLERA_COLOR),
+			bottom = triangle(sclera, "ScleraSurface", SCLERA_COLOR),
 		}
 	end
 

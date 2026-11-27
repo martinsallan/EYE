@@ -8,8 +8,8 @@ for step = 0, PULSE_STEPS do
 	local strength = math.min(1, step / HELD_LIGHT)
 	local crest = math.max(0, (step - HELD_LIGHT) / (PULSE_STEPS - HELD_LIGHT))
 	palettes[step] = ColorSequence.new(
-		RGB(96, 46, 79):Lerp(RGB(224, 96, 105), strength):Lerp(RGB(255, 177, 127), crest),
-		RGB(105, 56, 94):Lerp(RGB(181, 61, 100), strength):Lerp(RGB(255, 138, 112), crest)
+		RGB(112, 51, 82):Lerp(RGB(255, 123, 96), strength):Lerp(RGB(255, 190, 123), crest),
+		RGB(124, 57, 101):Lerp(RGB(232, 68, 138), strength):Lerp(RGB(255, 147, 141), crest)
 	)
 end
 
@@ -24,6 +24,7 @@ end
 
 local function addVessel(origin, points, width, opacity, flowStart, flowEnd, network, growing, rootStart)
 	local nodes = {}
+	local bodyOpacity = opacity * 1.18
 	for index, point in points do
 		local before = points[math.max(1, index - 1)]
 		local after = points[math.min(#points, index + 1)]
@@ -54,9 +55,9 @@ local function addVessel(origin, points, width, opacity, flowStart, flowEnd, net
 		beam.Width0 = width * (1 - 0.96 * t0 ^ 1.2) * math.lerp(0.38, 1, exposure0)
 		beam.Width1 = width * (1 - 0.96 * t1 ^ 1.2) * math.lerp(0.38, 1, exposure1)
 		beam.Color = palettes[0]
-		beam.LightInfluence = 0.12
-		local fade0 = 1 - opacity * exposure0 * (1 - t0) ^ 0.64
-		local fade1 = 1 - opacity * exposure1 * (1 - t1) ^ 0.64
+		beam.LightInfluence = 0.04
+		local fade0 = 1 - bodyOpacity * exposure0 * (1 - t0) ^ 0.64
+		local fade1 = 1 - bodyOpacity * exposure1 * (1 - t1) ^ 0.64
 		beam.Transparency = NumberSequence.new(fade0, fade1)
 		local vessel = {
 			beam = beam,
@@ -173,7 +174,7 @@ end
 local function setLight(vessel, step)
 	if vessel.pulse ~= step then
 		vessel.beam.Color = palettes[step]
-		vessel.beam.LightEmission = 0.58 * step / PULSE_STEPS
+		vessel.beam.LightEmission = 0.86 * step / PULSE_STEPS
 		vessel.pulse = step
 	end
 end
