@@ -144,9 +144,9 @@ local function updateWalk(rig, dt)
 	local twist = math.cos(TAU * (phase - 0.06))
 	local direction = rig.direction
 	local lean = direction.Z * (0.085 + 0.060 * pace + weightTransfer * 0.040)
-	local bank = -sway * (0.048 + 0.038 * pace) - direction.X * 0.077
+	local bank = -sway * (0.025 + 0.022 * pace) - direction.X * 0.052
 	local yaw = twist * (0.040 + 0.077 * pace)
-	local body = CFrame.new(-sway * (0.078 + 0.082 * pace),
+	local body = CFrame.new(-sway * (0.034 + 0.042 * pace),
 		rise - 0.035 - weightTransfer * (0.095 + 0.075 * pace), -direction.Z * 0.052 * pace)
 		* CFrame.Angles(lean, yaw, bank)
 	local torso = rig.waist.anchor * body * rig.waist.endFrame
@@ -158,8 +158,8 @@ local function updateWalk(rig, dt)
 	poseLeg(rig.rightLeg, (phase + 0.5) % 1, direction, torso, pace, weight)
 	local armSwing = -direction.Z * math.cos(TAU * (phase - 0.085)) * (0.16 + 0.25 * pace)
 	local armSpread = 0.067 + 0.05 * math.abs(direction.X)
-	pose(rig.leftArm, CFrame.Angles(0.065 - armSwing, -yaw * 0.27, -armSpread - sway * 0.027), weight)
-	pose(rig.rightArm, CFrame.Angles(0.065 + armSwing, -yaw * 0.27, armSpread - sway * 0.027), weight)
+	pose(rig.leftArm, CFrame.Angles(0.065 - armSwing, -yaw * 0.27, -armSpread - sway * 0.012), weight)
+	pose(rig.rightArm, CFrame.Angles(0.065 + armSwing, -yaw * 0.27, armSpread - sway * 0.012), weight)
 end
 
 RunService.PreAnimation:Connect(function()
