@@ -1,4 +1,5 @@
 local makeVeins = require(script.Parent.SkyEyeVeins)
+local makeAnomalies = require(script.Parent.SkyEyeAnomalies)
 
 local RGB = Color3.fromRGB
 
@@ -37,9 +38,9 @@ local function makeBolt(part)
 			beam.Segments = 1
 			beam.Width0 = width * (1 - (index - 1) / count * 0.84)
 			beam.Width1 = width * (1 - index / count * 0.84)
-			beam.LightEmission = 0.28
+			beam.LightEmission = 0.62
 			beam.LightInfluence = 0
-			beam.Color = ColorSequence.new(RGB(203, 160, 209), RGB(135, 108, 177))
+			beam.Color = ColorSequence.new(RGB(251, 214, 241), RGB(179, 134, 211))
 			beam.Enabled = false
 			beam.Parent = part
 			segments[#segments + 1] = {
@@ -50,10 +51,11 @@ local function makeBolt(part)
 			first = last
 		end
 	end
-	append(path, path[1], 7, 3.2, 0.88)
-	local outer, inner = {}, {}
-	append(outer, path[3], 4, 1.5, 0.61)
-	append(inner, path[5], 3, 0.95, 0.47)
+	append(path, path[1], 9, 6.2, 0.96)
+	local outer, inner, tip = {}, {}, {}
+	append(outer, path[3], 5, 3.3, 0.79)
+	append(inner, path[5], 4, 2.15, 0.64)
+	append(tip, path[7], 3, 1.6, 0.55)
 
 	local random = Random.new()
 	local function trace(points, start, delta, scatter, firstIndex)
@@ -66,12 +68,13 @@ local function makeBolt(part)
 		end
 	end
 	local function strike(side)
-		local start = Vector3.new(side * random:NextNumber(265, 373), random:NextNumber(112, 169),
+		local start = Vector3.new(side * random:NextNumber(302, 444), random:NextNumber(170, 237),
 			random:NextNumber(-61, -26))
 		path[1].Position = start
-		trace(path, start, Vector3.new(side * random:NextNumber(-39, 83), -random:NextNumber(95, 164), 14), 22, 2)
-		trace(outer, path[3].Position, Vector3.new(side * random:NextNumber(47, 94), -51, 11), 16, 1)
-		trace(inner, path[5].Position, Vector3.new(-side * random:NextNumber(29, 61), -41, 6), 13, 1)
+		trace(path, start, Vector3.new(side * random:NextNumber(-50, 116), -random:NextNumber(155, 240), 14), 25, 2)
+		trace(outer, path[3].Position, Vector3.new(side * random:NextNumber(61, 121), -71, 11), 19, 1)
+		trace(inner, path[5].Position, Vector3.new(-side * random:NextNumber(39, 87), -62, 6), 16, 1)
+		trace(tip, path[7].Position, Vector3.new(side * random:NextNumber(27, 57), -49, 8), 15, 1)
 	end
 	local function draw(intensity)
 		for _, segment in segments do
@@ -94,12 +97,14 @@ return function(model, frame)
 
 	local updateVeins = makeVeins(anchor(storm, "VeinsOrigin", frame))
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame))
+	local updateAnomalies = makeAnomalies(anchor(storm, "AnomalyOrigin", frame))
 	local random = Random.new()
 	local previousPhase, nextStrike
 	local strikeStarted, duration
 
 	return function(now, phase, resetting, pulse, growth, closing, time, tension)
 		updateVeins(pulse, growth, closing, time, tension)
+		updateAnomalies(pulse, growth, time, tension)
 		if resetting then
 			if strikeStarted then
 				drawBolt(0)
@@ -111,13 +116,13 @@ return function(model, frame)
 
 		local agitated = phase == "Despertando" or phase == "Acordado"
 		if phase ~= previousPhase or not nextStrike then
-			nextStrike = now + (if agitated then random:NextNumber(1.7, 4.4) else random:NextNumber(14, 26))
+			nextStrike = now + (if agitated then random:NextNumber(0.35, 1.1) else random:NextNumber(9, 16))
 			previousPhase = phase
 		end
 		if now >= nextStrike then
 			strike(if random:NextNumber() < 0.5 then -1 else 1)
-			strikeStarted, duration = now, random:NextNumber(0.24, 0.42)
-			nextStrike = now + (if agitated then random:NextNumber(3.8, 8.5) else random:NextNumber(18, 32))
+			strikeStarted, duration = now, random:NextNumber(0.27, 0.44)
+			nextStrike = now + (if agitated then random:NextNumber(2.4, 4.6) else random:NextNumber(11, 19))
 		end
 		if strikeStarted then
 			local elapsed = now - strikeStarted

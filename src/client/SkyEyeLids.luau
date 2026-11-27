@@ -13,7 +13,7 @@ end
 
 local function lidTravel(u, arch, side)
 	local grain = math.noise(u * 5.3, side * 0.73, 0.4)
-	return side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain), grain
+	return side * arch * (if side > 0 then 228 + 41 * grain else 182 + 34 * grain), grain
 end
 
 -- Draw only the lip of each eyelid along the aperture.
