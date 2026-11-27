@@ -167,7 +167,9 @@ return function(scene, vehicle, config)
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
 			local offset = if aperture > 0 then gaze else Vector3.zero
 			local light = math.round(pulse * 64) / 64
-			pose(drawFrame, aperture, offset, focus, light, closing, motionTime, tension)
+			local view = if currentCamera then drawFrame:PointToObjectSpace(currentCamera.CFrame.Position)
+				else Vector3.new(0, 0, DRAW_DEPTH)
+			pose(drawFrame, view, aperture, offset, focus, light, closing, motionTime, tension)
 			updateStorm(now, phase, resetting, aperture, light, growth, closing, drawFrame, motionTime, tension)
 			lastFrame = frameIndex
 		end

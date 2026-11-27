@@ -4,14 +4,18 @@ local STRIP = 8
 local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
 local BILLOW = "rbxasset://textures/particles/explosion01_smoke_main.dds"
 
-local function edgeOffset(layer, opening, motionTime, tension)
-	local u = layer.u
+local function edgeOffset(u, arch, side, opening, motionTime, tension)
 	-- Both lids share the same seam motion. Their rolls separate only as the gap opens.
 	local seam = 4.8 * math.sin(motionTime * 1.3 + u * 3.6)
 		+ 2.3 * math.sin(motionTime * 2.2 - u * 7.8)
-	local roll = (9 + 24 * tension) * math.sin(motionTime * 2.45 - u * 5.8 + layer.side * 0.9)
-		+ 5 * math.sin(motionTime * 4.1 + u * 10.7 - layer.side)
-	return layer.arch * (seam + opening * roll)
+	local roll = (9 + 24 * tension) * math.sin(motionTime * 2.45 - u * 5.8 + side * 0.9)
+		+ 5 * math.sin(motionTime * 4.1 + u * 10.7 - side)
+	return arch * (seam + opening * roll)
+end
+
+local function lidTravel(u, arch, side)
+	local grain = math.noise(u * 5.3, side * 0.73, 0.4)
+	return side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain), grain
 end
 
 -- The inner edge masks the globe. The outward gradient turns the same fold
@@ -33,11 +37,10 @@ return function(surface, halfWidth, contour)
 		for left = 0, WIDTH - STRIP, STRIP do
 			local u = (left + STRIP / 2 - WIDTH / 2) / halfWidth
 			local _, arch, seam = contour(math.clamp(u, -1, 1))
-			local grain = math.noise(u * 5.3, side * 0.73, 0.4)
+			local travel, grain = lidTravel(u, arch, side)
 			local ripple = math.noise(u * 13.5, side, 2.8)
 			local flank = math.clamp((1.07 - math.abs(u)) / 0.34, 0, 1)
 			local height = (240 + 114 * arch + 104 * grain + 55 * ripple) * (0.4 + 0.6 * flank)
-			local travel = side * arch * (if side > 0 then 151 + 35 * grain else 118 + 29 * grain)
 			local fold = Instance.new("Frame")
 			fold.Name = if side > 0 then "UpperFold" else "LowerFold"
 			fold.BorderSizePixel = 0
@@ -99,24 +102,36 @@ return function(surface, halfWidth, contour)
 		end
 	end
 
-	return function(opening, motionTime, tension)
-		local upper, lower = opening ^ 0.84, opening ^ 1.38
+	local opening, motionTime, tension = 0, 0, 0
+	local upper, lower = 0, 0
+	local function edgeMotion(u, arch, side, travel)
+		return travel * (if side > 0 then upper else lower) + edgeOffset(u, arch, side, opening, motionTime, tension)
+	end
+	local function move(aperture, time, strain)
+		opening, motionTime, tension = aperture, time, strain
+		upper, lower = opening ^ 0.84, opening ^ 1.38
 		for _, strip in strips do
-			local travel = strip.travel * (if strip.side > 0 then upper else lower)
-			local y = math.round(strip.y - travel - edgeOffset(strip, opening, motionTime, tension))
+			local y = math.round(strip.y - edgeMotion(strip.u, strip.arch, strip.side, strip.travel))
 			if y ~= strip.lastY then
 				strip.part.Position = UDim2.fromOffset(strip.x, y)
 				strip.lastY = y
 			end
 		end
 		for _, wisp in wisps do
-			local travel = wisp.travel * (if wisp.side > 0 then upper else lower)
 			local clock = motionTime * wisp.speed + wisp.u * 6
 			local drift = wisp.drift * math.sin(clock)
 			local rise = 12 * math.sin(clock * 0.83 + wisp.side)
 			wisp.part.Position = UDim2.fromOffset(wisp.x + drift,
-				wisp.y - travel - edgeOffset(wisp, opening, motionTime, tension) + rise)
+				wisp.y - edgeMotion(wisp.u, wisp.arch, wisp.side, wisp.travel) + rise)
 			wisp.part.Rotation = wisp.rotation + 5 * math.sin(clock * 0.72)
 		end
-	end, Vector2.new(WIDTH, HEIGHT)
+	end
+	local function apertureAt(x)
+		local u = math.clamp(x / halfWidth, -1, 1)
+		local _, arch, seam = contour(u)
+		local top = seam - 2 + edgeMotion(u, arch, 1, lidTravel(u, arch, 1))
+		local bottom = seam + 2 + edgeMotion(u, arch, -1, lidTravel(u, arch, -1))
+		return top, bottom
+	end
+	return move, Vector2.new(WIDTH, HEIGHT), apertureAt
 end

@@ -29,10 +29,21 @@ end
 local function triangle(parent, name, color)
 	local first = piece(parent, name, color, NEON, "WedgePart")
 	local second = piece(parent, name, color, NEON, "WedgePart")
+	first.LocalTransparencyModifier = 1
+	second.LocalTransparencyModifier = 1
 	return {
 		first,
 		second,
+		visible = false,
 	}
+end
+
+local function showTriangle(pair, visible)
+	if pair.visible ~= visible then
+		pair[1].LocalTransparencyModifier = if visible then 0 else 1
+		pair[2].LocalTransparencyModifier = if visible then 0 else 1
+		pair.visible = visible
+	end
 end
 
 -- The altitude to the longest edge divides a triangle into two native wedges.
@@ -80,32 +91,36 @@ local function scleraDepth(u)
 	return math.lerp(-10, LID_DEPTH - 2, smoothstep(0.28, 0.80, math.abs(u)))
 end
 
-local function makeSclera(parent, frame)
+local function clipRange(first, last, start, finish)
+	if first < 0 and last < 0 then
+		return 1, 0
+	elseif first < 0 then
+		start = math.max(start, first / (first - last))
+	elseif last < 0 then
+		finish = math.min(finish, first / (first - last))
+	end
+	return start, finish
+end
+
+local function makeSclera(parent)
 	local sclera = Instance.new("Folder")
 	sclera.Name = "Sclera"
 	sclera.Parent = parent
-
-	local function edges(u)
-		local x, arch, seam = contour(u)
-		local z = scleraDepth(u)
-		return SCALE * Vector3.new(x, seam + 194 * arch, z), SCALE * Vector3.new(x, seam - 167 * arch, z)
-	end
 
 	local panels = 44
 	local columns, wedges = {}, {}
 	for index = 0, panels do
 		-- Sample more densely near the pointed tear ducts.
 		local t = -math.cos(math.pi * index / panels)
-		local nextTop, nextBottom = edges(t)
-		columns[index + 1] = { top = nextTop, bottom = nextBottom, u = t }
+		columns[index + 1] = { point = SCALE * Vector3.new(t * HALF_WIDTH, 0, scleraDepth(t)), u = t }
 	end
 	for index = 1, panels do
 		local mid = (columns[index].u + columns[index + 1].u) / 2
 		local corner = smoothstep(0.32, 0.99, math.abs(mid))
 		local color = RGB(139, 100, 106):Lerp(RGB(86, 51, 69), corner)
 		wedges[index] = {
-			top = if index > 1 then triangle(sclera, "ScleraSurface", color) else nil,
-			bottom = if index < panels then triangle(sclera, "ScleraSurface", color) else nil,
+			top = triangle(sclera, "ScleraSurface", color),
+			bottom = triangle(sclera, "ScleraSurface", color),
 		}
 	end
 
@@ -114,6 +129,7 @@ local function makeSclera(parent, frame)
 	local capillaries = {}
 	local function capillary(a, b, width, flow)
 		local vein = piece(sclera, "Capillary", RESTING_CAPILLARY, NEON)
+		vein.LocalTransparencyModifier = 1
 		capillaries[#capillaries + 1] = { part = vein, flow = flow, a = a, b = b, width = width }
 	end
 	local function vesselPoint(x, y)
@@ -144,35 +160,70 @@ local function makeSclera(parent, frame)
 			end
 		end
 	end
-	local function flex(drawFrame, time, tension)
+	local function flex(drawFrame, camera, apertureAt, time, tension, visible)
+		if not visible then
+			for _, pair in wedges do
+				showTriangle(pair.top, false)
+				showTriangle(pair.bottom, false)
+			end
+			for _, vein in capillaries do
+				vein.part.LocalTransparencyModifier = 1
+			end
+			return
+		end
+
+		local faceDepth = LID_DEPTH * SCALE
+		-- Trace the lid opening back from its plane to the globe along the camera rays.
+		local function bounds(point)
+			local ratio = if camera.Z > faceDepth + 1 then (camera.Z - faceDepth) / (camera.Z - point.Z) else 1
+			local x = math.lerp(camera.X, point.X, ratio) / SCALE
+			local top, bottom = apertureAt(x)
+			return camera.Y + (top * SCALE - camera.Y) / ratio, camera.Y + (bottom * SCALE - camera.Y) / ratio
+		end
 		local function displaced(point)
 			local u = point.X / (HALF_WIDTH * SCALE)
 			local envelope = (1 - math.abs(u)) * (0.47 + tension)
 			local wave = time * 2.15 - u * 8
 			local y = 3.1 * envelope * math.sin(wave)
 			local z = -0.75 * envelope * (1 + math.sin(wave * 0.66 + 1.4))
-			return drawFrame:PointToWorldSpace(point + Vector3.new(0, y, z))
+			return point + Vector3.new(0, y, z)
 		end
 		for _, column in columns do
-			column.topAt = displaced(column.top)
-			column.bottomAt = displaced(column.bottom)
+			local point = displaced(column.point)
+			local top, bottom = bounds(point)
+			local mid = (top + bottom) * 0.5
+			column.open = top - bottom > 0.08
+			column.topAt = drawFrame:PointToWorldSpace(Vector3.new(point.X, if column.open then top else mid, point.Z))
+			column.bottomAt = drawFrame:PointToWorldSpace(Vector3.new(point.X, if column.open then bottom else mid, point.Z))
 		end
 		for index, pair in wedges do
 			local a, b = columns[index], columns[index + 1]
-			if pair.top then
+			if a.open then
 				poseTriangle(pair.top, a.topAt, b.topAt, a.bottomAt)
 			end
-			if pair.bottom then
+			if b.open then
 				poseTriangle(pair.bottom, b.topAt, b.bottomAt, a.bottomAt)
 			end
+			showTriangle(pair.top, a.open)
+			showTriangle(pair.bottom, b.open)
 		end
 		for _, vein in capillaries do
 			local width = vein.width * (1 + (0.09 + 0.14 * tension) * math.sin(time * 4.6 - vein.flow * 7))
-			line(vein.part, displaced(vein.a), displaced(vein.b), width, 0.20, drawFrame.ZVector)
+			local a, b = displaced(vein.a), displaced(vein.b)
+			local topA, bottomA = bounds(a)
+			local topB, bottomB = bounds(b)
+			local margin = width * 0.7 + 0.35
+			local first, last = clipRange(topA - a.Y - margin, topB - b.Y - margin, 0, 1)
+			first, last = clipRange(a.Y - bottomA - margin, b.Y - bottomB - margin, first, last)
+			local revealed = (last - first) * (b - a).Magnitude > 0.08
+			if revealed then
+				line(vein.part, drawFrame:PointToWorldSpace(a:Lerp(b, first)),
+					drawFrame:PointToWorldSpace(a:Lerp(b, last)), width, 0.20, drawFrame.ZVector)
+			end
+			vein.part.LocalTransparencyModifier = if revealed then 0 else 1
 		end
 	end
-	flex(frame, 0, 0)
-	return sclera:GetChildren(), capillaries, flex
+	return capillaries, flex
 end
 
 local function makeIris(parent, frame)
@@ -291,27 +342,18 @@ function SkyEyeModel.create(frame)
 	model.Name = "ChapterSkyEye"
 	model.WorldPivot = frame
 
-	local scleraParts, capillaries, flexSclera = makeSclera(model, frame)
+	local capillaries, flexSclera = makeSclera(model)
 	local surface = piece(model, "LidMist", CORNER)
 	surface.Transparency = 1
 	surface.CFrame = frame * CFrame.new(0, 0, LID_DEPTH * SCALE)
-	local moveLids, canvasSize = makeCloudLids(surface, HALF_WIDTH, contour)
+	local moveLids, canvasSize, apertureAt = makeCloudLids(surface, HALF_WIDTH, contour)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
 	local iris, dilatePupil, fibers, flexIris, reflect = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
-	local lastOpening, lastOffset, lastFocus, lastPulse, wasClosing, wasVisible
+	local lastOffset, lastFocus, lastPulse, wasClosing, wasVisible
 	local lastFlex
-	local function pose(drawFrame, opening, offset, focus, pulse, closing, motionTime, tension)
+	local function pose(drawFrame, camera, opening, offset, focus, pulse, closing, motionTime, tension)
 		moveLids(opening, motionTime, tension)
-		if opening ~= lastOpening then
-			if not lastOpening or math.min(opening, lastOpening) < 0.32 then
-				local haze = 1 - smoothstep(0, 0.32, opening)
-				for _, part in scleraParts do
-					part.LocalTransparencyModifier = haze
-				end
-			end
-			lastOpening = opening
-		end
 		if focus ~= lastFocus then
 			dilatePupil(focus)
 			lastFocus = focus
@@ -324,6 +366,9 @@ function SkyEyeModel.create(frame)
 			lastPulse, wasClosing = pulse, closing
 		end
 		local visible = opening > 0.025
+		if visible or visible ~= wasVisible then
+			flexSclera(drawFrame, camera, apertureAt, motionTime, tension, visible)
+		end
 		if visible ~= wasVisible then
 			for _, part in irisParts do
 				part.LocalTransparencyModifier = if visible then 0 else 1
@@ -341,7 +386,6 @@ function SkyEyeModel.create(frame)
 			reflect(motionTime, offset)
 			local flexIndex = math.floor(motionTime * 15)
 			if flexIndex ~= lastFlex then
-				flexSclera(drawFrame, motionTime, tension)
 				flexIris(motionTime, tension, focus)
 				lastFlex = flexIndex
 			end
@@ -349,7 +393,7 @@ function SkyEyeModel.create(frame)
 			lastFlex = nil
 		end
 	end
-	pose(frame, 0, Vector3.zero, 0, 0, true, 0, 0)
+	pose(frame, Vector3.zero, 0, Vector3.zero, 0, 0, true, 0, 0)
 	return model, pose
 end
 
