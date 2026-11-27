@@ -1,10 +1,10 @@
 local RGB = Color3.fromRGB
 local NEON = Enum.Material.Neon
 local makeCloudLids = require(script.Parent.SkyEyeLids)
+local makeScleraColor = require(script.Parent.SkyEyeSclera)
 local HALF_WIDTH = 920
 local SCALE = 0.36
 local CORNER = RGB(56, 39, 61)
-local SCLERA_COLOR = RGB(132, 103, 111)
 local RESTING_CAPILLARY = RGB(87, 43, 55)
 local LIT_CAPILLARY = RGB(245, 108, 106)
 local DILATED_PUPIL = Vector3.new(161, 189, 18)
@@ -13,8 +13,8 @@ local FOCUSED_PUPIL = Vector3.new(59, 115, 18)
 local SkyEyeModel = {}
 SkyEyeModel.Position = Vector3.new(1400, 950, -2640)
 
-local function piece(parent, name, color, material, class)
-	local part = Instance.new(class or "Part")
+local function piece(parent, name, color, material)
+	local part = Instance.new("Part")
 	part.Name = name
 	part.Anchored = true
 	part.CanCollide = false
@@ -25,46 +25,6 @@ local function piece(parent, name, color, material, class)
 	part.Color = color
 	part.Parent = parent
 	return part
-end
-
-local function triangle(parent, name, color)
-	local first = piece(parent, name, color, NEON, "WedgePart")
-	local second = piece(parent, name, color, NEON, "WedgePart")
-	first.LocalTransparencyModifier = 1
-	second.LocalTransparencyModifier = 1
-	return {
-		first,
-		second,
-		visible = false,
-	}
-end
-
-local function showTriangle(pair, visible)
-	if pair.visible ~= visible then
-		pair[1].LocalTransparencyModifier = if visible then 0 else 1
-		pair[2].LocalTransparencyModifier = if visible then 0 else 1
-		pair.visible = visible
-	end
-end
-
--- The altitude to the longest edge divides a triangle into two native wedges.
-local function poseTriangle(pair, a, b, c)
-	local ab, ac, bc = b - a, c - a, c - b
-	local abLength, acLength, bcLength = ab:Dot(ab), ac:Dot(ac), bc:Dot(bc)
-	if abLength > acLength and abLength > bcLength then
-		a, c = c, a
-	elseif acLength > bcLength then
-		a, b = b, a
-	end
-	ab, ac, bc = b - a, c - a, c - b
-	local right = ac:Cross(ab).Unit
-	local back = bc.Unit
-	local up = back:Cross(right)
-	local height = math.abs(ab:Dot(up))
-	pair[1].Size = Vector3.new(0.24, height, math.abs(ab:Dot(back)))
-	pair[1].CFrame = CFrame.fromMatrix((a + b) / 2, right, up, back)
-	pair[2].Size = Vector3.new(0.24, height, math.abs(ac:Dot(back)))
-	pair[2].CFrame = CFrame.fromMatrix((a + c) / 2, -right, up, -back)
 end
 
 local function line(part, a, b, width, depth, normal)
@@ -85,10 +45,9 @@ local function contour(u)
 	return x, arch, seam
 end
 
--- Recess the middle behind the iris, but bring the corners up to the lid
--- plane so parallax cannot open gaps at the tips when seen from the road.
 local LID_DEPTH = 49
-local function scleraDepth(u)
+local SCLERA_PAINT_DEPTH = -11
+local function capillaryDepth(u)
 	return math.lerp(-10, LID_DEPTH - 2, smoothstep(0.28, 0.80, math.abs(u)))
 end
 
@@ -124,25 +83,7 @@ local function clipRange(first, last, start, finish)
 	return start, finish
 end
 
-local function makeSclera(parent)
-	local sclera = Instance.new("Folder")
-	sclera.Name = "Sclera"
-	sclera.Parent = parent
-
-	local panels = 44
-	local columns, wedges = {}, {}
-	for index = 0, panels do
-		-- Sample more densely near the pointed tear ducts.
-		local t = -math.cos(math.pi * index / panels)
-		columns[index + 1] = { point = SCALE * Vector3.new(t * HALF_WIDTH, 0, scleraDepth(t)) }
-	end
-	for index = 1, panels do
-		wedges[index] = {
-			top = triangle(sclera, "ScleraSurface", SCLERA_COLOR),
-			bottom = triangle(sclera, "ScleraSurface", SCLERA_COLOR),
-		}
-	end
-
+local function makeCapillaries(sclera)
 	-- Trace tributaries on the globe itself so the lids uncover them with the iris.
 	local random = Random.new(1127)
 	local capillaries = {}
@@ -154,7 +95,7 @@ local function makeSclera(parent)
 	local function vesselPoint(x, y)
 		local u = x / HALF_WIDTH
 		local _, arch, seam = contour(u)
-		return SCALE * Vector3.new(x, seam + math.clamp(y, -159 * arch, 185 * arch), scleraDepth(u) + 1.5)
+		return SCALE * Vector3.new(x, seam + math.clamp(y, -159 * arch, 185 * arch), capillaryDepth(u) + 1.5)
 	end
 	for _, side in { -1, 1 } do
 		for root = 1, 5 do
@@ -181,10 +122,6 @@ local function makeSclera(parent)
 	end
 	local function flex(drawFrame, camera, apertureAt, time, tension, visible)
 		if not visible then
-			for _, pair in wedges do
-				showTriangle(pair.top, false)
-				showTriangle(pair.bottom, false)
-			end
 			for _, vein in capillaries do
 				vein.part.LocalTransparencyModifier = 1
 			end
@@ -202,25 +139,6 @@ local function makeSclera(parent)
 			local y = 3.1 * envelope * math.sin(wave)
 			local z = -0.75 * envelope * (1 + math.sin(wave * 0.66 + 1.4))
 			return point + Vector3.new(0, y, z)
-		end
-		for _, column in columns do
-			local point = displaced(column.point)
-			local top, bottom = bounds(point)
-			local mid = (top + bottom) * 0.5
-			column.open = top - bottom > 0.08
-			column.topAt = drawFrame:PointToWorldSpace(Vector3.new(point.X, if column.open then top else mid, point.Z))
-			column.bottomAt = drawFrame:PointToWorldSpace(Vector3.new(point.X, if column.open then bottom else mid, point.Z))
-		end
-		for index, pair in wedges do
-			local a, b = columns[index], columns[index + 1]
-			if a.open then
-				poseTriangle(pair.top, a.topAt, b.topAt, a.bottomAt)
-			end
-			if b.open then
-				poseTriangle(pair.bottom, b.topAt, b.bottomAt, a.bottomAt)
-			end
-			showTriangle(pair.top, a.open)
-			showTriangle(pair.bottom, b.open)
 		end
 		for _, vein in capillaries do
 			local width = vein.width * (1 + (0.09 + 0.14 * tension) * math.sin(time * 4.6 - vein.flow * 7))
@@ -359,12 +277,22 @@ function SkyEyeModel.create(frame)
 	model.Name = "ChapterSkyEye"
 	model.WorldPivot = frame
 
-	local capillaries, flexSclera = makeSclera(model)
 	local surface = piece(model, "LidMist", CORNER)
 	surface.Transparency = 1
 	surface.CFrame = frame * CFrame.new(0, 0, LID_DEPTH * SCALE)
 	local moveLids, canvasSize, apertureAt = makeCloudLids(surface, HALF_WIDTH, contour)
 	surface.Size = Vector3.new(canvasSize.X * SCALE, canvasSize.Y * SCALE, 0.2)
+	local sclera = Instance.new("Folder")
+	sclera.Name = "Sclera"
+	sclera.Parent = model
+	local globe = piece(sclera, "ScleraSurface", CORNER)
+	globe.Transparency = 1
+	globe.Size = surface.Size
+	globe.CFrame = frame * CFrame.new(0, 0, SCLERA_PAINT_DEPTH)
+	local drawSclera = makeScleraColor(globe, canvasSize, HALF_WIDTH, SCALE, function(camera, x)
+		return apertureBounds(camera, x, SCLERA_PAINT_DEPTH, apertureAt)
+	end)
+	local capillaries, flexCapillaries = makeCapillaries(sclera)
 	local iris, dilatePupil, fibers, flexIris, reflect = makeIris(model, frame)
 	local irisParts = iris:GetChildren()
 	local lastOffset, lastFocus, lastPulse, wasClosing, wasVisible, wasIrisVisible
@@ -384,7 +312,8 @@ function SkyEyeModel.create(frame)
 		end
 		local visible = opening > 0.025
 		if visible or visible ~= wasVisible then
-			flexSclera(drawFrame, camera, apertureAt, motionTime, tension, visible)
+			drawSclera(camera, visible)
+			flexCapillaries(drawFrame, camera, apertureAt, motionTime, tension, visible)
 			wasVisible = visible
 		end
 		local fittedOffset, height = offset, 0
