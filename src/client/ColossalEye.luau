@@ -88,13 +88,14 @@ return function(scene, vehicle, config)
 	end
 	local camera = workspace.CurrentCamera
 	local drawFrame = if camera then placeFor(camera.CFrame.Position) else frame
-	local model, pose, lidBounds, makeLidRipple = skyEyeModel.create(drawFrame)
-	local updateStorm = makeStorm(model, drawFrame, lidBounds, makeLidRipple)
+	local model, pose, lids = skyEyeModel.create(drawFrame)
+	local updateStorm = makeStorm(model, drawFrame, lids)
 	model.Parent = workspace
 
 	local route = scene:FindFirstChild("Route")
 	local legacy = route and route:FindFirstChild("ColossalEye")
 	if legacy then
+		-- The original mesh still lives in the chapter scene and older place snapshots.
 		for _, part in legacy:GetDescendants() do
 			if part:IsA("BasePart") then
 				part.LocalTransparencyModifier = 1
@@ -103,7 +104,7 @@ return function(scene, vehicle, config)
 	end
 
 	local opening, gaze, focus = 0, Vector3.zero, 0
-	local pulse, growth = 0, 0
+	local activity, growth = 0, 0
 	local motionStart = workspace:GetServerTimeNow()
 	local lastFrame
 	local round = vehicle:GetAttribute("Round")
@@ -130,7 +131,7 @@ return function(scene, vehicle, config)
 		local tension = 0
 		if resetting then
 			opening, gaze, focus = 0, Vector3.zero, 0
-			pulse, growth = 0, 0
+			activity, growth = 0, 0
 			motionStart = now
 			round = newRound
 		elseif phase == "Despertando" then
@@ -138,7 +139,7 @@ return function(scene, vehicle, config)
 			local progress = warningElapsed / config.WarningSeconds
 			opening = WARNING_APERTURE * progress ^ 1.18
 			gaze, focus = restlessGaze(warningElapsed), 0
-			pulse = math.clamp((warningElapsed - 0.15) / 1.65, 0, 1)
+			activity = math.clamp((warningElapsed - 0.15) / 1.65, 0, 1)
 			growth = 0
 			tension = 0.25 + 0.65 * progress
 		elseif phase == "Acordado" then
@@ -147,12 +148,12 @@ return function(scene, vehicle, config)
 			opening = math.lerp(WARNING_APERTURE, 1, arrival)
 			gaze = restlessGaze(config.WarningSeconds + awakeElapsed) * (1 - arrival)
 			focus = ease((awakeElapsed - OPENING_SECONDS) / FOCUS_SECONDS)
-			pulse = 1
+			activity = 1
 			growth = math.clamp(awakeElapsed / 1.65, 0, 1)
 			tension = math.lerp(1, 0.24, ease(awakeElapsed / 1.45))
 		else
 			opening *= math.exp(-dt / 0.12)
-			pulse *= math.exp(-dt / 0.20)
+			activity *= math.exp(-dt / 0.20)
 			growth = math.min(growth, opening)
 			tension = 0.5 * opening
 			if opening <= 0.025 then
@@ -165,11 +166,11 @@ return function(scene, vehicle, config)
 		if frameIndex ~= lastFrame or resetting then
 			local aperture = math.round(opening * APERTURE_STEPS) / APERTURE_STEPS
 			local offset = if aperture > 0 then gaze else Vector3.zero
-			local light = math.round(pulse * 64) / 64
+			local intensity = math.round(activity * 64) / 64
 			local view = if currentCamera then drawFrame:PointToObjectSpace(currentCamera.CFrame.Position)
 				else Vector3.new(0, 0, DRAW_DEPTH)
 			pose(drawFrame, view, aperture, offset, focus, motionTime, tension)
-			updateStorm(now, phase, resetting, light, growth, aperture, motionTime, tension, view)
+			updateStorm(now, phase, resetting, intensity, growth, aperture, motionTime, tension, view)
 			lastFrame = frameIndex
 		end
 	end)

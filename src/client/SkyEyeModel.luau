@@ -35,11 +35,29 @@ end
 
 local LID_DEPTH = 49
 local SCLERA_PAINT_DEPTH = -11
-local function apertureBounds(camera, x, z, apertureAt)
+local function lidRatio(camera, z)
 	local depth = LID_DEPTH * SCALE
-	local ratio = if camera.Z > depth + 1 then (camera.Z - depth) / (camera.Z - z) else 1
+	return if camera.Z > depth + 1 then (camera.Z - depth) / (camera.Z - z) else 1
+end
+
+local function apertureBounds(camera, x, z, apertureAt)
+	local ratio = lidRatio(camera, z)
 	local top, bottom = apertureAt(math.lerp(camera.X, x, ratio) / SCALE)
 	return camera.Y + (top * SCALE - camera.Y) / ratio, camera.Y + (bottom * SCALE - camera.Y) / ratio
+end
+
+local function apertureOverlaps(camera, a, b, c, d)
+	local closest = math.max(a.Z, b.Z, c.Z, d.Z)
+	if camera.Z > LID_DEPTH * SCALE + 1 and closest >= camera.Z then
+		return true
+	end
+	-- Behind the camera plane, the projected curve stays within its projected control hull.
+	local ax = math.lerp(camera.X, a.X, lidRatio(camera, a.Z))
+	local bx = math.lerp(camera.X, b.X, lidRatio(camera, b.Z))
+	local cx = math.lerp(camera.X, c.X, lidRatio(camera, c.Z))
+	local dx = math.lerp(camera.X, d.X, lidRatio(camera, d.Z))
+	local edge = HALF_WIDTH * SCALE
+	return math.min(ax, bx, cx, dx) < edge and math.max(ax, bx, cx, dx) > -edge
 end
 
 local function fitIris(camera, offset, apertureAt)
@@ -242,7 +260,7 @@ function SkyEyeModel.create(frame)
 		end
 	end
 	pose(frame, Vector3.zero, 0, Vector3.zero, 0, 0, 0)
-	return model, pose, lidBounds, makeLidRipple
+	return model, pose, { bounds = lidBounds, overlaps = apertureOverlaps, ripple = makeLidRipple }
 end
 
 return SkyEyeModel

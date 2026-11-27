@@ -90,107 +90,22 @@ local function makeBolt(part)
 	return strike, draw
 end
 
-local function makeVeinMotion(groups, lidBounds, makeLidRipple)
-	local divisions = 12
-	local nodes, veins = {}, {}
-	for _, group in groups do
-		local ripple = makeLidRipple(group.root)
-		for attachment, flow in group.flows do
-			local rest = attachment.Position
-			nodes[attachment] = {
-				rest = rest,
-				ripple = ripple,
-				delay = flow * 0.85,
-				influence = 1 - 0.45 * flow,
-				direction = Vector3.new(0.19 * math.sign(rest.X), 1, 0.32),
-			}
-		end
-		for _, vessel in group.vessels do
-			local beam = vessel.beam
-			local fade = beam.Transparency
-			local keys = fade.Keypoints
-			local samples = {}
-			local keyIndex = 1
-			for index = 0, divisions do
-				local t = index / divisions
-				while t > keys[keyIndex + 1].Time do
-					keyIndex += 1
-				end
-				local first, last = keys[keyIndex], keys[keyIndex + 1]
-				local progress = (t - first.Time) / (last.Time - first.Time)
-				samples[index + 1] = {
-					time = t,
-					opacity = 1 - math.lerp(first.Value, last.Value, progress),
-				}
-			end
-			veins[#veins + 1] = { beam = beam, fade = fade, segments = beam.Segments, samples = samples,
-				width0 = beam.Width0, width1 = beam.Width1 }
-		end
-	end
-
-	return function(camera, visible)
-		-- At each fork both paths share the same point and delay from the lid.
-		for attachment, node in nodes do
-			local bend = node.ripple(node.delay) * node.influence
-			attachment.Position = node.rest + bend * node.direction
-			node.swell = 1 + math.clamp(0.012 * bend, -0.14, 0.14)
-		end
-
-		for _, vein in veins do
-			local beam = vein.beam
-			local first, last = beam.Attachment0, beam.Attachment1
-			beam.Width0 = vein.width0 * nodes[first].swell
-			beam.Width1 = vein.width1 * nodes[last].swell
-			-- Re-evaluate the painted aperture against the deformed curve.
-			local covered = false
-			if visible then
-				local a, d = first.Position, last.Position
-				local b, c = a + first.Axis * beam.CurveSize0, d - last.Axis * beam.CurveSize1
-				for _, sample in vein.samples do
-					local t = sample.time
-					local left, middle, right = a:Lerp(b, t), b:Lerp(c, t), c:Lerp(d, t)
-					local p = left:Lerp(middle, t):Lerp(middle:Lerp(right, t), t)
-					local top, bottom = lidBounds(camera, p.X, p.Z)
-					local gap = math.max(p.Y - top, bottom - p.Y) - math.lerp(beam.Width0, beam.Width1, t) * 0.5
-					sample.reveal = if top > bottom then math.clamp((gap - 1.5) / 5, 0, 1) else 1
-					covered = covered or sample.reveal < 1
-				end
-			end
-			if covered then
-				local keys = table.create(#vein.samples)
-				for index, sample in vein.samples do
-					keys[index] = NumberSequenceKeypoint.new(sample.time, 1 - sample.opacity * sample.reveal)
-				end
-				beam.Segments = divisions
-				beam.Transparency = NumberSequence.new(keys)
-			elseif vein.covered then
-				beam.Segments = vein.segments
-				beam.Transparency = vein.fade
-			end
-			vein.covered = covered
-		end
-	end
-end
-
-return function(model, frame, lidBounds, makeLidRipple)
+return function(model, frame, lids)
 	local storm = Instance.new("Folder")
 	storm.Name = "Storm"
 	storm.Parent = model
 
-	local veinsOrigin = anchor(storm, "VeinsOrigin", frame)
-	local updateVeins, groups = makeVeins(veinsOrigin)
-	local moveVeins = makeVeinMotion(groups, lidBounds, makeLidRipple)
+	local updateVeins = makeVeins(anchor(storm, "VeinsOrigin", frame), lids)
 	local strike, drawBolt = makeBolt(anchor(storm, "LightningOrigin", frame))
 	local updateAnomalies = makeAnomalies(anchor(storm, "AnomalyOrigin", frame))
 	local random = Random.new()
 	local previousPhase, nextStrike
 	local strikeStarted, duration
 
-	return function(now, phase, resetting, pulse, growth, opening, time, tension, camera)
+	return function(now, phase, resetting, activity, growth, opening, time, tension, camera)
 		local agitated = phase == "Despertando" or phase == "Acordado"
-		updateVeins(now, agitated and not resetting)
-		moveVeins(camera, opening > 0.025)
-		updateAnomalies(pulse, growth, time, tension)
+		updateVeins(activity, growth, time, camera, opening > 0.025)
+		updateAnomalies(activity, growth, time, tension)
 		if resetting then
 			if strikeStarted then
 				drawBolt(0)
