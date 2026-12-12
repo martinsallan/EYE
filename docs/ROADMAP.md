@@ -240,3 +240,8 @@ O build do Rojo passou e os scripts foram sincronizados no place OLHO (`76527856
 - **Integração.** O build do Rojo passou. No OLHO em Edit, os 147 waypoints e a chegada ficaram alinhados. Em 38.285 amostras de terreno até a chegada, a superfície ficou entre 0,298 e 1,096 stud abaixo do topo da pista, dentro da espessura das peças. As emendas de asfalto e acostamento ficaram sem desnível e a caixa de verificação da pista de 20,99 studs ficou livre de obstáculos.
 - **Conferência visual pendente.** Ao sair da oficina, observe o acesso ao povoado e o Olho sobre o eixo da pista. As sondas até o centro do Olho passaram livres nos pontos testados até o stud 1.900. Na chegada, o pilar central do viaduto encobre essa direção. O usuário fará a avaliação visual e o playtest.
 - **Recuperação.** [Cópia local do OLHO](../assets/places/eye-m5.1-estrada.rbxl) com o código de `ed06b7e`. O [roteiro de autoria](../src/studio/StraightenChapterRoad.luau) migra uma vez a cena anterior já montada em Edit. A cópia já contém a migração.
+
+## M5.1 · Velocidade do carro em 12/12/2026
+
+- O carro do capítulo passou de 4 para 32 studs/s e alcança 10 studs/s em ré. Acelera até o limite em dois segundos. O giro por stud foi reduzido para manter a velocidade angular máxima em avanço. O consumo por distância continua igual.
+- O build do Rojo passou. No servidor em Play, uma cópia temporária do carro com FreeDrive atingiu 32 studs/s, parou em um segundo após 15,73 studs e atingiu 10 studs/s em ré. A condução manual fica para o usuário. Ao restaurar a cópia da estrada, sincronize o código pelo Rojo para receber este ajuste.
