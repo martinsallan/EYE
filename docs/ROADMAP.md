@@ -1,6 +1,12 @@
 # Roadmap de THE EYE
 
+## Estado atual · M5.1
+
+M4 e M5 encerrados. O acabamento segue em andamento. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho tem íris vermelha sobre fundo liso. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. A conferência visual em movimento e o playtest do capítulo completo pelo usuário continuam pendentes.
+
 ## Entregas concluídas
+
+Os registros abaixo refletem cada revisão na data do ensaio. As entradas posteriores atualizam as anteriores.
 
 | Entrega | Resultado registrado |
 | --- | --- |
@@ -24,14 +30,16 @@
 | M5.1 · Fundo liso do Olho | Fundo branco com bordas avermelhadas e íris vermelha, conferido nas três fases no Studio. |
 | M5.1 · Controle de teste do Olho | Botão no HUD do Studio para iniciar a abertura ou o fechamento visual. |
 | M5.1 · Petrificação do avatar | Rochas procedurais acompanham o acúmulo de petrificação e a redução da velocidade a pé. |
+| M5.1 · Estrada e condução | Avenida alinhada até o posto e velocidade de condução revisada. |
+| M5.1 · Direção de arte | Guia, pranchas e skill local para produção e revisão visual. |
 
 ## M0 · Ambiente validado em 26/11/2026
 
-M0 validado no EYE com build, sync ao vivo e execução de Luau no servidor e em um cliente. O [README](../README.md) registra o procedimento e as limitações do ensaio.
+M0 validado no EYE com build, sync ao vivo e execução de Luau no servidor e em um cliente. O [histórico do Studio](STUDIO_HISTORY.md) registra o procedimento e as limitações do ensaio.
 
 ## M1 · Transporte validado em 26/11/2026
 
-No EYE (PlaceId `76527856800261`), o servidor acumula a distância percorrida a 8 studs/s e desloca um chassi ancorado com `Model:PivotTo()` a cada `Heartbeat`. Dois assentos soldados ao chassi usam o vínculo nativo do Roblox com os avatares. O piloto alterna avanço e parada, o veículo para se o assento do piloto ficar vazio e a chegada encerra o movimento. A rota tem 120 studs em linha reta. O [README](../README.md#reproduzir-o-teste-de-transporte) descreve a cena e os controles.
+No EYE (PlaceId `76527856800261`), o servidor acumula a distância percorrida a 8 studs/s e desloca um chassi ancorado com `Model:PivotTo()` a cada `Heartbeat`. Dois assentos soldados ao chassi usam o vínculo nativo do Roblox com os avatares. O piloto alterna avanço e parada, o veículo para se o assento do piloto ficar vazio e a chegada encerra o movimento. A rota tem 120 studs em linha reta. O [histórico do Studio](STUDIO_HISTORY.md#reproduzir-o-teste-de-transporte) descreve a cena e os controles.
 
 - **Solo.** O piloto embarcou com **E**. Servidor e cliente registraram a mesma primeira parada, em Z = −33,54. A retomada levou à segunda parada, em Z = −48,07. O vínculo e a posição relativa do piloto se mantiveram nas medições. **Espaço** liberou o assento durante o movimento e o servidor parou o veículo.
 - **Servidor e dois clientes.** Ambos os avatares embarcaram antes da partida. Os três processos observaram avanço, parada em Z = −35,00, retomada a partir dessa posição e chegada em Z = −135,00. As primeiras amostras em movimento após a retomada foram Z = −35,25 e Z = −35,39 nos dois clientes. Em cada cliente, os dois vínculos permaneceram presentes e a posição dos avatares relativa ao chassi permaneceu estável nos 899 quadros amostrados em movimento. Ambos os avatares desembarcaram com **Espaço** na chegada.
@@ -245,3 +253,9 @@ O build do Rojo passou e os scripts foram sincronizados no place OLHO (`76527856
 
 - O carro do capítulo passou de 4 para 32 studs/s e alcança 10 studs/s em ré. Acelera até o limite em dois segundos. O giro por stud foi reduzido para manter a velocidade angular máxima em avanço. O consumo por distância continua igual.
 - O build do Rojo passou. No servidor em Play, uma cópia temporária do carro com FreeDrive atingiu 32 studs/s, parou em um segundo após 15,73 studs e atingiu 10 studs/s em ré. A condução manual fica para o usuário. Ao restaurar a cópia da estrada, sincronize o código pelo Rojo para receber este ajuste.
+
+## M5.1 · Direção de arte em 12/12/2026
+
+[Ferrugem e Eclipse](ART_DIRECTION.md) reúne referências do mundo e da interface. O [AGENTS.md](../AGENTS.md) orienta o uso da [skill local](../.agents/skills/the-eye-art-direction/SKILL.md) em alterações visuais e estruturais, inclusive na modelagem externa. O histórico de autoria foi separado do procedimento atual de recuperação.
+
+O validador da skill e o build do Rojo passaram. Entrega documental, sem mudança de cena ou Luau. A aplicação visual será conferida por entrega no Studio. O estudo de interface define aparência e deixa a composição aberta.

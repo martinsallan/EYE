@@ -1,0 +1,4 @@
+interface:
+  display_name: "THE EYE · Direção de arte"
+  short_description: "Aplicar Ferrugem e Eclipse no Studio, 3D e interface"
+  default_prompt: "Use $the-eye-art-direction para criar ou revisar esta entrega visual de THE EYE."

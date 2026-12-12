@@ -1,4 +1,4 @@
-# Arquitetura inicial
+# Arquitetura de THE EYE
 
 ## Fronteira de edição
 
@@ -17,7 +17,7 @@ O servidor mantém ciclo do Olho, posição lógica do veículo, combustível, p
 
 No capítulo, `ChapterDrive` transmite o acelerador e a direção do assento do piloto. O servidor valida o ocupante e controla arranque, frenagem e ré. `FreeDrive` ajusta o chassi ancorado ao chão com quatro sondas, verifica obstáculos ao mover e girar, e roda as malhas das rodas a partir do deslocamento. O combustível é debitado pela distância real, inclusive em ré. A abertura do Olho e o tanque vazio param o carro. A pista técnica mantém o avanço por distância com `Model:PivotTo()`.
 
-Comece com os arquivos necessários à entrega atual. Separe ciclo do Olho, veículo, combustível, proteção, coleta, rota e partida conforme surgirem responsabilidades concretas. Centralize parâmetros de balanceamento e mantenha o reinício sob responsabilidade do servidor.
+O [CycleConfig](../src/shared/CycleConfig.luau) separa a configuração do capítulo da pista técnica. O servidor coordena o reinício. A [direção de arte](ART_DIRECTION.md) orienta a apresentação dos estados.
 
 ## Integração da estrada com o Studio
 
@@ -33,7 +33,7 @@ O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pi
 
 ## Acabamento do primeiro capítulo
 
-- **Montagem e colisões.** Preservar os contratos da rota, do pivô, dos assentos, das âncoras dos recursos e dos volumes. Definir encaixes de rodas, tanque, luzes e emissores quando a primeira carroceria acabada precisar deles. A malha visual pode ser trocada sem mudar a posição dos prompts ou o cálculo da proteção. Conferir no Studio o encaixe das malhas, colisões, prompts e limites visuais dos volumes.
+- **Montagem e colisões.** Preservar os contratos da rota, do pivô, dos assentos, das âncoras dos recursos e dos volumes. Conferir os pivôs das rodas e o alinhamento de FuelFiller ao substituir a carroceria. A malha visual pode ser trocada sem mudar a posição dos prompts ou o cálculo da proteção. Conferir no Studio o encaixe das malhas, colisões, prompts e limites visuais dos volumes.
 - **Apresentação.** Usar o estado replicado para acionar fases do Olho, sinais sonoros, HUD e efeitos do campo. Manter os alertas de partida legíveis sobre ambiência, motor e ruídos de interação. As transições devem emitir um sinal por evento, e o reinício deve limpar animações, sons contínuos e efeitos do estado anterior.
-- **Autoria e reprodução.** Guardar os arquivos-fonte de modelagem e áudio, a montagem e os encaixes no projeto. Manter instruções de importação e registrar origem, licença e identificação dos assets usados. Validar a integração em uma parada do povoado antes de repetir o processo para a oficina e a subida. A separação em módulos e assets reutilizáveis deve acompanhar o uso real no capítulo.
+- **Autoria e reprodução.** Guardar os arquivos-fonte de modelagem e áudio, a montagem e os encaixes no projeto. Manter instruções de importação e registrar origem, licença e identificação dos assets usados. Validar a integração em uma parada do povoado antes de repetir o processo para a oficina e o corte de rocha. A separação em módulos e assets reutilizáveis deve acompanhar o uso real no capítulo.
 - **Balanceamento posterior.** Manter valores de economia e do ciclo em `CycleConfig` e as quantidades dos recursos nas âncoras da cena. Usar a configuração atual durante a produção e reservar ajustes de ritmo e dificuldade para depois da avaliação do usuário.
