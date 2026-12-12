@@ -6,7 +6,7 @@ Aventura de sobrevivência solo e cooperativa em Roblox e Luau. O M5.1 cobre o a
 
 ## Remaster do primeiro capítulo
 
-Peça **“Astra, faça a próxima entrega do remaster.”** O [plano e o ponto de retomada](docs/REMASTER.md) acompanham o projeto entre conversas. Cada pedido cobre uma entrega jogável inteira, incluindo produção, integração e conferência. Se houver interrupção, o mesmo comando retoma o trabalho em aberto.
+As cinco entregas do [remaster](docs/REMASTER.md) foram integradas. O [roteiro do capítulo](docs/REMASTER_5.md#roteiro-de-playtest) orienta o playtest do usuário.
 
 ## Fluxo de desenvolvimento
 
@@ -40,7 +40,7 @@ No capítulo, embarque no assento do piloto com **E** e dirija com **WASD** ou a
 
 ## Backup e restauração
 
-A [cópia da entrega 3](assets/places/eye-m5.1-remaster-3.rbxl) inclui a estrada, o povoado e o viaduto com o código do commit que adicionou o arquivo. Use esta versão para retomar o veículo. [Ensaio até a vitória](docs/REMASTER_3.md) e [biblioteca](assets/CATALOG.md). A montagem já está integrada.
+A [cópia da entrega 3](assets/places/eye-m5.1-remaster-3.rbxl) inclui a estrada, o povoado e o viaduto com o código do commit que adicionou o arquivo. Para recuperar o remaster completo, abra uma cópia e sincronize o Rojo desta revisão. Veículo e apresentação são montados em execução. [Ensaio até a vitória](docs/REMASTER_3.md) e [biblioteca](assets/CATALOG.md). A montagem já está integrada.
 
 A [cópia da entrega 2](assets/places/eye-m5.1-remaster-2.rbxl) contém a oficina, a cidade inicial e o código do commit que adicionou o arquivo. A [comparação no Studio](docs/REMASTER_2.md) mostra a introdução e o percurso. O [modelo da cidade](assets/city/cidade-inicial.rbxm) já está integrado.
 

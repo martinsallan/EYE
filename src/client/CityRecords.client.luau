@@ -10,61 +10,40 @@ gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Enabled = false
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local panel = Instance.new("Frame")
-panel.AnchorPoint = Vector2.new(0.5, 1)
-panel.Position = UDim2.fromScale(0.5, 0.76)
-panel.Size = UDim2.new(0.9, 0, 0, 0)
-panel.AutomaticSize = Enum.AutomaticSize.Y
-panel.BackgroundColor3 = Color3.fromRGB(38, 34, 30)
-panel.Parent = gui
-
+local ui = require(script.Parent.Enamel)
+gui.DisplayOrder = 5
+local panel = ui.plate(gui, "Record", UDim2.fromScale(0.5, 0.54), UDim2.new(0.9, 0, 0.8, 0))
+panel.AnchorPoint = Vector2.new(0.5, 0.5)
 local limit = Instance.new("UISizeConstraint")
-limit.MaxSize = Vector2.new(480, math.huge)
+limit.MaxSize = Vector2.new(470, 266)
 limit.Parent = panel
-
-local border = Instance.new("UIStroke")
-border.Color = Color3.fromRGB(166, 137, 92)
-border.Parent = panel
-
-local padding = Instance.new("UIPadding")
-padding.PaddingTop = UDim.new(0, 14)
-padding.PaddingBottom = UDim.new(0, 14)
-padding.PaddingLeft = UDim.new(0, 16)
-padding.PaddingRight = UDim.new(0, 16)
-padding.Parent = panel
-
-local layout = Instance.new("UIListLayout")
-layout.SortOrder = Enum.SortOrder.LayoutOrder
-layout.Padding = UDim.new(0, 8)
-layout.Parent = panel
-
-local function label(order, size, color, font)
-	local text = Instance.new("TextLabel")
-	text.BackgroundTransparency = 1
-	text.Size = UDim2.fromScale(1, 0)
-	text.AutomaticSize = Enum.AutomaticSize.Y
-	text.TextWrapped = true
-	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.Font = font
-	text.TextSize = size
-	text.TextColor3 = color
-	text.LayoutOrder = order
-	text.Parent = panel
-	return text
-end
-
-local title = label(1, 19, Color3.fromRGB(255, 216, 156), Enum.Font.GothamBold)
-local body = label(2, 16, Color3.fromRGB(238, 232, 222), Enum.Font.Gotham)
-
-local close = Instance.new("TextButton")
-close.LayoutOrder = 3
-close.Size = UDim2.fromOffset(100, 44)
-close.BackgroundColor3 = Color3.fromRGB(88, 69, 49)
-close.Font = Enum.Font.GothamMedium
-close.TextSize = 15
-close.TextColor3 = body.TextColor3
-close.Text = "Fechar"
-close.Parent = panel
+local title = ui.label(panel, "Title", 20, 6, 0, 36, 23)
+title.Size = UDim2.new(1, -40, 0, 36)
+title.TextColor3 = ui.amber
+local body = Instance.new("ScrollingFrame")
+body.Position = UDim2.fromOffset(18, 48)
+body.Size = UDim2.new(1, -36, 1, -112)
+body.BackgroundTransparency = 1
+body.BorderSizePixel = 0
+body.ScrollBarThickness = 4
+body.ScrollBarImageColor3 = ui.brass
+body.CanvasSize = UDim2.new()
+body.AutomaticCanvasSize = Enum.AutomaticSize.Y
+body.Parent = panel
+local copy = Instance.new("TextLabel")
+copy.Size = UDim2.new(1, -10, 0, 0)
+copy.AutomaticSize = Enum.AutomaticSize.Y
+copy.TextWrapped = true
+copy.BackgroundTransparency = 1
+copy.TextXAlignment = Enum.TextXAlignment.Left
+copy.TextColor3 = Color3.fromHex("FFF0D7")
+copy.Font = Enum.Font.Gotham
+copy.TextSize = 16
+copy.LineHeight = 1.2
+copy.Parent = body
+local close = ui.button(panel, "Close", "Fechar")
+close.Position = UDim2.new(0.5, -64, 1, -55)
+close.Size = UDim2.fromOffset(128, 44)
 
 local activePrompt
 local function dismiss()
@@ -79,7 +58,9 @@ ProximityPromptService.PromptTriggered:Connect(function(prompt, reader)
 	end
 	activePrompt = prompt
 	title.Text = prompt.ObjectText
-	body.Text = record
+	copy.Text = record
+	body.CanvasPosition = Vector2.zero
+	ui.reveal(panel)
 	gui.Enabled = true
 end)
 
@@ -90,6 +71,15 @@ ProximityPromptService.PromptHidden:Connect(function(prompt)
 end)
 
 close.Activated:Connect(dismiss)
+task.spawn(function()
+	while not workspace:GetAttribute("JourneyScene") do
+		workspace:GetAttributeChangedSignal("JourneyScene"):Wait()
+	end
+	local scene = workspace:WaitForChild(workspace:GetAttribute("JourneyScene"))
+	local vehicle = scene:WaitForChild("Vehicle")
+	vehicle:GetAttributeChangedSignal("MatchState"):Connect(dismiss)
+	vehicle:GetAttributeChangedSignal("EyeState"):Connect(dismiss)
+end)
 player.CharacterRemoving:Connect(dismiss)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if activePrompt and not processed

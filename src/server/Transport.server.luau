@@ -27,8 +27,17 @@ local origin = vehicle:GetPivot()
 local length, poseAt
 local freeStep, stopFreeDrive
 if chapter then
+	for _, item in scene.Workshop:GetDescendants() do
+		if item:IsA("ProximityPrompt") and item:GetAttribute("CityRecord") then
+			item.Style = Enum.ProximityPromptStyle.Custom
+		end
+	end
 	freeStep, stopFreeDrive = require(script.Parent.FreeDrive)(vehicle, config)
 	vehicle:SetAttribute("Destination", scene.Route.Arrival:GetAttribute("Label"))
+	-- As âncoras distantes podem estar fora do streaming do piloto.
+	for _, anchor in scene.Route.Resources.Fuel:GetChildren() do
+		vehicle:SetAttribute(anchor.Name .. "Z", anchor.Position.Z)
+	end
 else
 	local route = scene.Route.Finish.Position - scene.Route.Start.Position
 	length = route.Magnitude
@@ -184,6 +193,12 @@ local function createPrompt(parent, name, objectText, key, distanceLimit)
 	prompt.KeyboardKeyCode = key
 	prompt.MaxActivationDistance = distanceLimit
 	prompt.RequiresLineOfSight = false
+	if chapter then
+		prompt.Style = Enum.ProximityPromptStyle.Custom
+		if name == "Refuel" then
+			prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
+		end
+	end
 	prompt.Parent = parent
 	return prompt
 end

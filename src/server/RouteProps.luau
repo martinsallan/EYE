@@ -16,20 +16,24 @@ local function sign(part, title)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "Sign"
 	billboard.MaxDistance = 50
-	billboard.Size = UDim2.fromOffset(155, 26)
+	billboard.Size = UDim2.fromOffset(194, 28)
 	billboard.StudsOffset = Vector3.new(0, 2, 0)
 	billboard.LightInfluence = 0
 	billboard.Parent = part
 
 	local label = Instance.new("TextLabel")
 	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundColor3 = Color3.fromRGB(17, 23, 33)
-	label.BackgroundTransparency = 0.15
+	label.BackgroundColor3 = Color3.fromHex("27252B")
+	label.BorderSizePixel = 0
 	label.Text = title
-	label.Font = Enum.Font.GothamBold
-	label.TextSize = 14
-	label.TextColor3 = part.Color
+	label.Font = Enum.Font.Oswald
+	label.TextSize = 16
+	label.TextColor3 = Color3.fromHex("F4DCAA")
 	label.Parent = billboard
+	local line = Instance.new("UIStroke")
+	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	line.Color = Color3.fromHex("BE944D")
+	line.Parent = label
 	return billboard
 end
 

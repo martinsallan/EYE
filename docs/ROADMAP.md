@@ -4,7 +4,7 @@
 
 O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
 
-M4 e M5 encerrados. Entrega 4 concluída. Seguem interface, apresentação audiovisual e revisão do capítulo. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
+M4 e M5 encerrados. As cinco entregas do remaster do M5.1 estão integradas. Aguardamos o [playtest do capítulo pelo usuário](REMASTER_5.md#roteiro-de-playtest) antes do balanceamento e do M6. O Olho permanece preservado. [Recuperação da cena](../README.md#backup-e-restauração).
 
 ## Entregas concluídas
 
@@ -293,3 +293,9 @@ O projeto passou a registrar a sequência de produção e os critérios de concl
 - Acabamento mecânico da carroceria, galões com alça, bobina no abrigo e no gerador, sinais sonoros, campo descontínuo na espera e ardósia no R6 e no carro. Olho, volumes, condução e economia preservados.
 - Play solo R6 com avanço e ré, coleta no armazém, transferência, instalação, exposição parcial, direta e protegida, falha, recuperação, derrota e reinício. [Comparações, medições e limites](REMASTER_4.md). Build Rojo concluído. Console com o aviso anterior do asset 203785492.
 - Recuperação pela cena de `ec3a6f8` e código desta entrega. [Biblioteca](../assets/CATALOG.md). Sem mudança de cena persistente, upload ou publicação. Revisão dos quatro pontos em sequência, mixagem, dupla e dispositivos na entrega 5.
+
+## M5.1 · Remaster 5 de 5 · Interface e som em 12/12/2026
+
+- Instrumentos responsivos de ciclo, reserva, campo e petrificação. Objetivos por trecho, prompts de interação, registros com rolagem, abertura e desfechos com reinício. Vento, rodagem e motor com redução de volume durante os alertas. [Comparação e roteiro](REMASTER_5.md).
+- Build Rojo concluído. Inspeção via MCP em Edit no OLHO 76527856800261 com as três montagens, luz autoral, quatro âncoras de combustível e fontes sincronizadas. [Catálogo](../assets/CATALOG.md). Recuperação pela cópia 3 e código desta revisão. Sem alteração persistente de cenário, upload ou publicação.
+- Remaster encerrado. Por solicitação do usuário, a validação em jogo ficou para o playtest dele. Permanecem sem aferição nesta revisão a viagem solo e em dupla, tela pequena, áudio, reinício, recuperação local, capturas e desempenho. Sem ajuste de dificuldade ou mudança no Olho.

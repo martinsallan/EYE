@@ -23,9 +23,8 @@ local palette = {
 	Despertando = Color3.fromRGB(255, 207, 110),
 	Acordado = Color3.fromRGB(255, 136, 121),
 }
-local mint = Color3.fromRGB(92, 245, 212)
-local light = Color3.fromRGB(229, 235, 245)
-local muted = Color3.fromRGB(183, 195, 208)
+local ui = require(script.Parent.Enamel)
+local mint, light = ui.mint, ui.ivory
 
 local returnBoundary = Instance.new("SelectionBox")
 returnBoundary.Name = "ReturnBoundary"
@@ -91,76 +90,12 @@ gui.ResetOnSpawn = false
 gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
 gui.Parent = player:WaitForChild("PlayerGui")
 
-local panel = Instance.new("Frame")
-panel.Name = "CyclePanel"
-panel.Position = UDim2.fromOffset(12, 12)
-panel.Size = UDim2.new(1, -24, 0, 184)
-panel.BackgroundColor3 = Color3.fromRGB(21, 27, 32)
-panel.Parent = gui
-local widthLimit = Instance.new("UISizeConstraint")
-widthLimit.MaxSize = Vector2.new(344, math.huge)
-widthLimit.Parent = panel
-local corners = Instance.new("UICorner")
-corners.CornerRadius = UDim.new(0, 7)
-corners.Parent = panel
-local border = Instance.new("UIStroke")
-border.Thickness = 1
-border.Transparency = 0.25
-border.Parent = panel
-
-local function label(name, y, height, size, font)
-	local text = Instance.new("TextLabel")
-	text.Name = name
-	text.Position = UDim2.fromOffset(14, y)
-	text.Size = UDim2.new(1, -28, 0, height)
-	text.BackgroundTransparency = 1
-	text.TextColor3 = light
-	text.TextXAlignment = Enum.TextXAlignment.Left
-	text.Font = font
-	text.TextSize = size
-	text.Parent = panel
-	return text
+local hud = require(script.Parent.Instruments)(gui, restart, vehicle)
+local panel, cue = hud.panel, hud.cue
+local records = gui.Parent:WaitForChild("CityRecords")
+if chapter then
+	task.spawn(require(script.Parent.RoadAudio), gui, vehicle, config)
 end
-
-local eye = label("EyeState", 7, 23, 18, Enum.Font.GothamBold)
-local cue = label("Cue", 32, 42, 14, Enum.Font.GothamMedium)
-cue.TextWrapped = true
-cue.TextYAlignment = Enum.TextYAlignment.Top
-local tank = label("Fuel", 75, 18, 14, Enum.Font.GothamBold)
-local field = label("Field", 102, 18, 14, Enum.Font.GothamBold)
-local exposure = label("Exposure", 122, 18, 14, Enum.Font.GothamMedium)
-local condition = label("VehicleCondition", 141, 18, 14, Enum.Font.GothamMedium)
-local cargo = label("Cargo", 160, 18, 14, Enum.Font.GothamMedium)
-cargo.TextColor3 = muted
-cargo.TextWrapped = true
-cargo.TextYAlignment = Enum.TextYAlignment.Top
-
-local retry = Instance.new("TextButton")
-retry.Name = "Restart"
-retry.Position = UDim2.fromOffset(14, 184)
-retry.Size = UDim2.new(1, -28, 0, 44)
-retry.BackgroundColor3 = mint
-retry.TextColor3 = panel.BackgroundColor3
-retry.Text = "Reiniciar partida"
-retry.Font = Enum.Font.GothamBold
-retry.TextSize = 15
-retry.Visible = false
-retry.Parent = panel
-retry.Activated:Connect(function()
-	restart:FireServer(vehicle:GetAttribute("Round"))
-end)
-
-local track = Instance.new("Frame")
-track.Name = "FuelTrack"
-track.Position = UDim2.fromOffset(14, 95)
-track.Size = UDim2.new(1, -28, 0, 5)
-track.BorderSizePixel = 0
-track.BackgroundColor3 = Color3.fromRGB(54, 65, 81)
-track.Parent = panel
-local reserve = Instance.new("Frame")
-reserve.Name = "Reserve"
-reserve.BorderSizePixel = 0
-reserve.Parent = track
 
 local alert = Instance.new("Sound")
 alert.Name = "EyeAlert"
@@ -168,11 +103,14 @@ alert.SoundId = "rbxasset://sounds/electronicpingshort.wav"
 alert.Volume = 0.65
 alert.Parent = SoundService
 
+local previousMatch
 local previousState
 local previousFieldActive
 local previousUrgent
 local alertVersion = 0
 local signals = {
+	Won = { 0.84, 1.06, 1.26, 1.68 },
+	Lost = { 0.68, 0.51, 0.34 },
 	warning = { 0.78, 1.05 },
 	urgent = { 1.32, 1.32, 1.47 },
 	open = { 0.61, 0.48 },
@@ -192,6 +130,7 @@ local function playAlert(signal, referenceSpeed)
 		beat(referenceSpeed)
 		return
 	end
+	gui:SetAttribute("AlertUntil", os.clock() + 1.1)
 	alertVersion += 1
 	local version = alertVersion
 	for index, speed in signals[signal] do
@@ -204,6 +143,32 @@ local function playAlert(signal, referenceSpeed)
 				end
 			end)
 		end
+	end
+end
+
+local function roadHint()
+	local z = vehicle:GetPivot().Position.Z
+	local exit = vehicle:GetAttribute("ExitFuelZ")
+	local village = vehicle:GetAttribute("VillageFuelZ")
+	local cache = vehicle:GetAttribute("CacheFuelZ")
+	local cut = vehicle:GetAttribute("AscentFuelZ")
+	if not (exit and village and cache and cut) then
+		return "Siga até o Posto do Viaduto."
+	end
+	if z > exit + 95 then
+		return "Siga a avenida. Solte o acelerador para frear."
+	elseif z > exit - 30 then
+		return "Posto da saída. Desça para buscar combustível."
+	elseif z > village + 100 then
+		return "Procure a caixa d’água do povoado."
+	elseif z > cache - 35 then
+		return "Povoado · Armazém, abrigo e Casa Seca."
+	elseif z > cut + 100 then
+		return "Siga até o corte de rocha."
+	elseif z > cut - 35 then
+		return "Última parada antes do viaduto."
+	else
+		return "Chegue de carro ao Posto do Viaduto."
 	end
 end
 
@@ -240,14 +205,18 @@ local function render()
 	local passenger = chapter and seat and seat == vehicle:FindFirstChild("PassengerSeat")
 	local driveHint = if touch then "Use as setas na tela para dirigir."
 		elseif gamepad then "Dirija com o direcional." else "Dirija com WASD ou setas. Espaço para sair."
-	local refuel = if touch then "Toque em Abastecer junto ao tanque." else "Abasteça com R junto ao tanque."
-
-	eye.Text = if warning then ("Olho abre em %d s"):format(seconds)
-		elseif awake then ("Olho fecha em %d s"):format(seconds)
-		elseif active then ("Olho dorme · Aviso em %d s"):format(seconds)
-		else "Olho · " .. state
-	eye.TextColor3 = palette[state]
-	border.Color = palette[state]
+	local refuel = if seat then "Desça e leve o galão à tampa dourada."
+		elseif touch or gamepad then "Abasteça na tampa dourada atrás do carro."
+		else "Use R na tampa dourada atrás do carro."
+	local nearby = root and (root.Position - vehicle:GetPivot().Position).Magnitude <= 15
+	hud.layout(match, touch, active or nearby or not chapter, records.Enabled, carrying)
+	hud.eye.Text = if warning then "ABRE EM" elseif awake then "FECHA EM" else "AVISO EM"
+	hud.time.Text = ("%02d s"):format(seconds)
+	local duration = if warning then config.WarningSeconds elseif awake then config.AwakeSeconds else config.SleepSeconds
+	local color = if awake then ui.danger elseif warning then ui.amber else light
+	hud.eye.TextColor3 = color
+	hud.time.TextColor3 = if urgent and math.sin(now * 12) > 0 then ui.danger else color
+	hud.phase(remaining / duration, color)
 	if drawField then
 		drawField(warning or awake, awake and fieldActive, fuel == 0)
 	else
@@ -259,41 +228,34 @@ local function render()
 	end
 
 	local ended = match == "Won" or match == "Lost"
-	local foundRecords = chapter and match == "Won"
-	retry.Visible = ended
-	cargo.Size = UDim2.new(1, -28, 0, if foundRecords then 36 else 18)
-	retry.Position = UDim2.fromOffset(14, if foundRecords then 200 else 184)
-	panel.Size = UDim2.new(1, -24, 0, if foundRecords then 253 elseif ended then 237 else 184)
-	if match == "Won" then
-		local destination = vehicle:GetAttribute("Destination")
-		cue.Text = if destination then "Capítulo concluído! Você chegou " .. destination .. "."
-			else "Vitória! Você chegou à Torre do Eclipse."
-	elseif match == "Lost" then
-		cue.Text = "Derrota. O veículo petrificou por completo."
-	elseif match == "Resetting" then
-		cue.Text = "Reiniciando a partida…"
-	elseif awake and not fieldActive then
-		cue.Text = if carrying then refuel else "Campo sem energia. Busque um galão."
+	cue.TextColor3 = if awake and exposureState == "Open" then ui.danger elseif warning then ui.amber else light
+	if awake and not fieldActive then
+		cue.Text = if carrying then refuel elseif exposureState == "Shelter" then "Campo sem energia. O abrigo só reduz o risco."
+			else "Sem energia! Procure um galão ou abrigo."
+	elseif awake and exposureState ~= "Field" then
+		cue.Text = if exposureState == "Shelter" then "Proteção parcial. O campo bloqueia a petrificação."
+			else "Exposição! Entre no contorno iluminado."
 	elseif fieldShort then
-		cue.Text = "A reserva acaba antes de o Olho fechar."
+		cue.Text = if carrying then refuel else "O campo vai cair antes do fechamento."
 	elseif awake then
-		cue.Text = if exposureState == "Shelter" then "O abrigo reduz a petrificação. O campo protege por completo."
-			elseif exposureState == "Field" then "Fique no contorno verde até o Olho fechar."
-			else "Entre no contorno verde para se proteger."
+		cue.Text = "Fique no campo até o Olho fechar."
 	elseif active and fuel == 0 then
-		cue.Text = if carrying then refuel else "Tanque vazio. Busque um galão."
+		cue.Text = if carrying then refuel else "Tanque vazio. Procure um galão."
 	elseif warning then
-		cue.Text = if chapter then "Volte ao contorno amarelo. O campo liga na abertura."
-			else "Volte ao perímetro amarelo. O campo liga quando o Olho abrir."
+		cue.Text = if shortAtOpening then "Reserva insuficiente para toda a abertura."
+			elseif seat then "O carro vai parar quando o Olho abrir."
+			else "Volte ao contorno amarelo antes da abertura."
+	elseif carrying and not moving then
+		cue.Text = if fuel >= config.TankCapacity then "Tanque cheio. Guarde o galão." else refuel
 	elseif piloting then
-		cue.Text = if moving then "Solte o acelerador para parar." else driveHint
+		cue.Text = if moving then roadHint() else driveHint
 	elseif passenger then
-		cue.Text = if active then "O piloto está no controle da viagem." else "Aguarde o piloto partir."
+		cue.Text = if active then roadHint() else "Aguarde o piloto partir."
 	elseif active then
 		cue.Text = if moving then "Pare perto de um galão para coletar."
 			else "Colete combustível a pé ou volte a pilotar."
 	elseif chapter then
-		cue.Text = if root and (root.Position - vehicle:GetPivot().Position).Magnitude > 15 then "Vá até a oficina e pegue o carro."
+		cue.Text = if not nearby then "Vá até a oficina e pegue o carro."
 			elseif touch then "Pegue o carro da oficina. Toque em Embarcar."
 			elseif gamepad then "Pegue o carro da oficina. Use o botão indicado para embarcar."
 			else "Pegue o carro da oficina. Embarque com E."
@@ -301,34 +263,32 @@ local function render()
 		cue.Text = if touch then "Toque em Embarcar e depois em Avançar." else "Embarque com E e avance com F."
 	end
 
-	tank.Text = ("Tanque %.1f%%  ·  Autonomia %.1f s"):format(100 * fuel / config.TankCapacity, autonomy)
-	reserve.Size = UDim2.fromScale(fuel / config.TankCapacity, 1)
-	reserve.BackgroundColor3 = if fuel == 0 or emptySoon then palette.Acordado
-		elseif fieldShort or shortAtOpening or fuel <= 20 then palette.Despertando else mint
+	local ratio = fuel / config.TankCapacity
+	local tint = if fuel == 0 or emptySoon then ui.danger elseif fieldShort or shortAtOpening or fuel <= 20 then ui.amber else light
+	hud.tank.Text = if fuel == 0 then "TANQUE VAZIO"
+		elseif fuel <= 20 then ("RESERVA     %.1f%%"):format(100*ratio)
+		else ("TANQUE     %.1f%%"):format(100*ratio)
+	hud.tank.TextColor3 = tint
+	hud.reserve(ratio, if fuel <= 20 then ui.danger else ui.amber)
 	local recovering = awake and fieldActive and vehicleStone > 0
-	field.Text = if fieldShort then ("Campo cai em %.1f s"):format(autonomy)
-		elseif recovering then "Campo restaurado"
-		elseif fieldActive then "Campo ativo · Veículo parado"
-		elseif fuel == 0 then "Campo sem energia · Tanque vazio"
-		elseif shortAtOpening then ("Campo cobre %.1f de %g s"):format(autonomy, config.AwakeSeconds)
-		elseif warning then "Campo em espera" else "Campo desligado"
-	field.TextColor3 = if fuel == 0 or emptySoon then palette.Acordado
-		elseif fieldShort or shortAtOpening then palette.Despertando elseif fieldActive then mint else light
-	local protection = if exposureState == "Field" then "Campo"
-		elseif exposureState == "Shelter" then "Abrigo parcial"
-		elseif exposureState == "Open" then "Exposição!" else "Avatar"
-	exposure.Text = ("%s  ·  Petrificação %d%%"):format(protection, math.floor(petrification * 100))
-	exposure.TextColor3 = if exposureState == "Open" then palette.Acordado
-		elseif exposureState == "Shelter" then palette.Despertando else light
-	local conditionText = if recovering then "recuperando"
-		elseif awake and not fieldActive then "petrificando"
-		elseif rate < config.FieldFuelPerSecond then "gerador eficiente" else "gerador padrão"
-	condition.Text = ("Veículo %d%% petrificado  ·  %s"):format(math.floor(vehicleStone * 100), conditionText)
-	condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then palette.Despertando else muted
-	cargo.Text = if foundRecords then "Os registros apontam para a Torre do Eclipse."
-		elseif active and carrying then (if touch then "Galão em mãos · Abastecer no tanque" else "Galão em mãos · R junto ao tanque")
-		elseif chapter and not ended and match ~= "Resetting" then "Destino · Posto do Viaduto"
-		else ""
+	local fieldName = if fieldShort then "CAI EM" elseif fieldActive then "CAMPO ATIVO"
+		elseif warning then "EM ESPERA" else "CAMPO"
+	hud.field.Text = if fuel == 0 then "SEM ENERGIA" else ("%s   %.1f s"):format(fieldName, autonomy)
+	hud.field.TextColor3 = if fieldShort or fuel == 0 or shortAtOpening then tint elseif fieldActive then mint else light
+	hud.condition.Text = if vehicleStone > 0 then ("%s   %d%%"):format(if recovering then "PEDRA NO CARRO ↓" else "CARRO EM PEDRA", math.floor(vehicleStone*100))
+		elseif rate < config.FieldFuelPerSecond then "GERADOR EFICIENTE" else "GERADOR PADRÃO"
+	hud.condition.TextColor3 = if recovering then mint elseif vehicleStone > 0 then ui.danger else light
+	hud.exposure.Text = if exposureState == "Field" then "PROTEÇÃO TOTAL"
+		elseif exposureState == "Shelter" then "ABRIGO PARCIAL"
+		elseif exposureState == "Open" then "EXPOSIÇÃO!" else "VOCÊ"
+	hud.exposure.TextColor3 = if exposureState == "Open" then ui.danger elseif exposureState == "Shelter" then ui.amber
+		elseif exposureState == "Field" then mint else light
+	hud.stone.Text = ("PETRIFICAÇÃO   %d%%"):format(math.floor(petrification*100))
+	hud.crust(petrification, if exposureState == "Open" then ui.danger else light)
+	hud.cargo.Text = if carrying then "GALÃO EM MÃOS   /   TAMPA TRASEIRA"
+		elseif not chapter then "TORRE DO ECLIPSE" elseif not active then "01   /   OFICINA DA NINA"
+		elseif piloting then "PILOTO   /   POSTO DO VIADUTO"
+		elseif passenger then "PASSAGEIRO   /   POSTO DO VIADUTO" else "01   /   POSTO DO VIADUTO"
 
 	if active and previousState then
 		if previousState ~= state then
@@ -339,12 +299,16 @@ local function render()
 		elseif urgent and not previousUrgent then
 			playAlert("urgent", 1.05)
 		end
-	elseif not active and previousState then
-		if alert.IsPlaying then
-			alert:Stop()
-		end
+	elseif not active and match ~= previousMatch then
+		alert:Stop()
 		alertVersion += 1
+		if ended then
+			playAlert(match, if match == "Won" then 1.4 else 0.5)
+		else
+			gui:SetAttribute("AlertUntil", nil)
+		end
 	end
+	previousMatch = match
 	previousState = state
 	previousFieldActive = fieldActive
 	previousUrgent = urgent
@@ -353,19 +317,20 @@ end
 if chapter then
 	local previewButton
 	if RunService:IsStudio() then
-		previewButton = Instance.new("TextButton")
-		previewButton.Name = "EyePreview"
-		previewButton.Position = UDim2.new(0, 0, 1, 8)
-		previewButton.Size = UDim2.new(1, 0, 0, 44)
-		previewButton.BackgroundColor3 = panel.BackgroundColor3
-		previewButton.TextColor3 = light
-		previewButton.Font = Enum.Font.GothamBold
-		previewButton.TextSize = 14
-		previewButton.Text = "Teste visual · Iniciar abertura"
-		local buttonCorners = Instance.new("UICorner")
-		buttonCorners.CornerRadius = corners.CornerRadius
-		buttonCorners.Parent = previewButton
-		previewButton.Parent = panel
+		previewButton = ui.button(panel, "EyePreview", "Teste visual · Iniciar abertura")
+		previewButton.AnchorPoint = Vector2.new(1, 0)
+		previewButton.Position = UDim2.new(1, -12, 0, 9)
+		previewButton.Size = UDim2.fromOffset(244, 34)
+		previewButton.TextSize = 13
+		local function updatePreview()
+			local state = vehicle:GetAttribute("MatchState")
+			previewButton.Visible = (state == "Ready" or state == "Active") and gui.AbsoluteSize.X >= 900
+				and gui.AbsoluteSize.Y >= 480 and UserInputService.PreferredInput ~= Enum.PreferredInput.Touch
+		end
+		UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(updatePreview)
+		vehicle:GetAttributeChangedSignal("MatchState"):Connect(updatePreview)
+		gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(updatePreview)
+		updatePreview()
 	end
 	task.spawn(require(script.Parent.ColossalEye), scene, vehicle, config, previewButton)
 	task.spawn(require(script.Parent.CityOpening), player, scene, vehicle, gui, panel)

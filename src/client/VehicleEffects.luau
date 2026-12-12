@@ -187,7 +187,7 @@ return function(vehicle, config)
 			end
 		elseif active then
 			sound()
-			phase, turn, transfer, stride = 0, 0, 0, 0
+			phase, turn, transfer, stride, insertion = 0, 0, 0, 0, 0
 		end
 		previous, exposure, installed, transfers, active = pose, state, efficient, count, playing
 		if trim then

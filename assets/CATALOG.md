@@ -1,5 +1,12 @@
 # Biblioteca de produção · Ferrugem e Eclipse
 
+## Instrumentos e áudio · 12/12/2026
+
+[Integração em Edit e roteiro](../docs/REMASTER_5.md). Autoria interna em Luau para THE EYE, sincronizada pelo Rojo no place 3. Aguardando playtest. Sem upload, imagens externas, malhas, UVs ou colisões.
+
+- [Esmalte](../src/client/Enamel.luau) e [instrumentos](../src/client/Instruments.luau). Grafite, aro de latão, rebites, tipografia Oswald e Gotham, oito segmentos para o ciclo e dez por medidor. Escala em pixels na área segura, variantes desktop, toque e retrato. [Ações](../src/client/ChapterPrompts.client.luau), [registros](../src/client/CityRecords.client.luau) e [abertura](../src/client/CityOpening.luau) usam os mesmos componentes.
+- [Som de estrada](../src/client/RoadAudio.luau). Três leituras de `rbxasset://sounds/action_falling.ogg` com filtros de vento, pneus e motor. O motor usa trêmolo de 7 a 19 Hz e ressonância variável pelo deslocamento. A câmera determina a distância de escuta do carro. Os [alertas](../src/client/CycleHud.client.luau) usam `rbxasset://sounds/electronicpingshort.wav` e reduzem o ganho alvo das três camadas a 20% por 1,1 s. Sons nativos para uso no Roblox, sem redistribuição dos arquivos. Mantidos os sinais da oficina móvel.
+
 ## Oficina móvel · 12/12/2026
 
 [Peças](../src/shared/WorkshopParts.luau) · [Montagem e movimento](../src/client/VehicleEffects.luau) · [Play solo](../docs/REMASTER_4.md). Produção original interna com materiais nativos, sem UV, atlas, exportação ou LOD externo. Peças ancoradas sem colisão, toque ou consulta. Reconstrução automática pelo Rojo sobre o place 3.

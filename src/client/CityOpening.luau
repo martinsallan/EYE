@@ -1,6 +1,7 @@
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local ui = require(script.Parent.Enamel)
 local skyEyePosition = require(script.Parent.SkyEyeModel).Position
 
 local function ease(progress)
@@ -49,24 +50,17 @@ return function(player, scene, vehicle, gui, panel)
 	overlay.BackgroundTransparency = 1
 	overlay.Parent = gui
 
-	local skip = Instance.new("TextButton")
-	skip.Name = "Skip"
+	local skip = ui.button(overlay, "Skip", "Pular")
 	skip.AnchorPoint = Vector2.new(1, 0)
 	skip.Position = UDim2.new(1, -12, 0, 56)
 	skip.Size = UDim2.fromOffset(104, 44)
-	skip.BackgroundColor3 = Color3.fromRGB(21, 27, 32)
-	skip.TextColor3 = Color3.new(1, 1, 1)
-	skip.Font = Enum.Font.GothamBold
-	skip.TextSize = 16
-	skip.Text = "Pular"
-	skip.Parent = overlay
 
 	local caption = Instance.new("TextLabel")
 	caption.Name = "Caption"
 	caption.AnchorPoint = Vector2.new(0.5, 1)
 	caption.Position = UDim2.fromScale(0.5, 0.8)
 	caption.Size = UDim2.new(0.86, 0, 0, 56)
-	caption.BackgroundColor3 = skip.BackgroundColor3
+	ui.finish(caption)
 	caption.BackgroundTransparency = 0.15
 	caption.TextColor3 = skip.TextColor3
 	caption.Font = Enum.Font.GothamMedium
@@ -129,7 +123,10 @@ return function(player, scene, vehicle, gui, panel)
 			camera.CFrame = if elapsed < 1.8 then windowStart:Lerp(beyondPorch, ease(elapsed / 1.8))
 				else beyondPorch:Lerp(skyReveal, ease((elapsed - 1.8) / 1.05))
 			camera.Focus = camera.CFrame * CFrame.new(0, 0, -40)
-			caption.Visible = elapsed >= 2.25
+			if elapsed >= 2.25 and not caption.Visible then
+				caption.Visible = true
+				ui.reveal(caption)
+			end
 		end
 	end))
 end
