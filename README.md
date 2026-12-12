@@ -40,7 +40,9 @@ No capítulo, embarque no assento do piloto com **E** e dirija com **WASD** ou a
 
 ## Backup e restauração
 
-A [cópia da entrega 2](assets/places/eye-m5.1-remaster-2.rbxl) contém a oficina, a cidade inicial e o código do commit que adicionou o arquivo. Use essa versão para retomar a estrada. A [comparação no Studio](docs/REMASTER_2.md) mostra a introdução e o percurso. O [modelo da cidade](assets/city/cidade-inicial.rbxm) já está integrado.
+A [cópia da entrega 3](assets/places/eye-m5.1-remaster-3.rbxl) inclui a estrada, o povoado e o viaduto com o código do commit que adicionou o arquivo. Use esta versão para retomar o veículo. [Ensaio até a vitória](docs/REMASTER_3.md) e [biblioteca](assets/CATALOG.md). A montagem já está integrada.
+
+A [cópia da entrega 2](assets/places/eye-m5.1-remaster-2.rbxl) contém a oficina, a cidade inicial e o código do commit que adicionou o arquivo. A [comparação no Studio](docs/REMASTER_2.md) mostra a introdução e o percurso. O [modelo da cidade](assets/city/cidade-inicial.rbxm) já está integrado.
 
 Abra uma cópia de [eye-m5.1-remaster-1.rbxl](assets/places/eye-m5.1-remaster-1.rbxl) para recuperar a cena da entrega 1, com a oficina, a avenida, a luz autoral e o código do mesmo commit que adicionou o arquivo. Confira o [catálogo](assets/CATALOG.md) e as [capturas de referência](docs/REMASTER_1.md). O modelo já está instalado. Não repita a montagem nessa cópia.
 

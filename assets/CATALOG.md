@@ -1,5 +1,22 @@
 # Biblioteca de produção · Ferrugem e Eclipse
 
+## Estrada do viaduto · 12/12/2026
+
+**Integrada e verificada** em Play solo no OLHO 76527856800261. [Fonte manual](../src/studio/RemasterRoad.luau) · [Modelo de acabamento](road/estrada-do-viaduto.rbxm) · [Place](places/eye-m5.1-remaster-3.rbxl) · [Prévias](../docs/REMASTER_3.md). Produção original de THE EYE para uso interno. Sem assets externos novos, licença adicional ou upload.
+
+O RBXM contém 1.815 partes ancoradas sem colisão, toque ou consulta, em 18 grupos. Pivô em (−711 / 5,706 / 466), +Y para cima, percurso em −Z mundial. Escala 1:1 em studs para R6. Materiais nativos, sem UV ou textura externa. Placas Oswald a 36 px/stud, alcance de 135 studs. Sem LOD manual. No reúso isolado, insira em cópia de trabalho e mova o acabamento junto da estrutura correspondente. O RBXM depende dos prédios, postes e pilares do place. A restauração completa requer o RBXL.
+
+| Família | Partes | Encaixe e variações |
+| --- | --- | --- |
+| FirstFuelBay e ArrivalStation | 110 | Frente −Z local no piso da entrada em X/Z −695,5/382,39 e −722,5/−1276,02. Platibanda verde ou óxido e bomba mecânica. |
+| RepairShop, Store, DryHouse e OldHouse | 277 | Mesmo pivô de entrada. X/Z −722/−185,61, −699/−186,61, −748,5/−204,61 e −684/−213,61. Reboco, madeira e fiadas cilíndricas de barro. |
+| Caixa d’água e Êxodo | 54 | Centro da torre e primeiro morador em −666/−234,61 e −742/−179,61. Aros metálicos, treliças e ardósia sobre as silhuetas antigas. |
+| Soleira, cinco placas e Ponto de apoio | 81 | Borda +X do volume em −724,5/−185,61. Totens no pé dos postes, letreiros nos dois sentidos. Marquise em −692/−832,61. |
+| Recape e acostamento, Encostas | 1.198 | Origem do conjunto e −711/−720. Bordos de 19,93, remendos de asfalto, rocha, ipês, cercas e piteiras da avenida. |
+| Vãos | 98 | Sob o tabuleiro em −711/−1310,02. Passo de 42. Os seis pares de pilares sólidos ficam em ViaductLandmark, além de Arrival. |
+
+A montagem também repinta as estruturas originais, desliga os cinco letreiros flutuantes fixos e redistribui os pilares. Execute uma única vez sobre a base da entrega 2 no place confirmado. Preserve o volume do abrigo e as placas dinâmicas de ChapterIdentity e RouteProps.
+
 ## Cidade inicial · 12/12/2026
 
 **Integrada e verificada** no OLHO 76527856800261. [Autoria em Luau](../src/studio/RemasterCity.luau) · [CityOpening editável](city/cidade-inicial.rbxm) · [place completo](places/eye-m5.1-remaster-2.rbxl) · [comparações e medições](../docs/REMASTER_2.md). Produção original de THE EYE para uso interno, sem assets externos novos, licença adicional ou upload.

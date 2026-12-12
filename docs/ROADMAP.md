@@ -4,7 +4,7 @@
 
 O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
 
-M4 e M5 encerrados. A entrega 1 do remaster foi verificada em movimento na avenida. Segue a casa e a cidade inicial. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
+M4 e M5 encerrados. A entrega 3 do remaster foi verificada da oficina à vitória. Seguem veículo, recursos, proteção e petrificação. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
 
 ## Entregas concluídas
 
@@ -281,3 +281,9 @@ O projeto passou a registrar a sequência de produção e os critérios de concl
 - **Play solo R6.** Nascimento, abertura completa e pulo com Espaço. Caminhada da casa à praça e de volta ao carro, embarque com E e condução com W até Z 636,24. Os 12 registros abriram, incluindo o diário no sobrado. Os testes individuais usaram reposicionamento fora de cada imóvel e entrada a pé. [Capturas, distâncias e método](REMASTER_2.md).
 - **Custo e limites.** Na avenida, 240 → 241 chamadas sem sombras. Na vista de comércio, 236 → 250. Amostras isoladas com streaming, sem FPS sustentado, dupla ou celular. O aviso histórico de tipo do asset 203785492 persiste. Sem erro novo observado. O percurso até o viaduto fica na entrega 3.
 - **Recuperação.** [Place da entrega 2](../assets/places/eye-m5.1-remaster-2.rbxl) com os 20 scripts do commit que o adiciona, sobre a base de `6ba03d8`. A sessão reaberta confirmou CityOpening com 2.542 descendentes e o módulo atualizado. Leitura binária dos 2.295 blocos do place e 301 do [modelo](../assets/city/cidade-inicial.rbxm). Testes na sessão de origem. Reabrir a cópia local na revisão da entrega 5. [Autoria manual](../src/studio/RemasterCity.luau) apenas sobre a cena anterior no place confirmado. Sem publicação ou upload pelo agente.
+
+## M5.1 · Remaster 3 de 5 · Estrada, povoado e viaduto em 12/12/2026
+
+- **Cena.** 1.815 partes de acabamento no OLHO 76527856800261. Margens, cortes, vegetação petrificada, postos, abrigo, casas e torre. Cinco vãos liberam o eixo do viaduto. Preservados Terrain, 147 waypoints, alturas da pista, volumes, veículo, Olho e balanceamento.
+- **Ensaio solo R6.** Da oficina à vitória com W, quatro coletas e transferências, melhoria e travessia da soleira durante Acordado. Shelter → Open → Shelter confirmado. Won em Z −1270,30. [Antes e depois, posições e custos](REMASTER_3.md). Refinadas cercas, luz e indicação de retorno. Grama visível no piso da Casa Seca. Sem medição sustentada, celular ou dupla.
+- **Recuperação.** [Place da entrega 3](../assets/places/eye-m5.1-remaster-3.rbxl) com os 20 scripts do commit que o adiciona, base `0106267`. Conferidos 2.295 blocos do place e 186 do [modelo](../assets/road/estrada-do-viaduto.rbxm). [Autoria](../src/studio/RemasterRoad.luau) e [encaixes](../assets/CATALOG.md). Build Rojo concluído. Console apenas com o aviso histórico de tipo do asset 203785492. Testado na sessão de origem. Sem publicação ou upload pelo agente.

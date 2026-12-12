@@ -10,15 +10,15 @@ Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha 
 | --- | --- | --- |
 | 1 | Oficina e avenida como referência de produção, com auditoria do capítulo e biblioteca inicial | Concluída |
 | 2 | Casa, bairro e cidade inicial exploráveis | Concluída |
-| 3 | Estrada, povoado, paradas e chegada ao viaduto | Pendente |
+| 3 | Estrada, povoado, paradas e chegada ao viaduto | Concluída |
 | 4 | Veículo, recursos, proteção e petrificação integrados | Pendente |
 | 5 | Interface, apresentação audiovisual e revisão completa do capítulo | Pendente |
 
 ### Retomada
 
-**Próxima entrega · 3, estrada, povoado e viaduto.** Confirme no OLHO 76527856800261 a presença de `TheEyeChapter01.Workshop.CityOpening` (2.542 descendentes), incluindo `Bairro dos Ipês` (1.357), `Oficina e avenida` (507) ao lado de CityOpening e `Lighting.ChapterDuskAuthored`. A [cópia da entrega 2](../assets/places/eye-m5.1-remaster-2.rbxl) inclui as duas montagens e a câmera revisada. Preserve edições posteriores e não reaplique os roteiros.
+**Próxima entrega · 4, veículo, recursos e fenômenos.** Confirme pelo MCP o OLHO 76527856800261, o grupo `TheEyeChapter01["Estrada do viaduto"]` com 1.957 descendentes, os 147 waypoints, a cidade, a oficina e o atributo `Lighting.ChapterDuskAuthored`. A [cópia da entrega 3](../assets/places/eye-m5.1-remaster-3.rbxl) contém as três montagens. Preserve alterações posteriores e não reaplique os roteiros.
 
-Parta da [travessia](art/remaster-2/travessia.jpg) e compare os [enquadramentos da cidade](REMASTER_2.md) com a [auditoria da estrada](REMASTER_1.md). As guias da cidade chegam até Z 466. Reaproveite a [biblioteca](../assets/CATALOG.md) e confira a continuidade até o primeiro galão. Preserve os 147 waypoints, as cotas, os volumes e os acessos a pé. Verifique os marcos em movimento até Arrival.
+Parta da auditoria por componente abaixo, da [viagem até Won](REMASTER_3.md) e da [biblioteca](../assets/CATALOG.md). Compare o carro em movimento e o acesso aos quatro galões. A soleira do abrigo em X −724,5 foi verificada no ciclo real. Preserve os contratos de ChapterIdentity, RouteProps, FreeDrive e ChapterSignals. Compare exposição, campo, falha, derrota e reinício.
 
 **Decisão sobre o Olho** — Preservar a implementação atual. A avaliação acontece na entrega 1. Uma mudança exige aprovação explícita do usuário. A ausência de decisão mantém o Olho atual e permite concluir as cinco entregas.
 
