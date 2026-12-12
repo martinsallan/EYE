@@ -93,6 +93,14 @@ return function(player, scene, vehicle, gui, panel)
 		if currentHumanoid then
 			camera.CameraSubject = currentHumanoid
 		end
+		-- Leave the sky's upward pitch behind. Frame the exit above the bed and desk.
+		if currentHumanoid == humanoid and root.Parent and humanoid.Health > 0
+			and not humanoid.SeatPart and camera == workspace.CurrentCamera then
+			local focus = root.Position + Vector3.yAxis * 1.5
+			local towardDoor = throughWindow + windowEnd.RightVector * 0.42
+			camera.CFrame = CFrame.lookAt(focus - towardDoor * 9 + Vector3.yAxis * 2.8, focus)
+			camera.Focus = CFrame.new(focus)
+		end
 		camera.CameraType = Enum.CameraType.Custom
 		overlay:Destroy()
 		panel.Visible = true

@@ -1,5 +1,30 @@
 # Biblioteca de produção · Ferrugem e Eclipse
 
+## Cidade inicial · 12/12/2026
+
+**Integrada e verificada** no OLHO 76527856800261. [Autoria em Luau](../src/studio/RemasterCity.luau) · [CityOpening editável](city/cidade-inicial.rbxm) · [place completo](places/eye-m5.1-remaster-2.rbxl) · [comparações e medições](../docs/REMASTER_2.md). Produção original de THE EYE para uso interno, sem assets externos novos, licença adicional ou upload.
+
+O RBXM contém o modelo CityOpening completo com 2.542 descendentes, incluindo os 12 registros, colisores originais, alterações de reboco, luzes e placas. Pivô mundial (−697,75 / 17,91 / 622,67), eixos mundiais. A oficina, o spawn, a estrada principal, a iluminação global e os scripts ficam no place. Use a cópia completa para recuperação. Para reuso, insira o RBXM numa cena de trabalho vazia. Copie a estrutura original e o acabamento homônimo em `Bairro dos Ipês` juntos e desloque ambos pela mesma transformação. Os atributos de câmera estão em coordenadas mundiais. Não duplique registros nem execute a montagem sobre a cópia pronta.
+
+Escala urbana 1,3 já aplicada, medidas em studs para R6. O grupo de acabamento tem pivô no centro do assoalho da casa. Cada imóvel usa o centro da face superior do próprio piso, com +Y para cima e frente em −Z local. Pivôs arredondados e partes novas por módulo na tabela.
+
+| Módulo | Pivô mundial X / Y / Z | Partes | Variação e encaixe |
+| --- | --- | ---: | --- |
+| Casa do jogador | −752,60 / 6,03 / 765,99 | 161 | Açafrão e petróleo. Cortinas em vão de 7,07 × 4,94, venezianas, rádio, pendente e varanda de 26. Preservar a trajetória da câmera. |
+| Casa verde | −667,52 / 5,78 / 700,88 | 77 | Verde claro, travessa diagonal, gavetas e faixa tecida. |
+| Casa de esquina | −669,62 / 5,78 / 665,19 | 75 | Ocre e óxido na lateral da praça. |
+| Casa dos fundos | −648,44 / 5,78 / 576,19 | 75 | Salmão e verde, cobertura de duas águas. |
+| Casa do fim da rua | −762,74 / 5,78 / 490,56 | 77 | Verde e madeira, venezianas escoradas. |
+| Sobrado | −753,17 / 5,78 / 638,64 | 99 | Dois níveis, escrivaninha de Lia no alto. Preservar a escada e o patamar. |
+| Mercearia | −746,75 / 5,78 / 671,09 | 92 | Toldo verde de 25,48, balcão de 15,31. |
+| Correios | −751,30 / 5,78 / 539,79 | 112 | Toldo óxido de 30,68 e platibanda com friso. |
+| Farmácia | −675,90 / 5,78 / 563,19 | 112 | Toldo verde de 30,68. Reaproveita o balcão de 18,54 dos Correios. |
+| Pensão | −638,64 / 5,78 / 542,68 | 91 | Placa sobre a soleira, mobiliário dos quartos e balcão de chaves. |
+| Praça dos Ipês | −653,82 / 5,90 / 632,03 | 58 | Eixos mundiais, pivô sob a taça. Bancos, malas, fila, mural e calha no ponto. |
+| Passeio e travessia | −711 / 5,706 / 617,79 | 278 | Eixos mundiais. Guias de 7,82, juntas a cada 12, pés de poste, sete ipês e dez piteiras da avenida. |
+
+As 1.307 partes novas são ancoradas e dispensam colisão, toque e consulta. Duas luzes adicionais, no pendente e no ponto. Placas em SurfaceGui a 36 px/stud, nove textos novos. Materiais nativos Concrete, Brick, Wood, WoodPlanks, Metal, Slate, Fabric, Grass e Neon. Sem UVs, atlas ou mapas externos. Cada água do telhado usa oito perfis de barro. Sem LOD próprio. Manter as ferragens de leitura próxima nos interiores e conferir o custo antes de repetir conjuntos inteiros.
+
 ## Oficina da Nina e avenida · 12/12/2026
 
 Conjunto original de THE EYE, de uso interno no projeto, sem licença externa ou novo ID de asset. **Integrado e verificado** no OLHO 76527856800261. [Fonte de autoria](../src/studio/RemasterWorkshop.luau) · [modelo editável](workshop/oficina-e-avenida.rbxm) · [cena completa](places/eye-m5.1-remaster-1.rbxl) · [fachada](../docs/art/remaster-1/fachada.jpg) · [interior](../docs/art/remaster-1/interior.jpg) · [rua](../docs/art/remaster-1/depois-volante.jpg).
