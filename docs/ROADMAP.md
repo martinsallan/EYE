@@ -4,7 +4,7 @@
 
 O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
 
-M4 e M5 encerrados. A entrega 3 do remaster foi verificada da oficina à vitória. Seguem veículo, recursos, proteção e petrificação. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
+M4 e M5 encerrados. Entrega 4 concluída. Seguem interface, apresentação audiovisual e revisão do capítulo. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
 
 ## Entregas concluídas
 
@@ -287,3 +287,9 @@ O projeto passou a registrar a sequência de produção e os critérios de concl
 - **Cena.** 1.815 partes de acabamento no OLHO 76527856800261. Margens, cortes, vegetação petrificada, postos, abrigo, casas e torre. Cinco vãos liberam o eixo do viaduto. Preservados Terrain, 147 waypoints, alturas da pista, volumes, veículo, Olho e balanceamento.
 - **Ensaio solo R6.** Da oficina à vitória com W, quatro coletas e transferências, melhoria e travessia da soleira durante Acordado. Shelter → Open → Shelter confirmado. Won em Z −1270,30. [Antes e depois, posições e custos](REMASTER_3.md). Refinadas cercas, luz e indicação de retorno. Grama visível no piso da Casa Seca. Sem medição sustentada, celular ou dupla.
 - **Recuperação.** [Place da entrega 3](../assets/places/eye-m5.1-remaster-3.rbxl) com os 20 scripts do commit que o adiciona, base `0106267`. Conferidos 2.295 blocos do place e 186 do [modelo](../assets/road/estrada-do-viaduto.rbxm). [Autoria](../src/studio/RemasterRoad.luau) e [encaixes](../assets/CATALOG.md). Build Rojo concluído. Console apenas com o aviso histórico de tipo do asset 203785492. Testado na sessão de origem. Sem publicação ou upload pelo agente.
+
+## M5.1 · Remaster 4 de 5 · Veículo e fenômenos em 12/12/2026
+
+- Acabamento mecânico da carroceria, galões com alça, bobina no abrigo e no gerador, sinais sonoros, campo descontínuo na espera e ardósia no R6 e no carro. Olho, volumes, condução e economia preservados.
+- Play solo R6 com avanço e ré, coleta no armazém, transferência, instalação, exposição parcial, direta e protegida, falha, recuperação, derrota e reinício. [Comparações, medições e limites](REMASTER_4.md). Build Rojo concluído. Console com o aviso anterior do asset 203785492.
+- Recuperação pela cena de `ec3a6f8` e código desta entrega. [Biblioteca](../assets/CATALOG.md). Sem mudança de cena persistente, upload ou publicação. Revisão dos quatro pontos em sequência, mixagem, dupla e dispositivos na entrega 5.

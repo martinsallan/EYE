@@ -1,5 +1,12 @@
 # Biblioteca de produção · Ferrugem e Eclipse
 
+## Oficina móvel · 12/12/2026
+
+[Peças](../src/shared/WorkshopParts.luau) · [Montagem e movimento](../src/client/VehicleEffects.luau) · [Play solo](../docs/REMASTER_4.md). Produção original interna com materiais nativos, sem UV, atlas, exportação ou LOD externo. Peças ancoradas sem colisão, toque ou consulta. Reconstrução automática pelo Rojo sobre o place 3.
+
+- Galão em óxido, grafite e latão, 17 partes por âncora Fuel, X nas faces ±Z. Escala 0,68 no braço direito R6. Bobina de cobre com flanges em verde-petróleo, eixo X, 14 partes. Caixa com quatro peças adicionais em GeneratorUpgrade. No gerador, escala 0,74 e centro local −1,63 / 3,07 / 3,61.
+- Frente −Z, pivô do veículo. 43 partes de acabamento sobre as malhas existentes. Até 18 cubos de Slate no carro. 36 marcas no volume de proteção. Áudio nativo Roblox referenciado diretamente por `rbxasset://sounds/` em VehicleEffects, com switch.wav, snap.wav, impact_water.mp3, bass.wav e button.wav. Uso no motor, sem redistribuição dos arquivos.
+
 ## Estrada do viaduto · 12/12/2026
 
 **Integrada e verificada** em Play solo no OLHO 76527856800261. [Fonte manual](../src/studio/RemasterRoad.luau) · [Modelo de acabamento](road/estrada-do-viaduto.rbxm) · [Place](places/eye-m5.1-remaster-3.rbxl) · [Prévias](../docs/REMASTER_3.md). Produção original de THE EYE para uso interno. Sem assets externos novos, licença adicional ou upload.

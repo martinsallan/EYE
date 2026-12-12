@@ -312,6 +312,9 @@ deposit.Triggered:Connect(function(player)
 		return
 	end
 	pickup.used = true
+	if chapter then
+		vehicle:SetAttribute("Transfers", (vehicle:GetAttribute("Transfers") or 0) + 1)
+	end
 	releaseFuel(player)
 	fuel = math.min(config.TankCapacity, fuel + pickup.amount)
 	publishFuel()
@@ -411,7 +414,7 @@ end
 
 local function publishVehicleStone()
 	vehicle:SetAttribute("VehiclePetrification", vehicleStone)
-	paintStone(vehicle, vehicleStone, 0.9)
+	paintStone(vehicle, vehicleStone, if chapter then 0.66 else 0.9)
 end
 
 local function finishMatch(result)
@@ -453,6 +456,9 @@ local function resetMatch()
 	vehicle:PivotTo(origin)
 	if stopFreeDrive then
 		stopFreeDrive(true)
+	end
+	if chapter then
+		vehicle:SetAttribute("Transfers", 0)
 	end
 	vehicle:SetAttribute("Distance", 0)
 	publishPhase()

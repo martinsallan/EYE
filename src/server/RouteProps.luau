@@ -56,12 +56,15 @@ return function(route, config, identity)
 		end
 		local upgrade = authored.GeneratorUpgrade
 		local shelter = authored.PartialShelterVolume
+		local visual
 		if identity then
+			visual = identity.generatorUpgrade(upgrade)
+			upgrade.Transparency = 1
 			identity.dressShelter(shelter)
 		else
 			sign(shelter, "Abrigo parcial")
 		end
-		return pickups, { part = upgrade, sign = sign(upgrade, "Eficiência do gerador") }, shelter
+		return pickups, { part = upgrade, visual = visual, sign = sign(upgrade, "Eficiência do gerador") }, shelter
 	end
 
 	local fuelPickupPercent = 100 * config.FuelPickupAmount / config.TankCapacity

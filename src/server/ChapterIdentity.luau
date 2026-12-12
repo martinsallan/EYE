@@ -86,27 +86,23 @@ local function dressVehicle(vehicle)
 	mount("PilotHandle", Vector3.new(0.75, 0.13, 0.2), -1.65, 1.63, -1.25, brass)
 end
 
+local parts = require(game:GetService("ReplicatedStorage").TheEyeShared.WorkshopParts)
+
 local function fuelCan(marker)
-	local group = model(marker, "Jerrycan")
-	local frame = marker.CFrame
-	local function detail(name, size, x, y, z, color)
-		return piece(group, frame * CFrame.new(x, y, z), name, size, color)
+	local group = parts.can(marker.CFrame)
+	group.Parent = marker
+	return group
+end
+
+local function generatorUpgrade(marker)
+	local group, part = parts.assembly("GeneratorKit", marker.CFrame)
+	part("Case", CFrame.new(0,-1,0), Vector3.new(2.65,0.5,1.68), teal)
+	part("Rim", CFrame.new(0,-0.78,0), Vector3.new(2.74,0.08,1.74), rubber)
+	for _, side in {-1,1} do
+		part("Latch", CFrame.new(side*0.84,-0.93,0), Vector3.new(0.18,0.32,1.72), brass)
 	end
-	detail("PressedSteel", Vector3.new(1.78, 1.74, 0.94), 0, -0.43, 0, oxide)
-	detail("Shoulder", Vector3.new(1.49, 0.24, 0.9), 0, 0.52, 0, oxide)
-	for _, x in { -0.63, 0.22 } do
-		detail("HandlePost", Vector3.new(0.17, 0.36, 0.29), x, 0.75, 0, steel)
-	end
-	detail("Handle", Vector3.new(1.12, 0.19, 0.32), -0.2, 0.98, 0, steel)
-	detail("Cap", Vector3.new(0.4, 0.25, 0.56), 0.64, 0.73, 0, brass)
-	for _, side in { -1, 1 } do
-		for _, angle in { -0.63, 0.63 } do
-			piece(group, frame * CFrame.new(0, -0.46, side * 0.5) * CFrame.Angles(0, 0, angle),
-				"StampedRib", Vector3.new(0.12, 1.27, 0.06), Color3.fromRGB(105, 48, 34))
-		end
-		local badge = detail("FuelBadge", Vector3.new(1.32, 0.27, 0.07), 0, -0.44, 0.54 * side, brass)
-		sign(badge, if side == 1 then Enum.NormalId.Back else Enum.NormalId.Front, "COMBUSTÍVEL", rubber)
-	end
+	parts.coil(marker.CFrame * CFrame.new(0,-0.02,0)).Parent = group
+	group.Parent = marker
 	return group
 end
 
@@ -150,5 +146,6 @@ end
 return {
 	dressVehicle = dressVehicle,
 	fuelCan = fuelCan,
+	generatorUpgrade = generatorUpgrade,
 	dressShelter = dressShelter,
 }

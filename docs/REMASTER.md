@@ -11,14 +11,14 @@ Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha 
 | 1 | Oficina e avenida como referência de produção, com auditoria do capítulo e biblioteca inicial | Concluída |
 | 2 | Casa, bairro e cidade inicial exploráveis | Concluída |
 | 3 | Estrada, povoado, paradas e chegada ao viaduto | Concluída |
-| 4 | Veículo, recursos, proteção e petrificação integrados | Pendente |
+| 4 | Veículo, recursos, proteção e petrificação integrados | Concluída |
 | 5 | Interface, apresentação audiovisual e revisão completa do capítulo | Pendente |
 
 ### Retomada
 
-**Próxima entrega · 4, veículo, recursos e fenômenos.** Confirme pelo MCP o OLHO 76527856800261, o grupo `TheEyeChapter01["Estrada do viaduto"]` com 1.957 descendentes, os 147 waypoints, a cidade, a oficina e o atributo `Lighting.ChapterDuskAuthored`. A [cópia da entrega 3](../assets/places/eye-m5.1-remaster-3.rbxl) contém as três montagens. Preserve alterações posteriores e não reaplique os roteiros.
+**Próxima entrega · 5, interface e revisão completa.** Confirme pelo MCP o OLHO 76527856800261, as três montagens e a luz autoral. A [cópia 3](../assets/places/eye-m5.1-remaster-3.rbxl) com o Rojo desta revisão recompõe a entrega 4. Preserve alterações posteriores. Não reaplique os roteiros.
 
-Parta da auditoria por componente abaixo, da [viagem até Won](REMASTER_3.md) e da [biblioteca](../assets/CATALOG.md). Compare o carro em movimento e o acesso aos quatro galões. A soleira do abrigo em X −724,5 foi verificada no ciclo real. Preserve os contratos de ChapterIdentity, RouteProps, FreeDrive e ChapterSignals. Compare exposição, campo, falha, derrota e reinício.
+Consulte [veículo e fenômenos](REMASTER_4.md), a [viagem](REMASTER_3.md) e as [vistas de referência](REMASTER_1.md). Preserve os sinais de interação, confira os quatro galões no percurso completo e revise a mixagem, a tela pequena, a dupla e a recuperação local. Após a entrega 5, aguarde o playtest do usuário.
 
 **Decisão sobre o Olho** — Preservar a implementação atual. A avaliação acontece na entrega 1. Uma mudança exige aprovação explícita do usuário. A ausência de decisão mantém o Olho atual e permite concluir as cinco entregas.
 

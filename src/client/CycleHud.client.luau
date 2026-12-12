@@ -38,6 +38,7 @@ returnBoundary.Parent = fieldVolume
 local drawField, drawReferenceEye
 if chapterSignals then
 	drawField = chapterSignals.fieldAppearance(fieldVolume)
+	task.spawn(require(script.Parent.VehicleEffects), vehicle, config)
 else
 	local eyeAnchor = Instance.new("Attachment")
 	eyeAnchor.Name = "EyeMarkerAnchor"
@@ -248,8 +249,7 @@ local function render()
 	eye.TextColor3 = palette[state]
 	border.Color = palette[state]
 	if drawField then
-		drawField(warning or awake, awake and fieldActive,
-			if fieldActive then mint elseif fuel == 0 then palette.Acordado else palette.Despertando)
+		drawField(warning or awake, awake and fieldActive, fuel == 0)
 	else
 		local progress = math.clamp(1 - remaining / config.WarningSeconds, 0, 1)
 		local pulse = if urgent then 0.5 + 0.5 * math.sin(now * 12) else 0
@@ -340,6 +340,9 @@ local function render()
 			playAlert("urgent", 1.05)
 		end
 	elseif not active and previousState then
+		if alert.IsPlaying then
+			alert:Stop()
+		end
 		alertVersion += 1
 	end
 	previousState = state

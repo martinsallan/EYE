@@ -62,7 +62,7 @@ local roundProfiles = {
 	Torso = { Vector2.new(0.76, 0.80), Vector2.new(0.95, 0.93) },
 	Head = { Vector2.new(0.60, 0.91), Vector2.new(0.64, 0.93) },
 }
-local stoneColor = Color3.fromRGB(148, 143, 142)
+local slate = { Color3.fromHex("76788C"), Color3.fromHex("9091A1"), Color3.fromHex("66697F") }
 
 local root = Instance.new("Folder")
 root.Name = "EyePetrificationEffects"
@@ -139,6 +139,7 @@ local function createEffect(character, seed)
 		-- Give each stone its own onset interval while keeping the bands ordered.
 		local step = (interval[2] - interval[1]) / #stones
 		for index, stone in ipairs(stones) do
+			stone.color = slate[1 + (index + band) % #slate]
 			stone.start = interval[1] + step * (index - 1 + random:NextNumber(0, 0.45))
 			stone.span = math.min(1 - stone.start, random:NextNumber(0.18, 0.32))
 		end
@@ -160,7 +161,7 @@ local function drawStone(folder, stone, body, halfSize, growth)
 		rock.CanQuery = false
 		rock.CastShadow = false
 		rock.Material = Enum.Material.Slate
-		rock.Color = stoneColor
+		rock.Color = stone.color
 		stone.part = rock
 	end
 	if growth ~= stone.growth or halfSize ~= stone.lastHalfSize then
