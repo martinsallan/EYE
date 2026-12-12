@@ -40,7 +40,9 @@ No capítulo, embarque no assento do piloto com **E** e dirija com **WASD** ou a
 
 ## Backup e restauração
 
-Abra uma cópia de [eye-m5.1-estrada.rbxl](assets/places/eye-m5.1-estrada.rbxl) para recuperar a cena mais recente versionada. Ela contém o código de `ed06b7e`. Sincronize o código atual para obter também o ajuste de velocidade de `e946184`. A [cópia da oficina](assets/places/eye-m5.1-oficina.rbxl) é anterior à retificação da estrada. A [pista técnica](docs/STUDIO_HISTORY.md#reproduzir-o-teste-de-transporte) e os roteiros antigos ficam documentados para reprodução histórica.
+Abra uma cópia de [eye-m5.1-remaster-1.rbxl](assets/places/eye-m5.1-remaster-1.rbxl) para recuperar a cena da entrega 1, com a oficina, a avenida, a luz autoral e o código do mesmo commit que adicionou o arquivo. Confira o [catálogo](assets/CATALOG.md) e as [capturas de referência](docs/REMASTER_1.md). O modelo já está instalado. Não repita a montagem nessa cópia.
+
+A [cópia da estrada](assets/places/eye-m5.1-estrada.rbxl) preserva o cenário anterior ao remaster com o código de `ed06b7e`. Sincronize o código para obter a velocidade de `e946184`. A [primeira oficina](assets/places/eye-m5.1-oficina.rbxl) antecede a retificação. A [pista técnica](docs/STUDIO_HISTORY.md#reproduzir-o-teste-de-transporte) e os roteiros antigos ficam documentados para reprodução histórica.
 
 Capture uma cópia `.rbxl` em `assets/places/` sempre que uma mudança relevante depender de cenário, terreno, iluminação ou outros dados do Studio. Para o place na Roblox, use **Arquivo → Baixar uma cópia**. Para uma sessão local, use o comando de salvar em arquivo. Referencie o nome da cópia e o commit de código correspondente ao registrar o marco. Exporte separadamente modelos próprios reutilizáveis em `.rbxm` ou `.rbxmx` sob `assets/` e preserve seus arquivos-fonte de modelagem. Ao incorporar um asset externo, registre ID, origem, versão ou data, licença e dependências junto ao asset. Guarde uma cópia recuperável da geometria quando ela estiver disponível.
 

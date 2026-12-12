@@ -8,7 +8,7 @@ Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha 
 
 | Ordem | Resultado jogável | Estado |
 | --- | --- | --- |
-| 1 | Oficina e avenida como referência de produção, com auditoria do capítulo e biblioteca inicial | Pendente |
+| 1 | Oficina e avenida como referência de produção, com auditoria do capítulo e biblioteca inicial | Concluída |
 | 2 | Casa, bairro e cidade inicial exploráveis | Pendente |
 | 3 | Estrada, povoado, paradas e chegada ao viaduto | Pendente |
 | 4 | Veículo, recursos, proteção e petrificação integrados | Pendente |
@@ -16,7 +16,9 @@ Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha 
 
 ### Retomada
 
-Ainda não há execução do remaster. Comece pela inspeção do capítulo no Studio e prossiga até a oficina jogável na mesma entrega. O [README](../README.md) identifica a cópia de recuperação anterior ao remaster. Confira o estado atual do place antes de assumir que corresponde à cópia.
+**Próxima entrega · 2, casa e cidade inicial.** Confirme o OLHO 76527856800261 e procure `TheEyeChapter01.Workshop.Oficina e avenida` (507 descendentes) e `Lighting.ChapterDuskAuthored`. A [cópia da entrega 1](../assets/places/eye-m5.1-remaster-1.rbxl) já contém a cena integrada e o código desta revisão. O trabalho foi local, sem publicação. Preserve mudanças posteriores ao comparar a sessão com a cópia. Não reaplique a montagem sobre a oficina pronta.
+
+Comece pelo percurso entre a janela, a porta e a praça. Compare com as [capturas da entrega 1](REMASTER_1.md) e reaproveite a [biblioteca](../assets/CATALOG.md). Conserve os encaixes sobre os postes da avenida e a vista da fenda. A abertura de casa, os registros do bairro e as fachadas além da baia continuam para a entrega 2.
 
 **Decisão sobre o Olho** — Preservar a implementação atual. A avaliação acontece na entrega 1. Uma mudança exige aprovação explícita do usuário. A ausência de decisão mantém o Olho atual e permite concluir as cinco entregas.
 
@@ -64,9 +66,39 @@ Redesenhe a HUD provisória, prompts, objetivos, registros, avisos, transições
 
 ## Auditoria de modelos
 
-Preencher na entrega 1 por família observada. Para cada família, registre localização e evidência, problema, decisão, justificativa artística e técnica, potencial de reúso, prioridade, custo de desempenho estimado ou medido, dependências e entrega responsável. Atualize a decisão quando a integração trouxer evidência nova.
+Inspeção de 12/12/2026 em Edit e Play solo. [Capturas, posições, limitações de streaming e medições](REMASTER_1.md). As contagens são de partes da cena em Edit, salvo indicação. Baixo, médio e alto estimam o custo adicional de renderização por repetição, luzes, transparência ou geometria. A prioridade é relativa à entrega indicada. Reavaliar ao integrar.
 
-Classifique entre preservar, refinar no Studio, remodelar no Blender, combinar Studio e Blender, substituir por módulos reutilizáveis ou propor remoção de redundância. Avalie o carro por componente. Considere arquitetura e encaixes, mobiliário urbano e doméstico, oficina, máquinas, natureza, rochas, objetos de gameplay e tudo mais que aparecer na inspeção. Compare ganho de silhueta e acabamento na câmera real, frequência de uso, facilidade de edição, colisões e custo de renderização.
+| Família e evidência | Decisão, motivo e reúso | Dependência e custo | Entrega · prioridade |
+| --- | --- | --- | --- |
+| [Garagem](art/remaster-1/antes-frente.jpg), fachada e encaixes | Refinada no Studio. O beiral sumia no escuro. Marquise com chanfro, placa e ferragens reutilizáveis. | Vãos originais e saída do carro. 57 partes de fachada adicionadas. | 1 · alta |
+| [Bancada](art/remaster-1/bancada.jpg), estoque, eletricidade e máquinas | Preservar recado e estante. Equipar a baia vazia com compressor, enrolador, pneus e barra pintada. Clonar nas oficinas. | Painel e calhas existentes, 159 partes incluindo canaleta, só dois volumes sólidos. | 1 · alta |
+| [Avenida](art/remaster-1/antes-volante.jpg), postes, calçadas e vegetação | Substituir a repetição de bordas lisas por módulos de guia, fiação e margem. Reusar luminárias e cercas. | Travessia e eixo livre. 250 partes e uma luz adicional. | 1 · alta |
+| [Casa](art/remaster-1/casa.jpg), mobília e recados de CityOpening | Refinar no Studio. Cama e mesa comprimem a câmera. Reusar batentes, pés, gavetas e pintura em casas e pensão. | Escala 1,3, R6, janela e ReadCityRecord. Médio por interior repetido. | 2 · alta |
+| [Bairro](art/remaster-1/bairro.jpg), comércio e telhados | Substituir panos cegos de tijolo por módulos de reboco, beirais e telhas. Variar reparos e preservar aberturas. | CityOpening tinha 1.184 descendentes. Custo alto se repetir telha individual. | 2 · alta |
+| [Praça, bancos, avisos e travessia](art/remaster-1/travessia.jpg) | Refinar no Studio. Dar continuidade ao passeio e destacar a evacuação com placas esmaltadas e bancos modulares. | Cruzamento, luminárias e cabos já alinhados. Médio. | 2 · média |
+| [Pista e acostamentos](art/remaster-1/ultimo.jpg) | Preservar topo plano. Refinar recape, juntas e sinalização modular nos trechos nus. | Road tem 368 partes. 147 waypoints, sondas de FreeDrive. Médio pela extensão. | 3 · alta |
+| [Relevo, cortes e flora](art/remaster-1/bairro.jpg) | Preservar Terrain. Combinar massas maiores de ardósia, copas cúbicas e piteiras. Reduzir cascalho redundante apenas após comparar à distância. | Landscape tem 1.856 partes. Alto se copiar densidade urbana pelo vale. | 3 · média |
+| [Primeiro posto](art/remaster-1/posto.jpg), casas, caixa d’água e petrificados do [povoado](art/remaster-1/povoado.jpg) | Substituir caixas lisas por módulos da cidade e oficina. Refinar caixa d’água e silhuetas dos moradores no Studio. | PetrifiedVillage tem 31 partes. Preservar acesso a Fuel e letreiros. Médio. | 3 · alta |
+| [Abrigo e soleira](art/remaster-1/abrigo.jpg) | Refinar cobertura aberta e placa para distinguir a proteção parcial do campo. Reusar pilares e pintura. | PartialShelterVolume e acesso à melhoria. Baixo. | 3 · alta |
+| [Posto final e viaduto](art/remaster-1/chegada.jpg) | Refinar no Studio com vãos repetidos e posto reconhecível. Testar o pilar central que encobre a direção do Olho na chegada. | ViaductAscent tem 21 partes. Arrival e cota da pista. Médio. | 3 · alta |
+| [Galões](art/remaster-1/posto.jpg) e [melhoria](art/remaster-1/abrigo.jpg) | Refazer como módulos nativos com alça, X, tampa e bobina. Diferenciar a peça de gerador do bloco azul à distância. | ChapterIdentity, quatro âncoras de combustível, GeneratorUpgrade e prompts. Baixo. | 4 · alta |
+| [Campo](art/remaster-1/acordado.jpg), [pedra R6](art/remaster-1/pedra.jpg) e caminhada | Preservar sincronização. Refinar no Studio contorno em espera, brilho contínuo ativo e tom da ardósia sob luz quente. Reusar no ambiente. | ChapterSignals, ChapterWalk, Petrification e volumes reais. Médio por avatar e transparência. | 4 · alta |
+| [HUD, prompts e registros](art/remaster-1/leitura.jpg), efeitos e som | Refinar instrumentos com a linguagem da placa. O painel cobre a margem esquerda. Separar avisos, motor e ambiência. | Estados reais, reinício e dispositivos. Médio por camadas e áudio simultâneo. | 5 · alta |
+| [Olho e tempestade](art/remaster-1/acordado.jpg) | Preservar. A fenda e a busca são reconhecíveis. [Comparação das três alternativas](REMASTER_1.md#avaliação-do-olho). | Cliente, câmera e PhaseEnd. Nenhum acréscimo ao modelo. | 1 · avaliação concluída |
+
+### Veículo por componente
+
+[Traseira](art/remaster-1/depois-bocal.jpg) · [Frente](art/remaster-1/fachada-carro.jpg) · [Assentos](art/remaster-1/embarque.jpg) · [Em movimento](art/remaster-1/conducao.jpg). Entrega 4. Bodywork tem 66 MeshParts no Studio. A [fonte local](../assets/vehicles/model-salvage-car.mjs) gera 18 malhas e 19.960 triângulos no GLB. Priorizar reúso das malhas existentes. Qualquer reimportação com upload depende de autorização.
+
+| Componentes em Bodywork | Decisão e potencial de reúso | Encaixe, custo estimado e prioridade |
+| --- | --- | --- |
+| Chassi e para-choques, capô e frente em cunha | Preservar a silhueta baixa. Refinar chapas e desgaste nas extremidades no Studio com ferragens da oficina. | Chassis e sondas. Baixo · média |
+| Quatro caixas de roda e quatro rodas | Preservar giro e pivôs. Refinar sulco e cubo só se houver ganho em movimento. Replicar por eixo. | FreeDrive e curso de giro. Alto se multiplicar gomos · alta |
+| Bancos do piloto e passageiro, santo-antônio e estribos | Preservar aberta a linha de embarque. Refinar cintas e apoios em pares. | DriverSeat, PassengerSeat e cabeça R6. Baixo · alta |
+| Painel e volante | Refinar no Studio a leitura durante a curva, com escala de instrumento da oficina. | Pose do piloto e comando de direção. Baixo · média |
+| Motor exposto | Refinar com aletas, correia e movimento articulado. Reusar a linguagem do compressor. | Folga do capô e estado de movimento. Médio · média |
+| Tanque compartilhado e tampa | Preservar tampa dourada e posição. Refinar cintas e repetir o latão no galão para reduzir dependência do texto. | FuelFiller e transferência. Baixo · alta |
+| Gerador do campo | Refinar ventilação e conexão com a melhoria. Distinguir do tanque mesmo sem cor e repetir peças na bancada. | Pivô, estado de energia e instalação. Médio · alta |
 
 ## Biblioteca de produção
 

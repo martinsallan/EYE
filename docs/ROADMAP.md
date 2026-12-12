@@ -4,7 +4,7 @@
 
 O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
 
-M4 e M5 encerrados. O acabamento segue em andamento. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho tem íris vermelha sobre fundo liso. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. A conferência visual em movimento e o playtest do capítulo completo pelo usuário continuam pendentes.
+M4 e M5 encerrados. A entrega 1 do remaster foi verificada em movimento na avenida. Segue a casa e a cidade inicial. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho foi preservado. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. O playtest do capítulo completo pelo usuário continua pendente.
 
 ## Entregas concluídas
 
@@ -265,3 +265,11 @@ O validador da skill e o build do Rojo passaram. Entrega documental, sem mudanç
 ## M5.1 · Organização do remaster em 12/12/2026
 
 O projeto passou a registrar a sequência de produção e os critérios de conclusão em [REMASTER.md](REMASTER.md). A auditoria de modelos, a biblioteca reutilizável e a oficina formam uma única entrega. Este registro documenta o planejamento. Nenhuma etapa de produção foi executada nesta revisão.
+
+## M5.1 · Remaster 1 de 5 · Oficina e avenida em 12/12/2026
+
+- **Produção.** No OLHO 76527856800261, a oficina da Nina recebeu marquise, emblema, interior pintado, ferramentas e máquinas. A avenida recebeu guias, remendos, postes, cabos e vegetação até a travessia. A luz do Studio permanece em Play com `ChapterDuskAuthored`. As cópias antigas usam o entardecer anterior. O [catálogo](../assets/CATALOG.md) descreve 10 grupos com 466 partes, dois volumes de colisão e uma luz nova.
+- **Refinamento.** A prévia no cliente revelou a perda de contraste do carro sob a luz original. A bruma fria e a iluminação local separaram o tanque do asfalto. O segundo passe ajustou os prolongamentos dos postes, os reparos e chanfros, a canaleta e o enrolador. A [auditoria](REMASTER.md#auditoria-de-modelos) orienta o reúso e as prioridades seguintes.
+- **Verificação.** Build do Rojo 7.6.1, sincronização dos scripts e Play solo R6. Caminhada, leitura do recado, aproximação da tampa, embarque com E, avanço com W, parada, três fases reais, retomada e desembarque com Espaço. O campo protegeu o ocupante e o avatar exposto petrificou na oficina. Sem mudança de ciclo, economia, velocidade ou volumes de proteção. Permanecem os 147 waypoints. O Olho continua como estava. [Comparações e recomendação](REMASTER_1.md).
+- **Desempenho e limites.** Sem sombras na contagem, as chamadas de desenho passaram de 151 para 158 na fachada e de 331 para 334 na parada da avenida. As amostras não medem FPS sustentado. O console repetiu o aviso histórico de tipo do asset 203785492. Sem erro novo do capítulo. Restam o percurso completo, dispositivos, dupla e o playtest do usuário nas etapas previstas.
+- **Recuperação.** [Snapshot da entrega 1](../assets/places/eye-m5.1-remaster-1.rbxl) com o código do commit que o adiciona, derivado de `1049001`. Foram conferidos os 2.295 blocos do arquivo, a presença dos scripts e do novo grupo. O ensaio ocorreu na sessão de origem. A reabertura para revisão completa fica na entrega 5. [Montagem manual](../src/studio/RemasterWorkshop.luau) somente sobre a estrada retificada anterior, no place confirmado. [Modelo local](../assets/workshop/oficina-e-avenida.rbxm) exportado separadamente. Sem publicação ou upload.

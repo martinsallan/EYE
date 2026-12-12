@@ -38,6 +38,11 @@ local function restlessGaze(elapsed)
 end
 
 local function applyDusk()
+	-- Cópias anteriores à oficina remasterizada ainda dependem da luz do cliente.
+	if Lighting:GetAttribute("ChapterDuskAuthored") then
+		return
+	end
+
 	local RGB = Color3.fromRGB
 	Lighting.ClockTime = 18.70
 	Lighting.Ambient = RGB(96, 80, 92)
