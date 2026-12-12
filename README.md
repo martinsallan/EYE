@@ -4,6 +4,10 @@ Aventura de sobrevivência solo e cooperativa em Roblox e Luau. O M5.1 cobre o a
 
 [Design](docs/GAME_DESIGN.md) · [Direção de arte](docs/ART_DIRECTION.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Histórico do Studio](docs/STUDIO_HISTORY.md)
 
+## Remaster do primeiro capítulo
+
+Peça **“Astra, faça a próxima entrega do remaster.”** O [plano e o ponto de retomada](docs/REMASTER.md) acompanham o projeto entre conversas. Cada pedido cobre uma entrega jogável inteira, incluindo produção, integração e conferência. Se houver interrupção, o mesmo comando retoma o trabalho em aberto.
+
 ## Fluxo de desenvolvimento
 
 1. Confira o Git e as decisões recentes. Escolha uma entrega jogável e defina como observá-la.

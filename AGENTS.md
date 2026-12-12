@@ -1,5 +1,6 @@
 # THE EYE
 
+- Durante o remaster do M5.1, interprete “faça a próxima entrega” como uma solicitação de implementação. Abra [REMASTER.md](docs/REMASTER.md), retome a entrega em andamento ou execute a primeira pendente na ordem do quadro. Conclua uma entrega por pedido, atualize o quadro e a retomada antes do commit. Preserve o Olho até autorização explícita. Com o quadro concluído, informe o encerramento e aguarde o playtest do usuário.
 - Consulte o histórico das entregas no [roadmap](docs/ROADMAP.md), as regras no [design](docs/GAME_DESIGN.md) e a divisão entre Studio e Rojo na [arquitetura](docs/ARCHITECTURE.md).
 - Antes de criar, modificar ou revisar estruturas, rotas ou qualquer elemento visual, use a skill local [the-eye-art-direction](.agents/skills/the-eye-art-direction/SKILL.md) e consulte [Ferrugem e Eclipse](docs/ART_DIRECTION.md). Abra a prancha pertinente. A regra inclui Studio, modelagem externa, animações, efeitos, interface e código com impacto visual. Se a skill não aparecer no catálogo, leia o arquivo diretamente. A HUD atual é provisória e a prancha de interface orienta apenas a aparência.
 - Implemente uma entrega jogável por vez. Defina o comportamento esperado e como observá-lo no Studio. Reaproveite os sistemas existentes e introduza abstrações conforme o código precisar delas.

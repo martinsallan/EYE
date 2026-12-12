@@ -2,6 +2,8 @@
 
 ## Estado atual · M5.1
 
+O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
+
 M4 e M5 encerrados. O acabamento segue em andamento. A estrada é plana, o carro chega a 32 studs/s em avanço e a 10 em ré, e o Olho tem íris vermelha sobre fundo liso. A HUD é provisória. Use [Ferrugem e Eclipse](ART_DIRECTION.md) nas próximas entregas e o [README](../README.md) para recuperar a cena. A conferência visual em movimento e o playtest do capítulo completo pelo usuário continuam pendentes.
 
 ## Entregas concluídas
@@ -259,3 +261,7 @@ O build do Rojo passou e os scripts foram sincronizados no place OLHO (`76527856
 [Ferrugem e Eclipse](ART_DIRECTION.md) reúne referências do mundo e da interface. O [AGENTS.md](../AGENTS.md) orienta o uso da [skill local](../.agents/skills/the-eye-art-direction/SKILL.md) em alterações visuais e estruturais, inclusive na modelagem externa. O histórico de autoria foi separado do procedimento atual de recuperação.
 
 O validador da skill e o build do Rojo passaram. Entrega documental, sem mudança de cena ou Luau. A aplicação visual será conferida por entrega no Studio. O estudo de interface define aparência e deixa a composição aberta.
+
+## M5.1 · Organização do remaster em 12/12/2026
+
+O projeto passou a registrar a sequência de produção e os critérios de conclusão em [REMASTER.md](REMASTER.md). A auditoria de modelos, a biblioteca reutilizável e a oficina formam uma única entrega. Este registro documenta o planejamento. Nenhuma etapa de produção foi executada nesta revisão.
