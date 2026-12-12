@@ -10,7 +10,7 @@ local DILATED_PUPIL = Vector3.new(161, 189, 18)
 local FOCUSED_PUPIL = Vector3.new(59, 115, 18)
 
 local SkyEyeModel = {}
-SkyEyeModel.Position = Vector3.new(1400, 950, -2640)
+SkyEyeModel.Position = Vector3.new(-711, 950, -3300)
 
 local function piece(parent, name, color, material)
 	local part = Instance.new("Part")
