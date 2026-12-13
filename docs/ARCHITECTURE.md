@@ -20,6 +20,13 @@ Para editar Luau localmente, trabalhe em `src/`. Use estes passos quando precisa
 3. Execute `rojo serve default.project.json --address 127.0.0.1 --port 34872`. Use um servidor por porta. Se o Studio não alcançar o servidor da sandbox, use um terminal local do Windows.
 4. No plugin Rojo, conecte a `localhost:34872`, confira o projeto EYE e revise a prévia. O Rojo gerencia todos os filhos das três pastas mapeadas. Preserve qualquer edição local antes de aceitar.
 
+### Conferência obrigatória após cada implementação
+
+1. Depois da última alteração, confirme pelo MCP o place e o modo **Edit**. Uma sessão de Play já iniciada pode conter cópias antigas. Não encerre uma partida do usuário sem autorização.
+2. Use o mapeamento de [default.project.json](../default.project.json) para localizar cada script criado ou alterado. Releia pelo MCP o código completo no Studio e compare com o arquivo local final, normalizando as quebras de linha. Se houver edições abertas no editor, confira também esse conteúdo. Para remoções e renomeações, confirme a ausência do caminho antigo e confira o novo quando aplicável.
+3. Para mudanças na cena, confira as instâncias e propriedades afetadas. Os roteiros de `src/studio/` são manuais. Verifique o resultado esperado na cena sem reexecutar automaticamente um roteiro de montagem.
+4. Se houver diferença, verifique a raiz do projeto, o servidor Rojo e a conexão do plugin. Preserve edições exclusivas do Studio, sincronize os itens afetados e repita a leitura. Se o Rojo estiver indisponível, aplique pelo MCP apenas as alterações autorizadas e confira novamente. Se a conferência continuar bloqueada, informe o motivo e quais itens faltam verificar, conforme o [AGENTS.md](../AGENTS.md).
+
 Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode `rojo build --output build/EYE-code.rbxlx`. Esse arquivo contém só a árvore do Rojo.
 
 ## Backup e restauração

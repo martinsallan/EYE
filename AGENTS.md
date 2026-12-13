@@ -2,11 +2,17 @@
 
 Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendências e o índice dos guias. O remaster terminou. Preserve o Olho até autorização explícita do usuário.
 
+## Sincronização obrigatória após cada implementação
+
+- **Após cada implementação, inclusive um ajuste de valor, confirme a sincronização no Studio pelo MCP antes da entrega.** Se fizer outra correção, repita a conferência. Essa etapa é dispensável quando a tarefa altera apenas a documentação.
+- Siga o [procedimento de sincronização](docs/ARCHITECTURE.md#sincronização). No place correto, em modo Edit, compare o conteúdo completo de cada script afetado com a versão local final. Confira também criações, remoções, renomeações e alterações na cena. Um commit, um build ou o Rojo conectado, por si só, não comprovam a sincronização.
+- Se houver divergência, preserve as edições do usuário, corrija a sincronização e confira novamente. Informe na resposta o que verificou. Se algo impedir a conferência, indique o bloqueio e os itens pendentes. Não declare a implementação concluída nem pronta para testar enquanto a sincronização estiver pendente.
+
 ## Validação econômica
 
 - **O usuário faz a validação principal no Studio**, incluindo visual, jogabilidade e balanceamento. Economize tempo e cota. Evite testes a cada alteração.
 - Ao final da tarefa, revise o diff e faça apenas a checagem local mais barata que esclareça uma dúvida concreta. Para documentação, basta revisar as alterações. Rode um build só quando ele ajudar a verificar a mudança.
-- Não abra o Studio, consulte o MCP, inicie playtests ou tire prints por rotina. Use esses recursos se o usuário pedir ou se forem indispensáveis para implementar a mudança ou investigar um problema específico. Limite a verificação ao ponto necessário e evite ciclos de capturas e ajustes.
+- Além da conferência obrigatória de sincronização, use o Studio e o MCP apenas quando solicitado ou necessário. A conferência dispensa playtests e capturas de tela. Evite ciclos de capturas e ajustes.
 - Informe brevemente o que conferiu e, quando útil, indique um ou dois pontos para o usuário observar no jogo. Não declare como testado o que ficou para ele.
 
 ## Fluxo de trabalho
