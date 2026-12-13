@@ -57,7 +57,7 @@ function SkyEyeModel.create(frame)
 	end
 	local function pose(opening, offset, focus, motionTime, tension)
 		moveLids(opening, motionTime, tension)
-		drawIris(opening > 0, offset, focus, motionTime, tension)
+		drawIris(offset, focus, motionTime, tension)
 	end
 	pose(0, Vector3.zero, 0, 0, 0)
 	return model, pose, { bounds = lidBounds, overlaps = apertureOverlaps, ripple = makeLidRipple }

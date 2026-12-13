@@ -91,15 +91,11 @@ return function(surface, halfWidth)
 			local top, bottom = bounds(col.u, col.arch, col.seam, col.rise, col.fall)
 			local y0 = math.round(HEIGHT / 2 - top)
 			local y1 = math.round(HEIGHT / 2 - bottom)
-			if col.top ~= y0 or col.bottom ~= y1 then
+			col.changed = col.top ~= y0 or col.bottom ~= y1
+			if col.changed then
 				col.top, col.bottom = y0, y1
-				col.upper.Position = UDim2.fromOffset(col.left, y0 + 2)
-				col.lower.Position = UDim2.fromOffset(col.left, y1 - 2)
-				col.sclera.Visible = y1 > y0
-				if y1 > y0 then
-					col.sclera.Position = UDim2.fromOffset(col.left, y0)
-					col.sclera.Size = UDim2.fromOffset(STRIP, y1 - y0)
-				end
+				col.upper.Position = UDim2.fromOffset(col.left, y0)
+				col.lower.Position = UDim2.fromOffset(col.left, y1)
 			end
 			local core = math.max(0, 1 - math.abs(col.u - ember) / 0.34) ^ 2 * strength
 			local secondary = math.max(0, 1 - math.abs(col.u - echo) / 0.25) ^ 2 * 0.62

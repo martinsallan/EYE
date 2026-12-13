@@ -2,7 +2,8 @@ local palette = require(script.Parent.SkyEyePalette)
 local Point = Vector3.new
 local VEIN_COLOR = ColorSequence.new(palette.Scarlet, palette.LowerShade)
 local SPROUT_COLOR = ColorSequence.new(palette.Fire, palette.Crimson)
-local ROOT_FADE_END = 0.055
+local SLEEP_ROOT = palette.LowerCopper:Lerp(palette.Ember, 0.42)
+local REST_WIDTH = 0.62
 local CLIP_STEPS = 12
 
 local function taperedOpacity(opacity, progress)
@@ -56,11 +57,10 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 		local t0 = (index - 1) / (#nodes - 1)
 		local t1 = index / (#nodes - 1)
 		local first, last = nodes[index], nodes[index + 1]
-		local flow0, flow1 = first.flow, last.flow
 		local beam = Instance.new("Beam")
 		beam.Name = if growth then "GrowingVein" else "StormVein"
 		beam.Attachment0, beam.Attachment1 = first.attachment, last.attachment
-		beam.Enabled = false
+		beam.Enabled = growth == nil
 		beam.FaceCamera = true
 		beam.Segments = 5
 		local curve = (points[index + 1] - points[index]).Magnitude * 0.14
@@ -73,19 +73,7 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 		beam.LightInfluence = 0
 		local opacity0 = taperedOpacity(opacity, t0)
 		local opacity1 = taperedOpacity(opacity, t1)
-		if flow0 < ROOT_FADE_END then
-			local keys = {}
-			for sample = 0, 4 do
-				local t = sample / 4
-				local root = math.min(math.lerp(flow0, flow1, t) / ROOT_FADE_END, 1)
-				local reveal = root * root * (3 - 2 * root)
-				keys[sample + 1] = NumberSequenceKeypoint.new(t, 1 - math.lerp(opacity0, opacity1, t) * reveal)
-			end
-			beam.Segments = 8
-			beam.Transparency = NumberSequence.new(keys)
-		else
-			beam.Transparency = NumberSequence.new(1 - opacity0, 1 - opacity1)
-		end
+		beam.Transparency = NumberSequence.new(1 - opacity0, 1 - opacity1)
 		beam.Parent = origin
 		local fade, baseSegments = beam.Transparency, beam.Segments
 		local keys = fade.Keypoints
@@ -200,10 +188,17 @@ local function makeNetwork(origin, makeRipple)
 	return base, sprouts
 end
 
-local function moveNodes(nodes)
+local function moveNodes(nodes, camera, lids, opening)
 	for _, node in nodes do
 		local bend = node.ripple(node.flow * 0.85) * (1 - 0.45 * node.flow)
 		node.position = node.rest + bend * node.direction
+		-- Pull the roots onto the projected seam at rest. The original paths
+		-- sit behind the open eye, too far apart to meet a closed lid.
+		if node.flow == 0 and opening < 1 then
+			local p = node.position
+			local top, bottom = lids.bounds(camera, p.X, p.Z)
+			node.position = Point(p.X, math.lerp((top + bottom) / 2, p.Y, opening), p.Z)
+		end
 		node.attachment.Position = node.position
 		node.swell = 1 + math.clamp(0.012 * bend, -0.14, 0.14)
 	end
@@ -254,7 +249,7 @@ local function drawVessel(vessel, length, camera, strength, lids, reveals)
 	beam.Width0, beam.Width1 = width0, width1
 
 	local covered = false
-	if lids.overlaps(camera, a, b, c, d) then
+	if strength > REST_WIDTH and lids.overlaps(camera, a, b, c, d) then
 		for sample = 0, CLIP_STEPS do
 			local t = sample / CLIP_STEPS
 			local left, middle, right = a:Lerp(b, t), b:Lerp(c, t), c:Lerp(d, t)
@@ -272,23 +267,25 @@ end
 return function(origin, lids)
 	local base, sprouts = makeNetwork(origin, lids.ripple)
 	local reveals = table.create(CLIP_STEPS + 1)
-	local hadGrowth, visible = false, false
+	local hadGrowth, lastTint = false, nil
 	return function(growth, camera, opening)
-		local strength = math.min(1, opening) ^ 0.65
-		if visible ~= (strength > 0) then
-			visible = strength > 0
+		local strength = math.lerp(REST_WIDTH, 1, opening ^ 0.65)
+		local tint = math.round(math.min(1, opening / 0.7) * 16)
+		if tint ~= lastTint then
+			local t = tint / 16
+			local color = ColorSequence.new(SLEEP_ROOT:Lerp(palette.Scarlet, t),
+				palette.Copper:Lerp(palette.LowerShade, t))
 			for _, vessel in base.vessels do
-				vessel.beam.Enabled = visible
+				vessel.beam.Color = color
 			end
+			lastTint = tint
 		end
-		if visible then
-			moveNodes(base.nodes)
-			for _, vessel in base.vessels do
-				drawVessel(vessel, 1, camera, strength, lids, reveals)
-			end
+		moveNodes(base.nodes, camera, lids, opening)
+		for _, vessel in base.vessels do
+			drawVessel(vessel, 1, camera, strength, lids, reveals)
 		end
-		if visible and growth > 0 then
-			moveNodes(sprouts.nodes)
+		if growth > 0 and opening > 0 then
+			moveNodes(sprouts.nodes, camera, lids, opening)
 			for _, vessel in sprouts.vessels do
 				local drawn = growth > vessel.begins
 				if drawn then
