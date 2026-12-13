@@ -1,6 +1,7 @@
 local palette = require(script.Parent.SkyEyePalette)
 local RADIUS = 265
 local DILATED, FOCUSED = 151, 99
+local SCLERA_BLEED = 1
 
 -- Bake two half-chords per sample. Noise in angular coordinates keeps the
 -- striations radial and continuous across the seam at +/- pi.
@@ -57,10 +58,14 @@ local function paint(part, left, width, top, bottom, sourceTop, sourceBottom)
 	part.Visible = true
 end
 
-local function drawColumn(canvas, col, step, slice, y, radius)
+local function drawColumn(canvas, col, step, slice, y, radius, extendLeft)
 	local top, bottom, left = col.top, col.bottom, col.left
+	-- Unequal column heights can leave pinholes after projection without MSAA.
+	-- Extend only the white, one canvas pixel away from the moving iris.
+	local whiteLeft = if extendLeft then left - SCLERA_BLEED else left
+	local whiteWidth = step + SCLERA_BLEED
 	if not slice then
-		paint(col.sclera, left, step, top, bottom, top, bottom)
+		paint(col.sclera, whiteLeft, whiteWidth, top, bottom, top, bottom)
 		if col.lowerWhite then
 			col.lowerWhite.Visible = false
 		end
@@ -74,7 +79,7 @@ local function drawColumn(canvas, col, step, slice, y, radius)
 	local pupilBottom = math.clamp(y + inner, top, bottom)
 	local irisBottom = math.clamp(y + outer, top, bottom)
 
-	paint(col.sclera, left, step, top, irisTop, top, bottom)
+	paint(col.sclera, whiteLeft, whiteWidth, top, irisTop, top, bottom)
 	paint(slice.upper, left, step, irisTop, pupilTop, y - outer, y)
 	paint(slice.pupil, left, step, pupilTop, pupilBottom)
 	paint(slice.lower, left, step, pupilBottom, irisBottom, y, y + outer)
@@ -83,7 +88,7 @@ local function drawColumn(canvas, col, step, slice, y, radius)
 		col.lowerWhite.Parent = canvas
 	end
 	if col.lowerWhite then
-		paint(col.lowerWhite, left, step, irisBottom, bottom, top, bottom)
+		paint(col.lowerWhite, whiteLeft, whiteWidth, irisBottom, bottom, top, bottom)
 	end
 end
 
@@ -120,9 +125,11 @@ return function(canvas, columns, step)
 		local start = limit + shift
 		for index, col in columns do
 			local slice = slices[index - start]
-			if col.changed or col.slice ~= slice or (slice and (y ~= lastY or radius ~= lastRadius)) then
-				drawColumn(canvas, col, step, slice, y, radius)
-				col.slice = slice
+			local extendLeft = index <= start + span
+			if col.changed or col.slice ~= slice or col.extendLeft ~= extendLeft
+				or (slice and (y ~= lastY or radius ~= lastRadius)) then
+				drawColumn(canvas, col, step, slice, y, radius, extendLeft)
+				col.slice, col.extendLeft = slice, extendLeft
 			end
 		end
 		lastY, lastRadius = y, radius
