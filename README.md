@@ -4,7 +4,7 @@ Aventura de sobrevivência solo e cooperativa no Roblox. Do bairro dos Ipês ao 
 
 ## Estado e próximos passos
 
-**Primeiro capítulo jogável · remaster concluído (M5.1).** A cena, o veículo, as interações, a interface e o som estão integrados. Com o Olho fechado, os veios se recolhem junto à fenda e acompanham sua ondulação e seu brilho. Conforme as pálpebras se abrem, eles se alongam, engrossam e ficam vermelhos. Ao despertar, a pupila contrai e surgem novas ramificações. A HUD é provisória. O balanceamento e o M6 dependem do retorno do usuário.
+**Primeiro capítulo jogável · remaster concluído (M5.1).** A cena, o veículo, as interações, a interface e o som estão integrados. Com o Olho fechado, os veios mantêm 60% do comprimento e acompanham a ondulação e o brilho da fenda. Conforme as pálpebras se abrem, eles se alongam, engrossam e ficam vermelhos. Ao despertar, a pupila contrai e surgem novas ramificações. A HUD é provisória. O balanceamento e o M6 dependem do retorno do usuário.
 
 - **Para jogar**, veja os [controles e o roteiro de playtest](docs/GAME_DESIGN.md#como-jogar). Confira da estrada se o movimento da íris no aviso se distingue da fixação ao abrir. A avaliação do usuário inclui áudio, reinício, dupla e tela pequena.
 - **Pontos conhecidos** — grama no piso da Casa Seca e íris parcialmente enquadrada na chegada. O desempenho sustentado e a restauração em uma sessão local ainda precisam de confirmação.

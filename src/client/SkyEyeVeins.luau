@@ -3,7 +3,7 @@ local Point = Vector3.new
 local VEIN_COLOR = ColorSequence.new(palette.Scarlet, palette.LowerShade)
 local SPROUT_COLOR = ColorSequence.new(palette.Fire, palette.Crimson)
 local SLEEP_ROOT = palette.LowerCopper:Lerp(palette.Ember, 0.42)
-local REST_LENGTH = 0.12
+local REST_LENGTH = 0.60
 local REST_WIDTH = 0.44
 local CLIP_STEPS = 12
 
