@@ -4,9 +4,9 @@ Aventura de sobrevivência solo e cooperativa no Roblox. Do bairro dos Ipês ao 
 
 ## Estado e próximos passos
 
-**Primeiro capítulo jogável · remaster concluído (M5.1).** A cena, o veículo, as interações, a interface e o som estão integrados. Novas implementações podem começar. A HUD é provisória. O balanceamento e o M6 dependem do retorno do usuário.
+**Primeiro capítulo jogável · remaster concluído (M5.1).** A cena, o veículo, as interações, a interface e o som estão integrados. O Olho agora revela a íris vermelha entre as pálpebras e contrai a pupila circular ao fixar a estrada. A HUD é provisória. O balanceamento e o M6 dependem do retorno do usuário.
 
-- **Para jogar**, veja os [controles e o roteiro de playtest](docs/GAME_DESIGN.md#como-jogar). A avaliação do usuário inclui áudio, reinício, dupla e tela pequena.
+- **Para jogar**, veja os [controles e o roteiro de playtest](docs/GAME_DESIGN.md#como-jogar). Confira da estrada se o movimento da íris no aviso se distingue da fixação ao abrir. A avaliação do usuário inclui áudio, reinício, dupla e tela pequena.
 - **Pontos conhecidos** — grama no piso da Casa Seca e íris parcialmente enquadrada na chegada. O desempenho sustentado e a restauração em uma sessão local ainda precisam de confirmação.
 
 ## Onde encontrar cada coisa

@@ -11,7 +11,7 @@ local OPENING_SECONDS = 0.72
 local FOCUS_SECONDS = 0.38
 local WARNING_APERTURE = 0.70
 local WARNING_CURVE = 1.18
-local GAZE_HORIZONTAL_REACH = 154
+local GAZE_HORIZONTAL_REACH = 214
 
 local function ease(value)
 	local t = math.clamp(value, 0, 1)
@@ -215,7 +215,7 @@ return function(scene, vehicle, config, previewButton)
 			local intensity = math.round(activity * 64) / 64
 			local view = if currentCamera then drawFrame:PointToObjectSpace(currentCamera.CFrame.Position)
 				else Vector3.new(0, 0, DRAW_DEPTH)
-			pose(drawFrame, view, aperture, offset, focus, motionTime, tension)
+			pose(aperture, offset, focus, motionTime, tension)
 			updateStorm(now, phase, resetting, intensity, growth, aperture, motionTime, tension, view)
 			lastFrame = frameIndex
 		end

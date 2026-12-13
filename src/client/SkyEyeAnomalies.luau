@@ -49,7 +49,6 @@ local function makeFragments(origin)
 			wave = random:NextNumber(0, 2 * math.pi),
 			reach = random:NextNumber(0.89, 1.32),
 			speed = random:NextNumber(0.60, 1.32),
-			resting = index % 3 == 1,
 		}
 	end
 
@@ -57,12 +56,11 @@ local function makeFragments(origin)
 	return function(activity, growth, time, tension)
 		local dt = math.max(0, time - (lastTime or time))
 		lastTime = time
+		local visible = activity > 0.04
 		for _, fragment in fragments do
-			local strength = if fragment.resting then math.lerp(0.53, 1, activity) else activity
-			local visible = strength > 0.04
 			local wave = fragment.wave + dt * fragment.speed * math.lerp(0.36, 1, activity)
 			fragment.wave = wave
-			fragment.part.Transparency = if visible then 1 - strength * 0.91 else 1
+			fragment.part.Transparency = if visible then 1 - activity * 0.91 else 1
 			fragment.edge.Enabled = visible
 			if visible then
 				local angle = fragment.angle + (0.12 + 0.20 * tension) * math.sin(wave)
@@ -71,7 +69,7 @@ local function makeFragments(origin)
 					152 * math.sin(angle) * reach, -41 + 16 * math.cos(wave * 1.13))
 				fragment.part.CFrame = origin.CFrame * CFrame.new(position)
 					* CFrame.Angles(wave * 1.15, wave * 0.77, angle + 0.42 * math.sin(wave))
-				local glint = strength * (0.32 + 0.53 * math.cos(wave) ^ 4)
+				local glint = activity * (0.32 + 0.53 * math.cos(wave) ^ 4)
 				fragment.edge.Transparency = NumberSequence.new(1 - glint, 1 - 0.36 * glint)
 			end
 		end

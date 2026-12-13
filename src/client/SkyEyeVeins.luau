@@ -1,16 +1,15 @@
-local RGB = Color3.fromRGB
+local palette = require(script.Parent.SkyEyePalette)
 local Point = Vector3.new
-local VEIN_COLOR = ColorSequence.new(RGB(96, 46, 79), RGB(105, 56, 94))
-local ROOT_FADE_END = 0.30
-local TRANSPARENCY_SCALE = 0.80
+local VEIN_COLOR = ColorSequence.new(palette.Scarlet, palette.LowerShade)
+local SPROUT_COLOR = ColorSequence.new(palette.Fire, palette.Crimson)
+local ROOT_FADE_END = 0.055
 local CLIP_STEPS = 12
 
 local function taperedOpacity(opacity, progress)
 	if progress == 1 then
 		return 0
 	end
-	local tapered = opacity * (1 - progress) ^ 0.64
-	return 1 - (1 - tapered) * TRANSPARENCY_SCALE
+	return math.min(1, opacity * 1.52) * (1 - progress) ^ 0.60
 end
 
 local function opacityAt(keys, t)
@@ -61,17 +60,17 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 		local beam = Instance.new("Beam")
 		beam.Name = if growth then "GrowingVein" else "StormVein"
 		beam.Attachment0, beam.Attachment1 = first.attachment, last.attachment
-		beam.Enabled = growth == nil
+		beam.Enabled = false
 		beam.FaceCamera = true
 		beam.Segments = 5
-		local curve = (points[index + 1] - points[index]).Magnitude * 0.30
+		local curve = (points[index + 1] - points[index]).Magnitude * 0.14
 		beam.CurveSize0 = curve
 		beam.CurveSize1 = curve
 		beam.Width0 = width * (1 - 0.96 * t0 ^ 1.2)
 		beam.Width1 = width * (1 - 0.96 * t1 ^ 1.2)
-		beam.Color = VEIN_COLOR
-		beam.LightEmission = 0
-		beam.LightInfluence = 0.12
+		beam.Color = if growth then SPROUT_COLOR else VEIN_COLOR
+		beam.LightEmission = 0.14
+		beam.LightInfluence = 0
 		local opacity0 = taperedOpacity(opacity, t0)
 		local opacity1 = taperedOpacity(opacity, t1)
 		if flow0 < ROOT_FADE_END then
@@ -231,12 +230,12 @@ local function drawFade(vessel, length, reveals, covered)
 	vessel.remapped = covered or length < 1
 end
 
-local function drawVessel(vessel, length, camera, clip, lids, reveals)
+local function drawVessel(vessel, length, camera, strength, lids, reveals)
 	local beam, first, last = vessel.beam, vessel.first, vessel.last
 	local curve = vessel.curve
 	local a, d = first.position, last.position
 	local b, c = a + first.axis * curve, d - last.axis * curve
-	local width0, width1 = vessel.width0 * first.swell, vessel.width1 * last.swell
+	local width0, width1 = vessel.width0 * first.swell * strength, vessel.width1 * last.swell * strength
 	if length < 1 then
 		-- Subdivide the moving cubic so the growing tip stays on the drawn curve.
 		local ab, bc, cd = a:Lerp(b, length), b:Lerp(c, length), c:Lerp(d, length)
@@ -255,14 +254,14 @@ local function drawVessel(vessel, length, camera, clip, lids, reveals)
 	beam.Width0, beam.Width1 = width0, width1
 
 	local covered = false
-	if clip and lids.overlaps(camera, a, b, c, d) then
+	if lids.overlaps(camera, a, b, c, d) then
 		for sample = 0, CLIP_STEPS do
 			local t = sample / CLIP_STEPS
 			local left, middle, right = a:Lerp(b, t), b:Lerp(c, t), c:Lerp(d, t)
 			local p = left:Lerp(middle, t):Lerp(middle:Lerp(right, t), t)
 			local top, bottom = lids.bounds(camera, p.X, p.Z)
-			local gap = math.max(p.Y - top, bottom - p.Y) - math.lerp(width0, width1, t) * 0.5
-			local reveal = if top > bottom then math.clamp((gap - 1.5) / 5, 0, 1) else 1
+			local gap = math.max(p.Y - top, bottom - p.Y)
+			local reveal = if top > bottom then math.clamp((gap + 1) / 3, 0, 1) else 1
 			reveals[sample + 1] = reveal
 			covered = covered or reveal < 1
 		end
@@ -273,19 +272,28 @@ end
 return function(origin, lids)
 	local base, sprouts = makeNetwork(origin, lids.ripple)
 	local reveals = table.create(CLIP_STEPS + 1)
-	local hadGrowth = false
-	return function(growth, camera, clip)
-		moveNodes(base.nodes)
-		for _, vessel in base.vessels do
-			drawVessel(vessel, 1, camera, clip, lids, reveals)
+	local hadGrowth, visible = false, false
+	return function(growth, camera, opening)
+		local strength = math.min(1, opening) ^ 0.65
+		if visible ~= (strength > 0) then
+			visible = strength > 0
+			for _, vessel in base.vessels do
+				vessel.beam.Enabled = visible
+			end
 		end
-		if growth > 0 then
+		if visible then
+			moveNodes(base.nodes)
+			for _, vessel in base.vessels do
+				drawVessel(vessel, 1, camera, strength, lids, reveals)
+			end
+		end
+		if visible and growth > 0 then
 			moveNodes(sprouts.nodes)
 			for _, vessel in sprouts.vessels do
 				local drawn = growth > vessel.begins
 				if drawn then
 					local length = math.min(1, (growth - vessel.begins) / (vessel.ends - vessel.begins))
-					drawVessel(vessel, length, camera, clip, lids, reveals)
+					drawVessel(vessel, length, camera, strength, lids, reveals)
 				end
 				if vessel.beam.Enabled ~= drawn then
 					vessel.beam.Enabled = drawn
