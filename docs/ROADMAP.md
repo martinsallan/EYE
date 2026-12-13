@@ -1,10 +1,10 @@
 # Roadmap de THE EYE
 
-## Estado atual · M5.1
+## Estado atual · Remaster do M5.1 concluído
 
-O [plano do remaster](REMASTER.md) controla a ordem das cinco entregas e a retomada entre conversas. Registre aqui os resultados efetivamente observados de cada entrega.
+M4 e M5 encerrados. As cinco entregas do [remaster](REMASTER.md) estão integradas. Não há entrega pendente nesse plano. Novas implementações seguem o pedido atual e o [fluxo de validação](../AGENTS.md#validação-econômica).
 
-M4 e M5 encerrados. As cinco entregas do remaster do M5.1 estão integradas. Aguardamos o [playtest do capítulo pelo usuário](REMASTER_5.md#roteiro-de-playtest) antes do balanceamento e do M6. O Olho permanece preservado. [Recuperação da cena](../README.md#backup-e-restauração).
+O usuário conduz o [playtest do capítulo](REMASTER_5.md#roteiro-de-playtest) antes do balanceamento e do M6. O Olho permanece preservado. [Recuperação da cena](../README.md#backup-e-restauração).
 
 ## Entregas concluídas
 

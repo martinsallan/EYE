@@ -4,16 +4,16 @@ Aventura de sobrevivência solo e cooperativa em Roblox e Luau. O M5.1 cobre o a
 
 [Design](docs/GAME_DESIGN.md) · [Direção de arte](docs/ART_DIRECTION.md) · [Arquitetura](docs/ARCHITECTURE.md) · [Roadmap](docs/ROADMAP.md) · [Histórico do Studio](docs/STUDIO_HISTORY.md)
 
-## Remaster do primeiro capítulo
+## Estado do projeto
 
-As cinco entregas do [remaster](docs/REMASTER.md) foram integradas. O [roteiro do capítulo](docs/REMASTER_5.md#roteiro-de-playtest) orienta o playtest do usuário.
+O [remaster do primeiro capítulo](docs/REMASTER.md) foi concluído. As cinco entregas estão integradas. O [roteiro de playtest](docs/REMASTER_5.md#roteiro-de-playtest) está disponível para o usuário.
 
 ## Fluxo de desenvolvimento
 
 1. Confira o Git e as decisões recentes. Escolha uma entrega jogável e defina como observá-la.
 2. Para mudanças estruturais ou visuais, siga a [skill local](.agents/skills/the-eye-art-direction/SKILL.md) conforme [AGENTS.md](AGENTS.md). Use a prancha adequada e compare com o que já existe no capítulo.
 3. Edite Luau em `src/`. O Rojo sincroniza apenas `client`, `server` e `shared`. Os roteiros de autoria em `src/studio/` são manuais. Preserve as fontes e exportações externas em `assets/`. Confirme o place pelo MCP antes de sincronizar ou alterar a cena.
-4. Para entregas jogáveis, confira build, integração, console e comportamento no Studio. Compare o visual na câmera do jogador. Registre evidências e pendências no roadmap e guarde uma cópia quando mudar a cena.
+4. Siga a [validação econômica](AGENTS.md#validação-econômica). Revise a mudança uma vez ao final. O usuário faz a avaliação visual e de jogabilidade. Registre entregas e limitações no roadmap e guarde uma cópia quando mudar a cena.
 5. Revise o diff, separe alterações preexistentes e faça commit local. Publicação, uploads, remotos e ações destrutivas dependem de autorização explícita. O usuário fará o playtest completo antes do balanceamento e da passagem ao M6.
 
 ## Preparar a máquina
@@ -30,11 +30,13 @@ rojo build --output build/EYE-code.rbxlx
 
 ## Editar e testar
 
+Use este procedimento quando precisar sincronizar o código, trabalhar na cena ou testar no Studio. Para edições locais, siga o [fluxo de desenvolvimento](#fluxo-de-desenvolvimento).
+
 1. Abra o EYE no Studio e confirme o `PlaceId` via MCP. Use o ID para identificar o place se o nome exibido pelo MCP diferir do título da janela.
 2. No terminal, a partir da raiz do projeto, execute `rojo serve default.project.json --address 127.0.0.1 --port 34872`. Se a sandbox impedir o Studio de alcançar o servidor, execute o mesmo comando em um terminal do Windows fora dela. Use uma instância do servidor por porta.
 3. No plugin Rojo, conecte a `localhost:34872`. Confira se o projeto é `EYE` e revise a prévia antes de aceitar. A configuração autoriza esse `PlaceId` e cópias locais com `PlaceId` zero.
-4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md). Na produção do M5.1, confira o build e a integração via MCP no Studio.
-5. Revise o console, `git status --short` e `git diff`. Registre as entregas concluídas no [roadmap](docs/ROADMAP.md). O usuário conduz o playtest após integrar o capítulo inteiro.
+4. Edite Luau em `src/` e mantenha cenário e iluminação nas áreas do Studio descritas na [arquitetura](docs/ARCHITECTURE.md).
+5. Se precisar diagnosticar um problema, confira apenas o comportamento e as mensagens do console relacionados a ele.
 
 No capítulo, embarque no assento do piloto com **E** e dirija com **WASD** ou as setas. Solte o acelerador para frear, use **S** para dar ré e **Espaço** para desembarcar. O direcional do controle e os botões na tela também aceitam comandos de direção. Para abastecer, leve o galão até a tampa dourada na traseira.
 

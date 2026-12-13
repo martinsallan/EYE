@@ -1,8 +1,6 @@
 # THE EYE · Remaster do M5.1
 
-**Comando de continuidade** — “Astra, faça a próxima entrega do remaster.”
-
-Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha é uma entrega jogável. Auditoria, modelagem, integração, correções e documentação fazem parte da entrega correspondente. A numeração abaixo substitui a divisão preliminar em R0–R8.
+**Histórico encerrado em 12/12/2026.** As cinco entregas foram integradas. Os procedimentos, auditorias e critérios de teste abaixo registram o trabalho daquele ciclo. Para novas implementações, siga [AGENTS.md](../AGENTS.md).
 
 ## Quadro de execução
 
@@ -14,21 +12,17 @@ Este documento guarda o plano e o ponto de retomada entre conversas. Cada linha 
 | 4 | Veículo, recursos, proteção e petrificação integrados | Concluída |
 | 5 | Interface, apresentação audiovisual e revisão completa do capítulo | Concluída |
 
-### Retomada
+### Encerramento
 
-**Remaster encerrado · 5 de 5.** Aguarde o playtest do usuário. [Apresentação, limites e roteiro](REMASTER_5.md). A validação em jogo ficou com o usuário por solicitação expressa. Sem início do M6 ou balanceamento.
+O usuário conduz a validação em jogo. [Apresentação, limites e roteiro de playtest](REMASTER_5.md).
 
 Recupere o OLHO 76527856800261 pela [cópia 3](../assets/places/eye-m5.1-remaster-3.rbxl) e pelo Rojo desta revisão. Preserve mudanças posteriores e não reaplique as montagens. [Veículo](REMASTER_4.md) · [Viagem](REMASTER_3.md) · [Cidade](REMASTER_2.md) · [Referências](REMASTER_1.md).
 
-**Decisão sobre o Olho** — Preservar a implementação atual. A avaliação acontece na entrega 1. Uma mudança exige aprovação explícita do usuário. A ausência de decisão mantém o Olho atual e permite concluir as cinco entregas.
+**Decisão sobre o Olho** — A implementação foi preservada. Qualquer mudança exige aprovação explícita do usuário.
 
-## Como executar cada pedido
+## Fluxo usado no remaster
 
-1. Leia [AGENTS.md](../AGENTS.md), o quadro e a retomada. Confira Git, [roadmap](ROADMAP.md), [design](GAME_DESIGN.md), [arquitetura](ARCHITECTURE.md) e [fluxo de trabalho](../README.md). Na primeira entrega, consulte também o [histórico do Studio](STUDIO_HISTORY.md). Use a [skill de direção artística](../.agents/skills/the-eye-art-direction/SKILL.md), o [guia](ART_DIRECTION.md) e as pranchas do [mundo](art/ferrugem-e-eclipse.png) e da [interface](art/interface.png).
-2. Retome a linha **Em andamento** ou selecione a primeira **Pendente**. Marque-a **Em andamento** e registre o alvo antes de iniciar a produção. Confira o que já existe em disco e no Studio, inclusive alterações sem commit. Se a conversa anterior terminou abruptamente, recupere o progresso pelo diff, pelo histórico e pela cena. Evite refazer etapas já verificadas.
-3. Execute o conjunto inteiro com autonomia. Decida ferramentas, materiais, variações e composição dentro da direção aprovada. Mostre comparações úteis. Não pare após o diagnóstico, um modelo isolado ou uma prévia. Não avance para outra linha no mesmo pedido.
-4. Se houver bloqueio real, agrupe as autorizações necessárias e continue o trabalho independente da mesma entrega. Quando precisar interromper, mantenha a linha **Em andamento**. Substitua a nota de retomada pelo que já funciona, caminhos de fontes e cópias, estado da cena, testes feitos, pendências, bloqueio e próxima ação concreta. Preserve a decisão sobre o Olho. Se possível, salve o progresso antes de uma interrupção por cota.
-5. Ao satisfazer os critérios da linha e as verificações comuns, marque **Concluída**, atualize a retomada para a próxima linha e registre resultados, evidências e limitações no roadmap. Revise o diff, preserve o trabalho alheio e faça commit local. Informe ao usuário como observar o resultado, o commit e o próximo objetivo. Após a quinta linha, encerre o remaster e aguarde o playtest do usuário. Mantenha o M6 e o balanceamento fora deste fluxo.
+Cada pedido abrangia uma entrega jogável, da produção ao registro no [roadmap](ROADMAP.md). O quadro está fechado.
 
 ## 1 · Oficina e avenida de referência
 

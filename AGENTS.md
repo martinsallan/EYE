@@ -1,10 +1,17 @@
 # THE EYE
 
-- Durante o remaster do M5.1, interprete “faça a próxima entrega” como uma solicitação de implementação. Abra [REMASTER.md](docs/REMASTER.md), retome a entrega em andamento ou execute a primeira pendente na ordem do quadro. Conclua uma entrega por pedido, atualize o quadro e a retomada antes do commit. Preserve o Olho até autorização explícita. Com o quadro concluído, informe o encerramento e aguarde o playtest do usuário.
-- Consulte o histórico das entregas no [roadmap](docs/ROADMAP.md), as regras no [design](docs/GAME_DESIGN.md) e a divisão entre Studio e Rojo na [arquitetura](docs/ARCHITECTURE.md).
-- Antes de criar, modificar ou revisar estruturas, rotas ou qualquer elemento visual, use a skill local [the-eye-art-direction](.agents/skills/the-eye-art-direction/SKILL.md) e consulte [Ferrugem e Eclipse](docs/ART_DIRECTION.md). Abra a prancha pertinente. A regra inclui Studio, modelagem externa, animações, efeitos, interface e código com impacto visual. Se a skill não aparecer no catálogo, leia o arquivo diretamente. A HUD atual é provisória e a prancha de interface orienta apenas a aparência.
-- Implemente uma entrega jogável por vez. Defina o comportamento esperado e como observá-lo no Studio. Reaproveite os sistemas existentes e introduza abstrações conforme o código precisar delas.
-- Edite o Luau em `src/`. Use Studio e MCP para cena, inspeção e testes. Confirme o place pela sessão MCP antes de sincronizar ou alterar a cena.
-- M4 e M5 estão encerrados. No **M5.1 · Acabamento do primeiro capítulo**, produza e integre cenário, modelos 3D, animações, efeitos, áudio, interface e mecânicas da oficina ao viaduto. Use essa produção como referência antes de iniciar o M6.
-- Durante o M5.1, confira o build e a integração técnica no Studio. Registre no roadmap as entregas concluídas, seus resultados e limitações. O usuário fará o playtest do capítulo completo e o retorno dele orientará o balanceamento posterior.
-- Preserve alterações do usuário, confira `git status` e o diff e sempre faça um commit local ao concluir uma entrega com mudanças no projeto. Publicação, uploads, remotos e operações destrutivas exigem autorização explícita.
+O remaster do M5.1 está concluído. As cinco entregas são histórico. Siga o pedido atual do usuário sem retomar o plano antigo nem aguardar o playtest para outras implementações. Preserve o Olho até autorização explícita. O retorno do usuário orientará o balanceamento e a passagem ao M6.
+
+## Validação econômica
+
+- **O usuário faz a validação principal no Studio**, incluindo visual, jogabilidade e balanceamento. Economize tempo e cota. Evite testes a cada alteração.
+- Ao final da tarefa, revise o diff e faça apenas a checagem local mais barata que esclareça uma dúvida concreta. Para documentação, basta revisar as alterações. Rode um build só quando ele ajudar a verificar a mudança.
+- Não abra o Studio, consulte o MCP, inicie playtests ou tire prints por rotina. Use esses recursos se o usuário pedir ou se forem indispensáveis para implementar a mudança ou investigar um problema específico. Limite a verificação ao ponto necessário e evite ciclos de capturas e ajustes.
+- Informe brevemente o que conferiu e, quando útil, indique um ou dois pontos para o usuário observar no jogo. Não declare como testado o que ficou para ele.
+
+## Fluxo de trabalho
+
+- Consulte apenas as partes relevantes do [roadmap](docs/ROADMAP.md), do [design](docs/GAME_DESIGN.md) e da [arquitetura](docs/ARCHITECTURE.md). Implemente uma entrega jogável por vez e reaproveite os sistemas existentes.
+- Para estruturas, rotas ou mudanças visuais, inclusive em código, modelos, animações, efeitos e interface, leia a [skill local de direção de arte](.agents/skills/the-eye-art-direction/SKILL.md), o guia [Ferrugem e Eclipse](docs/ART_DIRECTION.md) e a prancha pertinente. A HUD atual é provisória.
+- Edite Luau em `src/`. Para sincronizar ou alterar a cena, confirme antes o place pelo MCP. Preserve os arquivos de autoria e siga o [procedimento de backup](README.md#backup-e-restauração) ao mudar a cena.
+- Registre entregas jogáveis e limitações no roadmap. Confira `git status` e o diff, preserve mudanças do usuário e faça um commit local apenas da entrega. Publicação, uploads, remotos e operações destrutivas exigem autorização explícita.
