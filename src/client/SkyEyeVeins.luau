@@ -3,7 +3,8 @@ local Point = Vector3.new
 local VEIN_COLOR = ColorSequence.new(palette.Scarlet, palette.LowerShade)
 local SPROUT_COLOR = ColorSequence.new(palette.Fire, palette.Crimson)
 local SLEEP_ROOT = palette.LowerCopper:Lerp(palette.Ember, 0.42)
-local REST_WIDTH = 0.62
+local REST_LENGTH = 0.34
+local REST_WIDTH = 0.44
 local CLIP_STEPS = 12
 
 local function taperedOpacity(opacity, progress)
@@ -28,7 +29,7 @@ local function tangentAt(position, direction)
 	return CFrame.lookAlong(position, direction) * CFrame.Angles(0, math.pi / 2, 0)
 end
 
-local function addVessel(origin, network, ripple, points, width, opacity, flowStart, flowEnd, growth)
+local function addVessel(origin, network, root, points, width, opacity, flowStart, flowEnd, growth)
 	local nodes = {}
 	local tip
 	if growth then
@@ -43,11 +44,10 @@ local function addVessel(origin, network, ripple, points, width, opacity, flowSt
 		attachment.Parent = origin
 		local node = {
 			attachment = attachment,
-			rest = point,
+			root = root,
+			offset = point - root.path[1],
 			axis = attachment.Axis,
 			flow = math.lerp(flowStart, flowEnd, (index - 1) / (#points - 1)),
-			ripple = ripple,
-			direction = Vector3.new(0.19 * math.sign(point.X), 1, 0.32),
 		}
 		nodes[index] = node
 		table.insert(network.nodes, node)
@@ -136,19 +136,18 @@ local function makeNetwork(origin, makeRipple)
 	}
 	local base = { nodes = {}, vessels = {} }
 	local sprouts = { nodes = {}, vessels = {} }
-	local ripples = {}
 	local random = Random.new(517)
-	for index, root in roots do
-		local ripple = makeRipple(root.path[1])
-		ripples[index] = ripple
-		addVessel(origin, base, ripple, root.path, root.width, root.opacity, 0, 1)
+	for _, root in roots do
+		root.ripple = makeRipple(root.path[1])
+		root.direction = Point(0.19 * math.sign(root.path[1].X), 1, 0.32)
+		addVessel(origin, base, root, root.path, root.width, root.opacity, 0, 1)
 		for _, fork in root.forks do
 			local joint, delta = fork[1], fork[2]
 			local start = root.path[joint]
 			local bend = Vector3.new(-delta.Y, delta.X, 0).Unit * random:NextNumber(-25, 25)
 			local points = { start, start + delta * 0.35 + bend, start + delta * 0.69 - bend * 0.55, start + delta }
 			local flowStart = (joint - 1) / (#root.path - 1)
-			addVessel(origin, base, ripple, points, root.width * 0.42, root.opacity * 0.72,
+			addVessel(origin, base, root, points, root.width * 0.42, root.opacity * 0.72,
 				flowStart, flowStart + (1 - flowStart) * 0.79)
 		end
 	end
@@ -165,42 +164,49 @@ local function makeNetwork(origin, makeRipple)
 	}
 	for _, shoot in shoots do
 		local rootIndex, rootJoint, begin = shoot[1], shoot[2], shoot[3]
-		local parentPath = roots[rootIndex].path
+		local root = roots[rootIndex]
+		local parentPath = root.path
 		local start = parentPath[rootJoint]
 		local flowStart = (rootJoint - 1) / (#parentPath - 1)
 		local finish = begin + random:NextNumber(0.63, 0.76)
 		local path = { start, start + shoot[4], start + shoot[5], start + shoot[6], start + shoot[7] }
 		local width = random:NextNumber(5.1, 8.8)
-		local ripple = ripples[rootIndex]
-		addVessel(origin, sprouts, ripple, path, width, 0.78, flowStart, 1, {first = begin, last = finish})
+		addVessel(origin, sprouts, root, path, width, 0.78, flowStart, 1, {first = begin, last = finish})
 		for joint = 2, 3 do
 			local forward = path[joint + 1] - path[joint]
 			local side = Vector3.new(-forward.Y, forward.X, 0).Unit * (if joint == 2 then 1 else -1)
 			local fork = forward.Unit * random:NextNumber(49, 85) + side * random:NextNumber(34, 75)
-			local root = path[joint]
-			local forkPath = { root, root + fork * 0.32 + side * 9, root + fork * 0.66 - side * 5, root + fork }
+			local splitPoint = path[joint]
+			local forkPath = { splitPoint, splitPoint + fork * 0.32 + side * 9,
+				splitPoint + fork * 0.66 - side * 5, splitPoint + fork }
 			local progress = (joint - 1) / (#path - 1)
 			local split = math.lerp(begin, finish, progress)
-			addVessel(origin, sprouts, ripple, forkPath, width * 0.46, 0.63, math.lerp(flowStart, 1, progress), 1,
+			addVessel(origin, sprouts, root, forkPath, width * 0.46, 0.63, math.lerp(flowStart, 1, progress), 1,
 				{first = split, last = split + 0.34})
 		end
 	end
-	return base, sprouts
+	return roots, base, sprouts
 end
 
-local function moveNodes(nodes, camera, lids, opening)
+local function moveRoots(roots, camera, lids, opening)
+	for _, root in roots do
+		root.bend = root.ripple(0)
+		local p = root.path[1] + root.direction * root.bend
+		local seam, glow = lids.seam(camera, p)
+		root.position = Point(p.X, math.lerp(seam, p.Y, opening), p.Z)
+		root.glow = glow
+	end
+end
+
+local function moveNodes(nodes, scale)
 	for _, node in nodes do
-		local bend = node.ripple(node.flow * 0.85) * (1 - 0.45 * node.flow)
-		node.position = node.rest + bend * node.direction
-		-- Pull the roots onto the projected seam at rest. The original paths
-		-- sit behind the open eye, too far apart to meet a closed lid.
-		if node.flow == 0 and opening < 1 then
-			local p = node.position
-			local top, bottom = lids.bounds(camera, p.X, p.Z)
-			node.position = Point(p.X, math.lerp((top + bottom) / 2, p.Y, opening), p.Z)
-		end
+		-- Every fork scales around its parent lid contact, including the late shoots.
+		local root = node.root
+		local bend = root.ripple(node.flow * 0.85) * (1 - 0.45 * node.flow)
+		node.position = root.position + node.offset * scale + root.direction * (bend - root.bend)
 		node.attachment.Position = node.position
-		node.swell = 1 + math.clamp(0.012 * bend, -0.14, 0.14)
+		node.glow = root.glow * (1 - node.flow) ^ 2
+		node.swell = 1 + math.clamp(0.012 * bend, -0.14, 0.14) + 0.68 * node.glow
 	end
 end
 
@@ -225,9 +231,9 @@ local function drawFade(vessel, length, reveals, covered)
 	vessel.remapped = covered or length < 1
 end
 
-local function drawVessel(vessel, length, camera, strength, lids, reveals)
+local function drawVessel(vessel, length, camera, strength, scale, lids, reveals)
 	local beam, first, last = vessel.beam, vessel.first, vessel.last
-	local curve = vessel.curve
+	local curve = vessel.curve * scale
 	local a, d = first.position, last.position
 	local b, c = a + first.axis * curve, d - last.axis * curve
 	local width0, width1 = vessel.width0 * first.swell * strength, vessel.width1 * last.swell * strength
@@ -241,12 +247,19 @@ local function drawVessel(vessel, length, camera, strength, lids, reveals)
 		beam.Attachment1 = vessel.tip
 		beam.CurveSize0, beam.CurveSize1 = (b - a).Magnitude, tangent.Magnitude
 		width1 = math.lerp(width0, width1, length) * (0.23 + 0.77 * length ^ 3)
-	elseif vessel.partial then
+	elseif vessel.partial or vessel.scale ~= scale then
 		beam.Attachment1 = last.attachment
 		beam.CurveSize0, beam.CurveSize1 = curve, curve
 	end
+	vessel.scale = scale
 	vessel.partial = length < 1
 	beam.Width0, beam.Width1 = width0, width1
+	local glow = (first.glow + last.glow) * 0.5
+	if vessel.glow ~= glow then
+		beam.Brightness = 1 + 3.5 * glow
+		beam.LightEmission = 0.14 + 0.32 * glow
+		vessel.glow = glow
+	end
 
 	local covered = false
 	if strength > REST_WIDTH and lids.overlaps(camera, a, b, c, d) then
@@ -265,11 +278,12 @@ local function drawVessel(vessel, length, camera, strength, lids, reveals)
 end
 
 return function(origin, lids)
-	local base, sprouts = makeNetwork(origin, lids.ripple)
+	local roots, base, sprouts = makeNetwork(origin, lids.ripple)
 	local reveals = table.create(CLIP_STEPS + 1)
 	local hadGrowth, lastTint = false, nil
 	return function(growth, camera, opening)
 		local strength = math.lerp(REST_WIDTH, 1, opening ^ 0.65)
+		local scale = math.lerp(REST_LENGTH, 1, opening)
 		local tint = math.round(math.min(1, opening / 0.7) * 16)
 		if tint ~= lastTint then
 			local t = tint / 16
@@ -280,17 +294,18 @@ return function(origin, lids)
 			end
 			lastTint = tint
 		end
-		moveNodes(base.nodes, camera, lids, opening)
+		moveRoots(roots, camera, lids, opening)
+		moveNodes(base.nodes, scale)
 		for _, vessel in base.vessels do
-			drawVessel(vessel, 1, camera, strength, lids, reveals)
+			drawVessel(vessel, 1, camera, strength, scale, lids, reveals)
 		end
 		if growth > 0 and opening > 0 then
-			moveNodes(sprouts.nodes, camera, lids, opening)
+			moveNodes(sprouts.nodes, scale)
 			for _, vessel in sprouts.vessels do
 				local drawn = growth > vessel.begins
 				if drawn then
 					local length = math.min(1, (growth - vessel.begins) / (vessel.ends - vessel.begins))
-					drawVessel(vessel, length, camera, strength, lids, reveals)
+					drawVessel(vessel, length, camera, strength, scale, lids, reveals)
 				end
 				if vessel.beam.Enabled ~= drawn then
 					vessel.beam.Enabled = drawn

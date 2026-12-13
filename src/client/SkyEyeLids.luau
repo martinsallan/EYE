@@ -99,11 +99,10 @@ return function(surface, halfWidth)
 			end
 			local core = math.max(0, 1 - math.abs(col.u - ember) / 0.34) ^ 2 * strength
 			local secondary = math.max(0, 1 - math.abs(col.u - echo) / 0.25) ^ 2 * 0.62
-			local glow = math.round(24 * resting * col.arch * (0.15 + 0.85 * math.max(core, secondary)))
+			local glow = math.round(24 * resting * col.arch * (0.15 + 0.85 * math.max(core, secondary))) / 24
 			if glow ~= col.glow then
-				local amount = glow / 24
-				col.upper.BackgroundColor3 = col.rim:Lerp(palette.Ember, amount)
-				col.upper.Size = UDim2.fromOffset(STRIP, col.height + 9 * amount)
+				col.upper.BackgroundColor3 = col.rim:Lerp(palette.Ember, glow)
+				col.upper.Size = UDim2.fromOffset(STRIP, col.height + 9 * glow)
 				col.glow = glow
 			end
 		end

@@ -49,6 +49,15 @@ function SkyEyeModel.create(frame)
 		local top, bottom = apertureAt(math.lerp(camera.X, x, ratio) / SCALE)
 		return camera.Y + (top * SCALE - camera.Y) / ratio, camera.Y + (bottom * SCALE - camera.Y) / ratio
 	end
+	-- Read the painted strip under the root, including parallax and pixel rounding.
+	local function lidSeam(camera, point)
+		local ratio = lidRatio(camera, point.Z)
+		local x = math.lerp(camera.X, point.X, ratio) / SCALE
+		local index = math.floor((x + HALF_WIDTH) / step) + 1
+		local col = columns[math.clamp(index, 1, #columns)]
+		local center = (canvas.CanvasSize.Y - col.top - col.bottom) * 0.5 * SCALE
+		return camera.Y + (center - camera.Y) / ratio, col.glow
+	end
 	local function makeLidRipple(root)
 		local ripple = makeRipple(root.X / SCALE, if root.Y >= 0 then 1 else -1)
 		return function(delay)
@@ -60,7 +69,7 @@ function SkyEyeModel.create(frame)
 		drawIris(offset, focus, motionTime, tension)
 	end
 	pose(0, Vector3.zero, 0, 0, 0)
-	return model, pose, { bounds = lidBounds, overlaps = apertureOverlaps, ripple = makeLidRipple }
+	return model, pose, { bounds = lidBounds, seam = lidSeam, overlaps = apertureOverlaps, ripple = makeLidRipple }
 end
 
 return SkyEyeModel
