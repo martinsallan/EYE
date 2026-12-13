@@ -1,39 +1,58 @@
-# Arquitetura de THE EYE
+# Arquitetura e Studio
 
-## Fronteira de edição
+[Início](../README.md) · [Sincronização](#sincronização) · [Backup e restauração](#backup-e-restauração) · [Sistemas](#mapa-dos-sistemas) · [Cena](#contratos-da-cena)
 
-| Fonte | Responsabilidade |
-| --- | --- |
-| `src/shared` → `ReplicatedStorage.TheEyeShared` | Configurações compartilhadas e código que o cliente pode ler. |
-| `src/server` → `ServerScriptService.TheEyeServer` | Regras da partida e estado autoritativo. |
-| `src/client` → `StarterPlayer.StarterPlayerScripts.TheEyeClient` | Input, HUD, som e apresentação. |
-| Studio | Cenário, terreno, iluminação e instâncias autorais fora das três pastas gerenciadas. |
+O projeto usa o place **EYE / OLHO** de ID `76527856800261`. A cena persistente fica no Studio. A [configuração do Rojo](../default.project.json) define três pastas de código e preserva as demais instâncias dos serviços pais.
 
-O Rojo preserva instâncias desconhecidas nos serviços pais e gerencia os filhos das três pastas mapeadas. O Studio e o MCP servem para trabalhar na cena e ler ou testar o resultado. Defina nomes ou atributos de integração com a cena à medida que o primeiro sistema passar a depender deles. O [README](../README.md) descreve como recuperar o place e aplicar o código.
+| Fonte | Destino | Responsabilidade |
+| --- | --- | --- |
+| [`src/shared`](../src/shared/) | `ReplicatedStorage.TheEyeShared` | Configuração e módulos acessíveis ao cliente. |
+| [`src/server`](../src/server/) | `ServerScriptService.TheEyeServer` | Regras e estado da partida. |
+| [`src/client`](../src/client/) | `StarterPlayer.StarterPlayerScripts.TheEyeClient` | Controles, câmera, interface, som e apresentação. |
+| [`src/studio`](../src/studio/) | Execução manual no modo Edit | Autoria e montagem da cena. Os scripts podem substituir estruturas existentes. |
 
-## Autoridade e transporte
+## Sincronização
 
-O servidor mantém ciclo do Olho, posição lógica do veículo, combustível, petrificação, coleta, melhorias e desfecho. O cliente representa o estado replicado e solicita interações. O servidor verifica estado da partida, proximidade e frequência das solicitações. Uma coleta só pode alterar a reserva uma vez, inclusive se dois jogadores interagirem com ela no mesmo instante.
+Para editar Luau localmente, trabalhe em `src/`. Use estes passos quando precisar aplicar o código à cena.
 
-No capítulo, `ChapterDrive` transmite o acelerador e a direção do assento do piloto. O servidor valida o ocupante e controla arranque, frenagem e ré. `FreeDrive` ajusta o chassi ancorado ao chão com quatro sondas, verifica obstáculos ao mover e girar, e roda as malhas das rodas a partir do deslocamento. O combustível é debitado pela distância real, inclusive em ré. A abertura do Olho e o tanque vazio param o carro. A pista técnica mantém o avanço por distância com `Model:PivotTo()`.
+1. Na raiz, use Git e Rokit. O [rokit.toml](../rokit.toml) fixa o Rojo em 7.6.1. Se precisar instalar, use `rokit install` e `rojo plugin install`. Reabra o Studio após instalar o plugin.
+2. Abra o EYE ou uma cópia de trabalho. Confirme o place pelo MCP antes de sincronizar ou editar a cena. A configuração também aceita o ID zero para cópias locais. Nesse caso, confira o arquivo aberto.
+3. Execute `rojo serve default.project.json --address 127.0.0.1 --port 34872`. Use um servidor por porta. Se o Studio não alcançar o servidor da sandbox, use um terminal local do Windows.
+4. No plugin Rojo, conecte a `localhost:34872`, confira o projeto EYE e revise a prévia. O Rojo gerencia todos os filhos das três pastas mapeadas. Preserve qualquer edição local antes de aceitar.
 
-O [CycleConfig](../src/shared/CycleConfig.luau) separa a configuração do capítulo da pista técnica. O servidor coordena o reinício. A [direção de arte](ART_DIRECTION.md) orienta a apresentação dos estados.
+Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode `rojo build --output build/EYE-code.rbxlx`. Esse arquivo contém só a árvore do Rojo.
 
-## Integração da estrada com o Studio
+## Backup e restauração
 
-`Workspace.TheEyeChapter01` contém o veículo de dois assentos, o `WorkshopSpawn` e a pasta `Route`. As peças em `Waypoints` marcam o traçado da estrada. Chegar de carro à área de `Arrival` no nível do posto conclui o capítulo, e o atributo `Label` completa a mensagem de chegada.
+**Cena de referência** · [Capítulo 1 completo](../assets/places/capitulo-01.rbxl) · código incorporado de `ec3a6f8`.
 
-`Route.Resources` contém as peças `GeneratorUpgrade`, `PartialShelterVolume` e os galões em `Fuel`. Cada galão tem os atributos `FuelAmount` e `Label`. O servidor usa a posição e o tamanho do volume para calcular a proteção parcial. A reserva, os prompts e os estados dos recursos são restaurados no reinício.
+1. Abra uma **cópia** do RBXL. Ela já inclui oficina, cidade, estrada, povoado, viaduto, terreno e iluminação. Evite repetir as montagens de `src/studio/` ou sobrepor os modelos do catálogo.
+2. Siga a [sincronização](#sincronização) com o código da revisão desejada. Para obter o jogo atual, use o código atual do Git. O acabamento do veículo, os efeitos, a interface e o áudio são montados em execução.
+3. Ao recuperar uma cena, confira a presença de `Workspace.TheEyeChapter01`, do terreno e das três pastas de código. Uma versão salva do EYE no Studio também serve como base se contiver as montagens.
 
-A carroceria importada fica em `Vehicle.Bodywork`. O roteiro `src/studio/MountChapterVehicle.luau` alinha a malha ao chassi, ancora seus componentes sem colisão, define os pivôs das rodas e posiciona `FuelFiller` sobre a tampa dourada. O servidor ancora ali o prompt de abastecimento e valida a distância até ele. Em cópias anteriores à importação, `ChapterIdentity` ainda monta a carroceria provisória. O módulo também monta os galões e a sinalização do abrigo. `ChapterSignals` desenha o perímetro do campo a partir do volume e dos atributos replicados.
+Antes de mudar dados exclusivos do Studio, garanta uma cópia recuperável. Depois de uma mudança relevante, salve a nova cena em `assets/places/` e atualize o link e a revisão do código acima. Para o place remoto, use **Arquivo → Baixar uma cópia**. Em uma sessão local, salve em arquivo. Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as dependências no [catálogo](../assets/CATALOG.md).
 
-`SkyEyeModel` monta as pálpebras, a íris e a pupila no espaço 3D do cliente. `SkyEyeSclera` pinta o branco do Olho com degradês, recortado pela fenda conforme a posição da câmera. `SkyEyeStorm` coordena relâmpagos, os fragmentos de `SkyEyeAnomalies` e os veios. `SkyEyeVeins` deforma a rede com as ondulações das pálpebras, recorta os trechos que passam atrás da fenda e faz os ramos crescerem na abertura. `ColossalEye` calcula a direção do Olho a partir de um ponto fixo além do viaduto e limita a distância de desenho da geometria ao alcance do Studio. A animação usa `EyeState` e `PhaseEnd` para sincronizar pálpebras, sacadas do olhar e contração da pupila. O reinício restaura a pose adormecida. A abertura da cidade enquadra o mesmo ponto no céu. Proteção e petrificação seguem sob autoridade do servidor.
+## Mapa dos sistemas
 
-O servidor seleciona o capítulo quando a cena está presente. Para ensaiar a pista de referência, defina o atributo booleano `UseTransportTest` no Workspace antes do playtest. O HUD carrega a configuração da cena selecionada pelo servidor.
+| Assunto | Onde começar | Regra a preservar |
+| --- | --- | --- |
+| Partida | [Transport](../src/server/Transport.server.luau) e [CycleConfig](../src/shared/CycleConfig.luau) | O servidor coordena ciclo, combustível, coleta, melhoria, petrificação, resultado e reinício. Valida estado, proximidade e frequência. Cada coleta tem efeito uma única vez. |
+| Direção | [ChapterDrive](../src/client/ChapterDrive.client.luau) e [FreeDrive](../src/server/FreeDrive.luau) | O cliente envia comandos. O servidor valida o piloto, controla aceleração, frenagem e ré, ajusta o chassi com quatro sondas e cobra pela distância real. |
+| Veículo e recursos | [ChapterIdentity](../src/server/ChapterIdentity.luau), [RouteProps](../src/server/RouteProps.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) | Separe a malha visual dos assentos, colisões, volumes e pontos de interação. |
+| Abertura e leitura | [CityOpening](../src/client/CityOpening.luau) e [CityRecords](../src/client/CityRecords.client.luau) | Preserve o trajeto da câmera, a visão do Olho e os recados do bairro. |
+| Alertas e interface | [CycleHud](../src/client/CycleHud.client.luau), [Instruments](../src/client/Instruments.luau) e [RoadAudio](../src/client/RoadAudio.luau) | Use o estado replicado, emita um sinal por evento e limpe sons e efeitos no reinício. |
+| Proteção e pedra | [ChapterSignals](../src/client/ChapterSignals.luau) e [Petrification](../src/client/Petrification.client.luau) | A apresentação acompanha os limites e valores calculados pelo servidor. |
+| Olho | [ColossalEye](../src/client/ColossalEye.luau) e [SkyEyeModel](../src/client/SkyEyeModel.luau) | A direção aponta para além do viaduto. `EyeState` e `PhaseEnd` sincronizam pálpebras, olhar e pupila. O cliente compõe a fenda, o branco, a tempestade e os veios nos módulos `SkyEye*`. |
 
-## Acabamento do primeiro capítulo
+## Contratos da cena
 
-- **Montagem e colisões.** Preservar os contratos da rota, do pivô, dos assentos, das âncoras dos recursos e dos volumes. Conferir os pivôs das rodas e o alinhamento de FuelFiller ao substituir a carroceria. A malha visual pode ser trocada sem mudar a posição dos prompts ou o cálculo da proteção. Conferir no Studio o encaixe das malhas, colisões, prompts e limites visuais dos volumes.
-- **Apresentação.** Usar o estado replicado para acionar fases do Olho, sinais sonoros, HUD e efeitos do campo. Manter os alertas de partida legíveis sobre ambiência, motor e ruídos de interação. As transições devem emitir um sinal por evento, e o reinício deve limpar animações, sons contínuos e efeitos do estado anterior.
-- **Autoria e reprodução.** Guardar os arquivos-fonte de modelagem e áudio, a montagem e os encaixes no projeto. Manter instruções de importação e registrar origem, licença e identificação dos assets usados. Validar a integração em uma parada do povoado antes de repetir o processo para a oficina e o corte de rocha. A separação em módulos e assets reutilizáveis deve acompanhar o uso real no capítulo.
-- **Balanceamento posterior.** Manter valores de economia e do ciclo em `CycleConfig` e as quantidades dos recursos nas âncoras da cena. Usar a configuração atual durante a produção e reservar ajustes de ritmo e dificuldade para depois da avaliação do usuário.
+Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
+
+- **Início e chegada** — `WorkshopSpawn` marca o nascimento. `Route.Waypoints` define o traçado. Entrar de carro em `Route.Arrival` na altura do posto conclui o capítulo. O atributo `Label` completa a mensagem.
+- **Recursos** — `Route.Resources` contém `GeneratorUpgrade`, `PartialShelterVolume` e `Fuel`. Os galões têm `FuelAmount` e `Label`. Posição e tamanho do volume determinam o abrigo parcial. O reinício restaura recursos, reserva e interações.
+- **Veículo** — mantenha o pivô do chassi, os dois assentos e os eixos das rodas. `Vehicle.Bodywork` contém a carroceria. O servidor usa `FuelFiller`, alinhado à tampa dourada, para o prompt e a validação de distância.
+- **Iluminação** — o atributo `Lighting.ChapterDuskAuthored` preserva a luz autoral durante a partida.
+
+### Pista técnica opcional
+
+Para isolar o transporte com `Workspace.TheEyeTransportTest` presente, defina o atributo booleano `Workspace.UseTransportTest` como verdadeiro antes de iniciar. Use **E** para embarcar, **F** para alternar movimento e parada e **Espaço** para sair. Remova o atributo ou defina-o como falso para voltar ao capítulo. A pista usa os valores `Reference` de `CycleConfig`. O capítulo usa `Chapter`.

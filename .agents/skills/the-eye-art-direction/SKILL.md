@@ -7,7 +7,7 @@ description: Aplique a direção de arte de THE EYE ao criar, alterar ou revisar
 
 ## Antes de produzir
 
-1. Parta da raiz do projeto, três níveis acima desta pasta. Leia [a direção de arte](../../../docs/ART_DIRECTION.md) e abra a prancha relevante em `docs/art/`. Consulte [design](../../../docs/GAME_DESIGN.md), [arquitetura](../../../docs/ARCHITECTURE.md) e o estado atual do [roadmap](../../../docs/ROADMAP.md). Preserve as mudanças locais.
+1. Parta da raiz do projeto, três níveis acima desta pasta. Leia [a direção de arte](../../../docs/ART_DIRECTION.md) e abra a prancha relevante em `docs/art/`. Consulte [design](../../../docs/GAME_DESIGN.md), [arquitetura](../../../docs/ARCHITECTURE.md) e o [estado atual](../../../README.md#estado-e-próximos-passos) conforme a tarefa. Preserve as mudanças locais.
 2. Identifique o que o jogador deve reconhecer, de onde e em qual estado. Use referências já disponíveis. Por exemplo, considere se é possível reconhecer o abastecimento a partir da estrada e alcançar a tampa a pé.
 3. Use as regras escritas para interpretar a arte. Preserve mecânicas, dimensões funcionais e contratos da cena. Trate divergências antigas apenas dentro do escopo solicitado. Se faltar uma prancha, informe a limitação e use o guia textual.
 

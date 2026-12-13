@@ -1,50 +1,55 @@
-# Design de THE EYE
+# Design do jogo
 
-## Decisões de projeto
+[Início](../README.md) · [Como jogar](#como-jogar) · [Regras](#regras-da-viagem) · [Playtest](#roteiro-de-playtest)
 
-THE EYE é uma aventura de sobrevivência solo e cooperativa no Roblox. Um Olho colossal alterna entre dormir e petrificar o mundo. O jogador usa um veículo improvisado para avançar em direção à Torre do Eclipse. Exploração, som, cenário e HUD comunicam as regras. A estética é estilizada e adequada ao público jovem.
+Em THE EYE, explorar mais longe pode render combustível para o grupo ou deixar alguém sem tempo de voltar ao carro. O cenário, o som e a interface ajudam o jogador a tomar essa decisão antes que o Olho se abra.
 
-- O Olho tem três estados compartilhados. Adormecido permite avançar, despertando sinaliza o risco com som e imagem, e acordado petrifica quem estiver exposto. O Olho permanece visível e a ameaça aumenta ao longo da jornada.
-- O mesmo tanque alimenta a viagem e o campo protetor, inclusive com o veículo parado. Ao zerar, o veículo perde movimento e proteção. O HUD mostra combustível e autonomia aproximada do campo.
-- O campo ativo protege totalmente. Abrigos comuns reduzem a taxa de petrificação. Abrigos subterrâneos especiais podem proteger os jogadores por completo sem proteger o veículo do lado de fora. A proteção usa volumes explícitos.
-- Petrificação se acumula. Avatares expostos ficam cinzentos e podem ficar incapacitados. O veículo pode recuperar petrificação parcial após restaurar proteção. Petrificação total do veículo derrota o grupo.
-- O jogador avança, encontra recursos, para, avalia quanto tempo tem durante o aviso, decide se retorna ou continua e usa o que coletou para seguir viagem. A rota precisa admitir uma vitória consistente com boas decisões.
-- Na visão completa, a rota tem cerca de 100 km, passa por regiões abandonadas e termina com três geradores na Torre do Eclipse. O eclipse artificial bloqueia o olhar e devolve as cores ao mundo.
+## Como jogar
 
-## Hipóteses do protótipo original
+A abertura começa na casa do jogador. Veja a cena ou pule para explorar o bairro. Atravesse a praça e encontre o carro na oficina da Nina. O objetivo é chegar **de carro ao posto no pé do viaduto**.
 
-Esta seção e os critérios seguintes preservam o escopo de teste inicial. Para o M5.1, use as decisões do primeiro capítulo abaixo.
+| Ação | Controle |
+| --- | --- |
+| Embarcar | Aproxime-se do assento e pressione **E**. |
+| Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
+| Desembarcar | Pressione **Espaço**. |
+| Abastecer | Colete um galão a pé, leve-o à tampa dourada na traseira e use a ação indicada. |
+| Melhorar o campo | Instale a bobina no povoado. Acompanhe a autonomia no painel. |
 
-- Começar com proteção automática ao abrir o Olho, se houver combustível, e imobilizar o veículo enquanto o campo estiver ativo. Conferir no primeiro ciclo jogável se sobra uma decisão interessante durante o aviso. O briefing alterna usos de “despertar”, então esta hipótese usa `Despertando` como aviso e `Acordado` como início da exposição.
-- Usar rota fixa e curta, com pelo menos dois pontos de coleta e combustível suficiente para um caminho vitorioso. Ajustar duração dos estados, velocidade, consumo, taxas de petrificação e distribuição de recursos após os testes.
-- Usar eficiência do gerador como a primeira melhoria. Alarme antecipado, blindagem, tanque, motor, bateria e resgates cooperativos ficam para avaliação posterior. Definir limite de jogadores depois dos testes com dois clientes.
+## Regras da viagem
 
-## Critérios do protótipo
+| Fase do Olho | Decisão do jogador |
+| --- | --- |
+| Adormecido | Dirigir, explorar ou buscar recursos. A estrada admite desvios pelo terreno transitável. |
+| Despertando | Usar o aviso sonoro e visual para decidir se dá tempo de voltar ou procurar abrigo. |
+| Acordado | O carro para. Com combustível, o campo liga automaticamente e protege quem está dentro dele. Fora do campo, um abrigo comum reduz a exposição. |
 
-- Iniciar uma partida, avançar, parar e explorar. Observar os três estados do Olho e entender o aviso antes da primeira petrificação.
-- Coletar combustível e transferi-lo ao veículo. Observar consumo distinto em viagem e com campo ativo. Recuperar uma reserva crítica ao decidir explorar.
-- Comparar exposição, abrigo parcial e campo ativo. Observar recuperação parcial e provocar derrota ao deixar o veículo petrificar por completo.
-- Instalar uma melhoria que aumente a autonomia de proteção. Chegar ao destino para vencer. Após vitória ou derrota, reiniciar e verificar que os estados da partida foram restaurados.
-- Verificar primeiro solo e depois com dois clientes. Cada cliente deve observar o mesmo estado compartilhado do veículo, do Olho e da partida.
+O mesmo tanque paga o deslocamento, inclusive em ré, e o tempo de campo ativo. A melhoria do gerador reduz o consumo do campo. Sem combustível, o carro perde movimento e proteção. O tanque vazio por si só não encerra a partida.
 
-O protótipo estabeleceu uma chegada funcional e uma apresentação inicial. Combate, NPCs hostis, fome, sede, crafting, inventário complexo, persistência, matchmaking, geração infinita, monetização e final cinematográfico ficam fora do escopo do primeiro capítulo.
+A exposição acumula pedra. O avatar perde mobilidade. O veículo pode se recuperar de petrificação parcial quando a proteção volta. **A petrificação total do veículo derrota o grupo.** Tanto a vitória quanto a derrota permitem reiniciar na oficina. Em dupla, fase, carro e reserva são compartilhados. A exposição depende da posição de cada jogador.
 
-## Primeiro capítulo completo
+## Percurso do primeiro capítulo
 
-A estrada segue a avenida na cota da oficina. O corte de rocha marca o trecho da antiga subida. A [direção de arte](ART_DIRECTION.md) orienta a produção visual. A composição da HUD permanece provisória.
-
-A abertura começa na casa do bairro. A viagem começa com a partida da oficina e termina no posto ao pé do viaduto, seguida da opção de reiniciar. Ele apresenta o ciclo do Olho, o custo de manter o campo, a coleta de combustível a pé, o abrigo parcial e a melhoria do gerador. O jogador aprende a decidir quanto pode gastar explorando durante a mesma viagem em que aprende os controles.
-
-| Área | Decisão do jogador | O que o jogo precisa comunicar |
+| Trecho | Decisão | Sinais para o jogador |
 | --- | --- | --- |
-| Oficina e saída | Embarcar, avançar e escolher onde parar para o primeiro abastecimento. | A estrada e o posto orientam a chegada. O galão e a boca do tanque são reconhecíveis à distância de uso. A parada deixa o caminho de ida e volta claro. |
-| Povoado petrificado | Voltar com o necessário, instalar a melhoria ou gastar mais tempo buscando o galão da casa seca. | A duração do aviso e o caminho de retorno permitem avaliar o desvio. O abrigo reduz a exposição e o campo ativo a bloqueia. O HUD mostra a diferença de autonomia depois da melhoria. |
-| Corte de rocha e viaduto | Parar para o último galão ou seguir com reserva para deslocamento e abertura. | O jogador distingue o combustível necessário para percorrer a estrada da autonomia do campo. O posto deixa clara a chegada e o que acontece depois dela. |
+| Oficina e avenida | Onde parar para o primeiro abastecimento? | Saída visível, galão reconhecível e caminho de volta até a tampa traseira. |
+| Povoado petrificado | Instalar a melhoria, voltar do armazém ou buscar o galão da Casa Seca? | Soleira do abrigo, limite do campo e segundos de autonomia após a melhoria. |
+| Corte de rocha e viaduto | Parar no último galão ou seguir até o posto? | Reserva para movimento e proteção, posto de chegada e resultado da partida. |
 
-- **Condução.** O piloto acelera, freia ao soltar o acelerador, dá ré e escolhe a direção da viagem. O carro pode sair da estrada por terreno transitável. A inclinação acompanha o chão e as rodas respondem ao movimento. A abertura do Olho e o esgotamento do tanque imobilizam o carro.
-- **Interações.** O tanque abastece a viagem e o campo. Dar feedback visual e sonoro ao coletar, carregar e transferir combustível, instalar o gerador e receber proteção ou exposição. Fazer os efeitos acompanhar o resultado real de cada ação.
-- **Modelos e efeitos.** O Olho tem uma silhueta estilizada e legível em cada fase. Ele se revela perto do horizonte nos trechos abertos, dentro do enquadramento de quem olha para a estrada. As bordas das pálpebras se dissolvem no céu, e a íris percorre a fenda de um lado a outro durante o despertar. O veículo deve parecer montado na oficina, com tanque, motor e pontos de embarque reconhecíveis. Usar materiais, iluminação e animação para reforçar o estado do Olho, do campo e da petrificação. A entrada do abrigo e as marcas do campo devem corresponder ao espaço que oferece proteção.
-- **Som e interface.** Dar assinaturas distintas ao aviso, à abertura e à falha ou restauração do campo. Motor, rodagem e ambiência devem deixar espaço para esses sinais. Repetir a informação essencial com forma, movimento ou texto. Verificar o HUD durante direção e exploração em tela pequena.
-- **Desfechos.** Comunicar vitória na chegada, derrota por petrificação do veículo e reinício na oficina. A incapacidade do avatar e o resgate ficam previstos para o M8. A partida solo e a dupla precisam admitir a mesma sequência de ações básicas.
+A rota deve permitir uma vitória consistente com boas decisões, solo ou em dupla. Ameaça, proteção, coleta e falha precisam de sinais distintos. Os alertas devem sobressair ao motor e à ambiência. A [direção de arte](ART_DIRECTION.md) orienta a leitura do mundo e da interface.
 
-Usar os valores atuais de ciclo, consumo e recursos como base de produção. O ajuste de ritmo, dificuldade e reserva vem depois que o usuário jogar o capítulo completo.
+## Roteiro de playtest
+
+O usuário pode usar este roteiro para avaliar o capítulo.
+
+1. Veja ou pule a abertura, leia um recado e embarque. Observe quando os instrumentos aparecem.
+2. Abasteça na saída e ouça o aviso durante a viagem. Veja se dá tempo de avaliar a volta.
+3. No povoado, compare rua, abrigo e campo ativo. Instale a bobina e confira a autonomia.
+4. Chegue ao posto e reinicie. Em outra viagem, esgote o tanque, observe a petrificação do veículo até a derrota e reinicie.
+5. Em dupla, compare os recursos compartilhados e a exposição individual. Em tela pequena, confira a leitura dos recados e o espaço para dirigir.
+
+## Visão futura
+
+A jornada completa prevê cerca de 100 km por regiões abandonadas. Na Torre do Eclipse, três geradores provocariam um eclipse artificial e devolveriam as cores ao mundo. Abrigos subterrâneos poderiam proteger totalmente os jogadores e deixar o veículo exposto. Incapacidade e resgate de avatares estão previstos para o M8.
+
+Combate, NPCs hostis, fome, sede, fabricação de itens, inventário complexo, persistência, matchmaking, geração infinita, monetização e final cinematográfico ficam fora do primeiro capítulo.
