@@ -4,9 +4,9 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 ## Estado e próximos passos
 
-**Primeiro bloco · etapa 1 implementada.** A viagem começa no bairro dos Ipês. O carro continua dirigível em todas as fases do Olho e gasta combustível por distância. O primeiro abrigo fica dentro da loja do Posto do Viaduto. A estrada segue por mais 96 studs. Veja [como jogar](docs/GAME_DESIGN.md#como-jogar) e o [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest).
+**Primeiro bloco · etapa 2 implementada.** Entre na loja do Posto do Viaduto para evitar a petrificação completa. Um aliado pode resgatar quem cair. Em solo há uma segunda chance automática. Após a derrota, o grupo pode recomeçar na oficina. Veja [como jogar](docs/GAME_DESIGN.md#como-jogar) e o [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest).
 
-**Em seguida · etapa 2.** Validar a chegada com e sem parada, a exposição individual e a retomada da direção. Depois implementar incapacitação, resgate, segunda chance solo, derrota e reinício. A HUD e o ritmo deste trecho são provisórios. As [regras da viagem](docs/GAME_DESIGN.md#regras-da-viagem) descrevem também as etapas futuras.
+**Próximo passo · validar a etapa 2.** Conferir o tempo de chegada, a troca de piloto, o resgate interrompido, as reconexões e o reinício sem resíduos. A HUD e o ritmo são provisórios. A defesa do posto fica para a etapa 3.
 
 ## Primeiro bloco
 
@@ -15,7 +15,7 @@ O bloco termina quando o grupo consegue chegar ao posto, sobreviver a uma abertu
 | Ordem | Entrega | O que conferir na partida |
 | --- | --- | --- |
 | 1 | **Chegar e se abrigar · implementada.** Explorar a loja e seguir sob o viaduto. | Dirigir com o Olho aberto, cruzar as duas soleiras e comparar a recuperação na loja com a exposição na rua e no carro. |
-| 2 | **Sobreviver à exposição.** Completar a petrificação individual, a incapacitação, o resgate, a segunda chance solo e o reinício. | Testar o resgate em dupla, a derrota coletiva e as duas incapacitações consecutivas no solo. |
+| 2 | **Sobreviver à exposição · implementada.** Completar a petrificação individual, a incapacitação, o resgate, a segunda chance solo e o reinício. | Testar o resgate em dupla, a derrota coletiva e as duas incapacitações consecutivas no solo. |
 | 3 | **Defender-se no posto.** Começar com um Petrificado, uma entrada e uma rota de arrasto. Depois variar poses e sorteio. | Desviar, empurrar, escapar sozinho e libertar um aliado. Ao fechar o Olho, a criatura congela e solta a vítima. |
 | 4 | **Enfrentar a Escultura a pé.** Testar sua aproximação, perseguição, captura e alcance pela janela. | Do interior, reconhecer onde há risco. Um aliado capturado pela Escultura pode ser recuperado após o fechamento. |
 | 5 | **Chegar atrasado de carro.** Integrar a perseguição na aproximação ao viaduto, com manobras solo e ajuda do passageiro. | Uma condução habilidosa permite alcançar o posto. O passageiro consegue intervir enquanto o motorista mantém o controle. |

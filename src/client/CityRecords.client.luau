@@ -53,7 +53,8 @@ end
 
 ProximityPromptService.PromptTriggered:Connect(function(prompt, reader)
 	local record = prompt:GetAttribute("CityRecord")
-	if reader ~= player or type(record) ~= "string" then
+	if reader ~= player or type(record) ~= "string" or player:GetAttribute("DownCause")
+		or player:GetAttribute("RescueEnd") then
 		return
 	end
 	activePrompt = prompt
@@ -81,6 +82,8 @@ task.spawn(function()
 	vehicle:GetAttributeChangedSignal("EyeState"):Connect(dismiss)
 end)
 player.CharacterRemoving:Connect(dismiss)
+player:GetAttributeChangedSignal("DownCause"):Connect(dismiss)
+player:GetAttributeChangedSignal("RescueEnd"):Connect(dismiss)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if activePrompt and not processed
 		and (input.KeyCode == Enum.KeyCode.Backspace or input.KeyCode == Enum.KeyCode.ButtonB) then

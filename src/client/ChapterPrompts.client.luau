@@ -79,6 +79,7 @@ local function refresh()
 	local humanoid = avatar and avatar:FindFirstChildOfClass("Humanoid")
 	local match = vehicle:GetAttribute("MatchState")
 	gui.Enabled = hud.Visible and not records.Enabled and humanoid ~= nil and not humanoid.SeatPart
+		and not player:GetAttribute("DownCause") and not player:GetAttribute("RescueEnd")
 		and (match == "Ready" or match == "Active")
 	for prompt, button in buttons do
 		if not prompt.Parent then

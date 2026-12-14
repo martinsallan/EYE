@@ -78,6 +78,11 @@ local normalWalkSpeeds = {}
 local carrying = {}
 local throttle, steer = 0, 0
 local inputAt = -math.huge
+local survival
+
+local function canAct(player)
+	return not survival or survival.canAct(player)
+end
 
 local function publishPhase()
 	vehicle:SetAttribute("EyeState", state)
@@ -140,17 +145,21 @@ local function updateExposure(seconds)
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if not humanoid or humanoid.Health <= 0 or not root then
+		if not humanoid or humanoid.Health <= 0 or not root or player:GetAttribute("DownCause") then
 			continue
 		end
 
 		local sheltered = insideShelter(root.Position)
-		local exposed = not sheltered and state == "Acordado"
+		local protected = (player:GetAttribute("GraceEnd") or 0) > lastUpdate
+		local exposed = not sheltered and state == "Acordado" and not protected
 		local rate = if exposed then config.PetrificationPerSecond
 			elseif sheltered or state == "Adormecido" then -config.RecoveryPerSecond else 0
 		local previous = character:GetAttribute("Petrification") or 0
 		local amount = math.clamp(previous + rate * seconds, 0, 1)
-		if amount ~= previous then
+		if survival and amount >= 1 then
+			survival.incapacitate(player, "Stone")
+			continue
+		elseif amount ~= previous then
 			setPlayerStone(character, humanoid, amount)
 		end
 		character:SetAttribute("Exposure", if sheltered then "Shelter" elseif exposed then "Open" else "Safe")
@@ -201,7 +210,7 @@ local function refreshControls()
 		drive.Enabled = distance < length and fuel > 0 and driverSeat.Occupant ~= nil
 	end
 	for seat, prompt in boardPrompts do
-		prompt.Enabled = not moving and seat.Occupant == nil
+		prompt.Enabled = matchState ~= "Defeat" and not moving and seat.Occupant == nil
 	end
 	deposit.Enabled = matchState == "Active" and not moving and next(carrying) ~= nil
 	for _, pickup in pickups do
@@ -228,7 +237,7 @@ for _, seat in { driverSeat, passengerSeat } do
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
+		if not canAct(player) or moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
 			or not root or (root.Position - seat.Position).Magnitude > BOARD_DISTANCE then
 			return
 		end
@@ -252,7 +261,7 @@ local function canInteract(player, part)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local position = if part:IsA("Attachment") then part.WorldPosition else part.Position
-	return matchState == "Active" and humanoid and humanoid.Health > 0 and not humanoid.SeatPart
+	return matchState == "Active" and canAct(player) and humanoid and humanoid.Health > 0 and not humanoid.SeatPart
 		and root and (root.Position - position).Magnitude <= INTERACTION_DISTANCE
 end
 
@@ -295,9 +304,53 @@ deposit.Triggered:Connect(function(player)
 	refreshControls()
 end)
 
+if chapter then
+	local function release(player, seat)
+		if seat == driverSeat then
+			throttle, steer, inputAt = 0, 0, -math.huge
+			stopVehicle()
+		end
+		releaseFuel(player)
+		refreshControls()
+	end
+
+	local function defeat()
+		matchState = "Defeat"
+		stopVehicle()
+		vehicle:SetAttribute("MatchState", matchState)
+		refreshControls()
+	end
+
+	local function restart()
+		matchState = "Resetting"
+		vehicle:SetAttribute("MatchState", matchState)
+		survival.reset()
+		for player in carrying do
+			releaseFuel(player)
+		end
+		for _, pickup in pickups do
+			pickup.used = false
+		end
+		moving, distance, fuel = false, 0, config.StartingFuel
+		throttle, steer, inputAt = 0, 0, -math.huge
+		vehicle:PivotTo(origin)
+		stopFreeDrive(true)
+		vehicle:SetAttribute("Distance", 0)
+		vehicle:SetAttribute("Transfers", 0)
+		state, phaseEnd, lastUpdate = "Adormecido", 0, 0
+		publishPhase()
+		publishFuel()
+		matchState = "Ready"
+		refreshControls()
+		vehicle:SetAttribute("MatchState", matchState)
+	end
+	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart)
+end
+
 local function trackPlayer(player)
 	if chapter then
 		player.RespawnLocation = scene.WorkshopSpawn
+		survival.join(player)
 	end
 	local function initializeExposure(character)
 		character:SetAttribute("PetrificationSeed", petrificationRandom:NextInteger(1, 2 ^ 31 - 1))
@@ -316,6 +369,9 @@ local function trackPlayer(player)
 end
 Players.PlayerAdded:Connect(trackPlayer)
 Players.PlayerRemoving:Connect(function(player)
+	if survival then
+		survival.leave(player)
+	end
 	releaseFuel(player)
 	refreshControls()
 end)
@@ -325,12 +381,15 @@ end
 
 local function isDriver(player)
 	local occupant = driverSeat.Occupant
-	return occupant and occupant.Health > 0 and Players:GetPlayerFromCharacter(occupant.Parent) == player
+	return canAct(player) and occupant and occupant.Health > 0 and Players:GetPlayerFromCharacter(occupant.Parent) == player
 end
 
 local function startMatch()
 	if matchState == "Ready" then
 		matchState = "Active"
+		if survival then
+			survival.start()
+		end
 		lastUpdate = workspace:GetServerTimeNow()
 		phaseEnd = lastUpdate + config.SleepSeconds
 		publishPhase()
@@ -427,10 +486,13 @@ local function advancePhase()
 end
 
 RunService.Heartbeat:Connect(function()
+	local now = workspace:GetServerTimeNow()
+	if survival then
+		survival.step(now)
+	end
 	if matchState ~= "Active" then
 		return
 	end
-	local now = workspace:GetServerTimeNow()
 	while now >= phaseEnd do
 		simulate(phaseEnd - lastUpdate)
 		lastUpdate = phaseEnd

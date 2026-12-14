@@ -14,9 +14,14 @@ local reference = table.freeze({
 
 local chapter = table.clone(reference)
 -- Oficina → posto (~2.014 studs): 64 s em linha reta + parada e desembarque.
-chapter.SleepSeconds = 68
-chapter.WarningSeconds = 16
-chapter.AwakeSeconds = 20
+chapter.SleepSeconds = 58
+chapter.WarningSeconds = 14
+chapter.AwakeSeconds = 28
+chapter.PetrificationPerSecond = 0.08
+chapter.RescueSeconds = 5
+chapter.RescueDistance = 7
+chapter.GraceSeconds = 6
+chapter.SoloSeconds = 5
 chapter.VehicleSpeed = 32
 chapter.ReverseSpeedRatio = 10 / chapter.VehicleSpeed
 chapter.DriveAcceleration = 16

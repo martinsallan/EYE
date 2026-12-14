@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Regras aprovadas](#regras-da-viagem) · [Criaturas](#criaturas) · [Ritmo](#ritmo-e-progressão) · [Versão jogável](#como-jogar)
 
-**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 1.
+**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 2.
 
 ## Regras da viagem
 
@@ -95,7 +95,7 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 ## Como jogar
 
-**Primeiro bloco · etapa 1.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
+**Primeiro bloco · etapa 2.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
 
 | Ação | Controle |
 | --- | --- |
@@ -103,6 +103,8 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 | Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
 | Desembarcar | Use o salto (**Espaço** no teclado). |
 | Abastecer | Pegue um galão a pé (**Q**), leve-o à tampa dourada na traseira e abasteça com o carro parado (**R**). No controle e na tela, siga os prompts. |
+| Resgatar | A pé, a até 7 studs e sem obstáculos, segure **F**, **LB** ou o botão na tela por 5 s. |
+| Recomeçar | Após a derrota, qualquer jogador pode pressionar **F**, **LB** ou tocar em **Recomeçar na oficina** para todo o grupo. |
 
 Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. O tanque paga apenas a distância percorrida, inclusive em ré. Os quatro galões atuais são de uso único. O tanque vazio impede o deslocamento e permite buscar combustível a pé.
 
@@ -110,22 +112,37 @@ Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. 
 
 Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viaduto, entre na loja pela frente ou pela lateral. A HUD indica **Em abrigo** quando o centro do personagem cruza a soleira. A rua, a marquise, as paradas anteriores e o telhado ficam expostos. O fechamento interrompe a exposição. Depois da abertura, volte ao carro e passe sob o viaduto. O asfalto continua por 96 studs a partir do marco do posto.
 
+### Decisões de sobrevivência da etapa 2
+
+- **Queda.** A 100%, a pedra deixa o personagem imóvel até a recuperação. Fechar o Olho ou estar na loja só desfaz pedra parcial. A câmera acompanha um aliado disponível. O ocupante cai fora do carro e libera o assento. Se era o piloto, o carro para. Um galão em mãos volta à origem ao cair ou sair.
+- **Resgate.** A pedra permite socorro ainda durante a abertura. Só um aliado por vez pode ajudar a mesma vítima. Soltar o comando, perder o foco, afastar-se, perder a passagem ou perder um dos participantes cancela o progresso. Ao recuperar-se, o jogador volta a 0% com mobilidade normal e 6 s de proteção contra exposição.
+- **Solo.** Quem parte sozinho tem uma recuperação automática após 5 s. A entrada de outro jogador encerra a elegibilidade pelo resto da viagem, mesmo que ele saia. Uma recuperação já iniciada termina normalmente. Se todos caírem sem recuperação pendente, ou o último aliado capaz de ajudar sair, a viagem termina.
+- **Reentrada.** Durante a viagem, reiniciar manualmente o personagem conta como queda. Se já estiver caído, o jogador volta na mesma condição e posição. A reconexão na mesma viagem preserva pedra e incapacitação. Novos participantes entram pela oficina. O reinício coletivo repõe carro, reserva, galões e personagens na oficina, sem repetir a introdução. Acelerar inicia o novo ciclo.
+
 ### Ritmo provisório do trecho
 
-| Medida | Valor da etapa 1 |
+| Medida | Valor da etapa 2 |
 | --- | --- |
 | Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
-| Ciclo desde a partida | 68 s adormecido, 16 s de aviso e 20 s acordado. A primeira exposição começa aos 84 s. |
+| Ciclo desde a partida | 58 s adormecido, 14 s de aviso e 28 s acordado. Exposição dos 72 aos 100 s. |
 | Combustível | 90 de 110 unidades na saída. Consumo de 0,032 por stud. Restam cerca de 25,5 unidades no posto em linha reta, sem coleta. |
-| Petrificação | +4,5 pontos percentuais/s sob exposição. Recuperação de 6 pontos/s na loja ou com o Olho adormecido. Uma abertura inteira na rua acumula 90%. |
+| Petrificação | +8 pontos percentuais/s sob exposição, queda em 12,5 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
-A pedra reduz gradualmente a velocidade a pé e recua sem item de cura. A etapa 2 tratará a petrificação completa, o resgate e o reinício. Por enquanto, inicie outra sessão de Play para recomeçar. A bomba é cenográfica. Criaturas e galões reutilizáveis ficam para as etapas seguintes.
+Sem abrigo desde a primeira abertura, a queda ocorre aos 84,5 s e a recuperação solo aos 89,5 s. Restam 4,5 s de exposição após a proteção, suficientes para acumular 36%. A próxima abertura permite testar a derrota. A bomba é cenográfica. Criaturas e galões reutilizáveis ficam para as etapas seguintes.
 
 ## Roteiro de playtest
 
-1. Veja ou pule a introdução e leia os recados da Nina. Cronometre da primeira aceleração à soleira, uma vez direto e outra com uma parada para abastecer.
-2. Atrase a chegada. Durante a abertura, acelere, faça uma curva, pare e dê ré. Confira a exposição nos assentos e a reserva constante com o carro parado.
-3. Entre pela frente com pedra acumulada. Saia pela lateral, fique sob a marquise e volte pela frente ainda com o Olho aberto. Compare a HUD, o efeito R6 e a mobilidade.
-4. Em dupla, deixe um jogador na loja e outro no carro. Observe a recuperação separada e o ciclo comum. Voltem ao carro e atravessem o viaduto.
-5. No celular, confira a leitura dos alertas, os prompts e o espaço livre para direção e salto. Use o ciclo real da viagem. O botão de teste visual do Studio muda somente a apresentação do Olho.
+Use o ciclo real. O botão de teste visual do Studio muda somente a apresentação do Olho. No celular, confira os comandos de toque e a leitura com a tela na horizontal.
+
+**Solo**
+
+1. Compare a chegada direta com uma parada de 10 s. Cruze as duas portas e confira a recuperação parcial e a velocidade.
+2. Fique ao volante durante a abertura inteira. Confira parada, saída, segunda chance e proteção. Volte a dirigir. Na próxima abertura, caia com um galão e confira a derrota.
+3. Recomece. Confira câmera, tanque, galões, distância e ciclo parado até acelerar. Reinicie o personagem durante a viagem para testar o consumo da chance.
+
+**Cooperativo**
+
+1. Deixe um aliado na loja e o outro no carro. Alterne os assentos entre tentativas. Assuma a direção, confira a câmera do incapacitado e resgate antes ou depois do fechamento.
+2. Solte no quarto segundo, afaste-se, cruze uma parede e reinicie o personagem durante a ajuda. Cada nova tentativa exige os 5 s completos. Teste a queda de quem leva combustível.
+3. Entre e saia de uma partida solo antes da queda. Reconecte um incapacitado, desconecte o último aliado saudável e teste também a queda simultânea. Confira o retorno de todos à oficina por um único comando.

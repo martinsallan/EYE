@@ -81,6 +81,7 @@ gui.Parent = player:WaitForChild("PlayerGui")
 local hud = require(script.Parent.Instruments)(gui)
 local panel, cue = hud.panel, hud.cue
 local records = gui.Parent:WaitForChild("CityRecords")
+local survival = if chapter then require(script.Parent.SurvivalHud)(gui, hud, vehicle, config, records) else nil
 if chapter then
 	task.spawn(require(script.Parent.RoadAudio), gui, vehicle, config)
 end
@@ -258,7 +259,13 @@ local function render()
 		elseif piloting then "PILOTO   /   TORRE DO ECLIPSE"
 		elseif passenger then "PASSAGEIRO   /   TORRE DO ECLIPSE" else "TORRE DO ECLIPSE"
 
-	if active and previousState then
+	if survival then
+		survival(match, now, seat)
+	end
+	if not active and previousState then
+		alertVersion += 1
+		alert:Stop()
+	elseif active and previousState then
 		if previousState ~= state then
 			playAlert(if warning then "warning" elseif awake then "open" else "close",
 				if warning then 0.85 elseif awake then 0.55 else 1.2)
@@ -266,7 +273,7 @@ local function render()
 			playAlert("urgent", 1.05)
 		end
 	end
-	previousState = state
+	previousState = if active then state else nil
 	previousUrgent = urgent
 end
 
