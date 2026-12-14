@@ -5,6 +5,7 @@ Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendênci
 ## Sincronização obrigatória após cada implementação
 
 - **Edite o código nos arquivos de `src/` e sincronize sempre pelo Rojo.** Nunca escreva código diretamente no Studio, pelo editor, pela barra de comandos ou pelo MCP. Se o Rojo falhar, restabeleça a conexão antes de sincronizar.
+- **Antes de cada sincronização, use uma ferramenta local para verificar a sintaxe e detectar erros nos scripts Luau criados ou alterados.** Se o Rojo estiver conectado, desconecte o plugin antes de editar. Corrija os erros e repita a análise após a última mudança, inclusive ajustes de valores. Só sincronize o código validado. Se a verificação estiver bloqueada, informe o motivo e mantenha a sincronização pendente.
 - Confirme pelo MCP o place correto em modo Edit e a sincronização do projeto EYE após a última alteração, inclusive ajustes de valores. Dispense a comparação arquivo por arquivo quando o Rojo estiver sincronizado sem pendências.
 - Siga o [procedimento de sincronização](docs/ARCHITECTURE.md#sincronização). Preserve edições do usuário e investigue apenas divergências ou falhas concretas. Confira separadamente no Studio as mudanças de cena fora do mapeamento do Rojo.
 - Informe o que verificou. Se a sincronização estiver bloqueada, indique o motivo e as pendências. Só declare a implementação concluída ou pronta para testar após a sincronização. Mudanças exclusivas de documentação dispensam sincronização.
@@ -12,7 +13,7 @@ Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendênci
 ## Validação econômica
 
 - **O usuário faz a validação principal no Studio**, incluindo visual, jogabilidade e balanceamento. Economize tempo e cota. Evite testes a cada alteração.
-- Ao final da tarefa, revise o diff e faça apenas a checagem local mais barata que esclareça uma dúvida concreta. Para documentação, basta revisar as alterações. Rode um build só quando ele ajudar a verificar a mudança.
+- Revise o diff e informe qual ferramenta usou e o resultado da análise obrigatória. Limite checagens adicionais a dúvidas concretas. Para documentação, basta revisar as alterações. Rode um build só quando ele ajudar a verificar a mudança.
 - Além da conferência obrigatória de sincronização, use o Studio e o MCP apenas quando solicitado ou necessário. A conferência dispensa playtests e capturas de tela. Evite ciclos de capturas e ajustes.
 - Informe brevemente o que conferiu e, quando útil, indique um ou dois pontos para o usuário observar no jogo. Não declare como testado o que ficou para ele.
 

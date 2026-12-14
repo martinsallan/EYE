@@ -19,8 +19,11 @@ Os arquivos em `src/` são a fonte de toda implementação, correção ou ajuste
 
 1. Na raiz, use Git e Rokit. O [rokit.toml](../rokit.toml) fixa o Rojo em 7.6.1. Se precisar instalar, use `rokit install` e `rojo plugin install`. Reabra o Studio após instalar o plugin.
 2. Abra o EYE ou uma cópia de trabalho. Confirme o place pelo MCP antes de sincronizar ou editar a cena. A configuração também aceita o ID zero para cópias locais. Nesse caso, confira o arquivo aberto.
-3. Execute `rojo serve default.project.json --address 127.0.0.1 --port 34876`. Use um servidor por porta. Se o Studio não alcançar o servidor da sandbox, use um terminal local do Windows.
-4. No plugin Rojo, conecte a `localhost:34876`, confira o projeto EYE e revise a prévia. O Rojo gerencia todos os filhos das três pastas mapeadas. Preserve qualquer edição local antes de aceitar.
+3. Se o Rojo já estiver conectado, desconecte o plugin antes de editar os arquivos mapeados para evitar a sincronização automática de código em construção.
+4. **Antes de sincronizar**, analise os scripts Luau criados ou alterados com `luau-lsp analyze`, `luau-analyze` ou outra ferramenta que verifique sintaxe e erros estáticos. Inclua os roteiros de `src/studio/` antes da execução manual. Se o Rokit não resolver o comando, use o executável instalado em `~/.rokit/tool-storage/`.
+5. Revise os diagnósticos, distinguindo erros reais de avisos por falta de definições do Roblox. Corrija os erros e repita a análise da versão final após qualquer ajuste. Se a ferramenta falhar, resolva a falha ou use outra equivalente antes de sincronizar. Revisão visual, `git diff --check` e `rojo build` não substituem essa análise.
+6. Se o servidor do projeto ainda não estiver ativo, execute `rojo serve default.project.json --address 127.0.0.1 --port 34876`. Use um servidor por porta. Se o Studio não alcançar o servidor da sandbox, use um terminal local do Windows.
+7. No plugin Rojo, conecte a `localhost:34876`, confira o projeto EYE e revise a prévia. O Rojo gerencia todos os filhos das três pastas mapeadas. Preserve qualquer edição local antes de aceitar.
 
 ### Conferência após a última alteração
 
