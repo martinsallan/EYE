@@ -11,6 +11,8 @@ O projeto usa o place **EYE / OLHO** de ID `76527856800261`. A cena persistente 
 | [`src/client`](../src/client/) | `StarterPlayer.StarterPlayerScripts.TheEyeClient` | Controles, câmera, interface, som e apresentação. |
 | [`src/studio`](../src/studio/) | Execução manual no modo Edit | Autoria e montagem da cena. Os scripts podem substituir estruturas existentes. |
 
+O EYE usa **Somente R6** nas configurações de avatar da experiência. O Studio confirmou `Humanoid.RigType` como `R6` no nascimento do personagem. Para reproduzir a configuração em outra experiência, use **Arquivo → Configurações de avatar → ⋯ → Somente R6**.
+
 ## Sincronização
 
 Para editar Luau localmente, trabalhe em `src/`. Use estes passos quando precisar aplicar o código à cena.
