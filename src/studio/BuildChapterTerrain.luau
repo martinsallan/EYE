@@ -112,7 +112,7 @@ for _, name in { "WindowStart", "WindowEnd" } do
 	table.insert(viewLines, { start = pose.Position, ray = ray, span = span, dot = span:Dot(span) })
 end
 
-local function profile(point, candidates)
+local function profile(point, candidates): (number?, Enum.Material?)
 	local center, distance, side, progress = nearest(point, candidates)
 	if distance > LAND_RADIUS then
 		return nil
