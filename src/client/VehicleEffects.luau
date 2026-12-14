@@ -6,7 +6,6 @@ local V, F, R = Vector3.new, CFrame.new, CFrame.Angles
 local iron = Color3.fromHex("343238")
 local brass = Color3.fromHex("CD9952")
 local ivory = Color3.fromHex("F4DCAA")
-local mint = Color3.fromHex("67E5BF")
 local cylinder = Enum.PartType.Cylinder
 
 local function audio()
@@ -15,8 +14,8 @@ local function audio()
 	output.Parent = SoundService
 	local tracks = {}
 	for key, file in {
-		lift = "switch.wav", pour = "impact_water.mp3", latch = "snap.wav",
-		stone = "bass.wav", shield = "button.wav", slosh = "impact_water.mp3",
+		lift = "switch.wav", pour = "impact_water.mp3",
+		stone = "bass.wav", slosh = "impact_water.mp3",
 	} do
 		local track = Instance.new("AudioPlayer")
 		track.Name = key
@@ -60,11 +59,7 @@ local function fittings()
 			part("Stud", at*F(0, 0, math.sign(mount.Z)*0.07), V(0.13, 0.13, 0.08), brass)
 		end
 		part("Clamp", F(1.275+s*0.855, 1.46, 4.055), V(0.28, 0.32, 0.09), brass)
-		part("Guard", F(-1.63+s*0.91, 1.62, 4), V(0.15, 1.66, 0.19), iron)
-		part("Rail", F(-1.63+s*0.56, 2.48, 3.4), V(0.18, 0.18, 0.89), brass)
 	end
-	part("Socket", F(-1.63, 2.49, 3.61), V(1.66, 0.16, 0.39), iron)
-	local lamp = part("Relay", F(-1.63, 2.28, 4.02), V(1.33, 0.15, 0.1), iron)
 	for i = -2, 2 do
 		part("Fin", F(i*0.22, 1.98, -2.2), V(0.09, 0.19, 0.78), Color3.fromHex("808083"))
 	end
@@ -85,78 +80,31 @@ local function fittings()
 	local needle = part("Needle", F(), V(0.04, 0.23, 0.04), ivory)
 	local fuel = part("FuelLatch", F(), V(0.53, 0.09, 0.14), brass)
 	part("Pin", F(1.08, 2.39, 3.28), V(0.13, 0.13, 0.18), iron)
-	local coil = parts.coil(F())
-	coil:ScaleTo(0.74)
 	group.Parent = workspace
-	return function(pose, phase, turn, power, efficient, transfer, insertion)
+	return function(pose, phase, turn, transfer)
 		if group:GetPivot() ~= pose then
 			group:PivotTo(pose)
 		end
 		crank.CFrame = pose*F(-0.42, 2, -2.8)*R(0, 0, phase)
 		needle.CFrame = pose*dial*R(0, 0, turn)*F(0, 0.09, 0.19)
-		lamp.Color = power or iron
-		lamp.Material = if power then Enum.Material.Neon else Enum.Material.Metal
 		fuel.CFrame = pose*F(1.08, 2.4, 3.28)*R(0, transfer*1.3, transfer*0.75)*F(0.24, 0, 0)
 		fuel.Material = if transfer > 0 then Enum.Material.Neon else Enum.Material.Metal
-		if efficient then
-			coil:PivotTo(pose*F(-1.63, 3.07+0.6*insertion^2, 3.61))
-			coil.Parent = group
-		else
-			coil.Parent = nil
-		end
 	end
 end
 
-local function crust()
-	local group, part = parts.assembly("VehicleSlate", F())
-	local rocks = {}
-	for _, s in {-1, 1} do
-		for i, point in {
-			V(2.18, 0.44, 4.5), V(3.82, 0.26, 3.84), V(2.73, 0.15, -4.27),
-			V(3.44, 1.82, 3.62), V(3.34, 2.07, -2.78), V(2.38, 1.63, 3.61),
-			V(1.18, 1.81, -3.53), V(1.62, 2.38, 1.26), V(2.28, 3.5, 2),
-		} do
-			local shape = part("Slate", F(point*V(s, 1, 1))*R(i*0.24, s*i, 0.27*s), V(1, 1, 1),
-				if i%2 == 0 then Color3.fromHex("76788C") else Color3.fromHex("9091A1"), nil, Enum.Material.Slate)
-			table.insert(rocks, {shape = shape, onset = (i-1)*0.1 + (s+1)*0.018})
-		end
-	end
-	local last
-	return function(pose, amount)
-		if amount ~= last then
-			last = amount
-			for _, rock in rocks do
-				local t = math.clamp((amount-rock.onset)/0.16, 0, 1)
-				rock.shape.Transparency = if t > 0 then 0 else 1
-				rock.shape.Size = Vector3.one*(0.07 + t*(0.84 + rock.onset*0.34))
-			end
-			group.Parent = if amount > 0 then workspace else nil
-		end
-		if amount > 0 then
-			group:PivotTo(pose)
-		end
-	end
-end
-
-return function(vehicle, config)
+return function(vehicle)
 	local sound = audio()
 	local trim = if vehicle:FindFirstChild("Bodywork") then fittings() else nil
-	local stone = crust()
 	local previous = vehicle:GetPivot()
 	local phase, turn, transfer, stride = 0, 0, 0, 0
 	local cans = {}
 	local player = Players.LocalPlayer
-	local exposure, installed, active
-	local insertion = 0
+	local exposure, active
 	local transfers = vehicle:GetAttribute("Transfers") or 0
 	RunService.PreRender:Connect(function(dt)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
-		local efficient = vehicle:GetAttribute("FieldFuelRate") == config.EfficientFieldFuelPerSecond
 		local count = vehicle:GetAttribute("Transfers") or 0
-		local powered = vehicle:GetAttribute("FieldActive")
-		local empty = vehicle:GetAttribute("Fuel") == 0
-		local warning = vehicle:GetAttribute("EyeState") == "Despertando"
 		local character = player.Character
 		local state = character and character:GetAttribute("Exposure")
 		local delta = pose.Position - previous.Position
@@ -171,31 +119,21 @@ return function(vehicle, config)
 					sound("pour", 1.35, 0.28)
 				end
 			end
-			insertion = math.max(0, insertion - dt*2)
-			if efficient and installed == false then
-				insertion = 1
-				sound("latch", 0.78, 0.45)
-			end
 			if state ~= exposure then
 				if state == "Open" then
 					sound("stone", 0.65, 0.33)
 				elseif state == "Shelter" then
 					sound("stone", 1.27, 0.14)
-				elseif state == "Field" then
-					sound("shield", 1.15, 0.18)
 				end
 			end
 		elseif active then
 			sound()
-			phase, turn, transfer, stride, insertion = 0, 0, 0, 0, 0
+			phase, turn, transfer, stride = 0, 0, 0, 0
 		end
-		previous, exposure, installed, transfers, active = pose, state, efficient, count, playing
+		previous, exposure, transfers, active = pose, state, count, playing
 		if trim then
-			local power = if not playing then nil elseif powered then mint elseif empty then Color3.fromHex("ED3024")
-				elseif warning then brass else nil
-			trim(pose, phase, turn, power, efficient, math.sin(transfer*math.pi), insertion)
+			trim(pose, phase, turn, math.sin(transfer*math.pi))
 		end
-		stone(pose, vehicle:GetAttribute("VehiclePetrification") or 0)
 
 		for _, carrier in Players:GetPlayers() do
 			local avatar = carrier.Character

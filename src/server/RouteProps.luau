@@ -58,17 +58,7 @@ return function(route, config, identity)
 				sign = sign(part, ("%s · +%d%%"):format(title, percent)),
 			})
 		end
-		local upgrade = authored.GeneratorUpgrade
-		local shelter = authored.PartialShelterVolume
-		local visual
-		if identity then
-			visual = identity.generatorUpgrade(upgrade)
-			upgrade.Transparency = 1
-			identity.dressShelter(shelter)
-		else
-			sign(shelter, "Abrigo parcial")
-		end
-		return pickups, { part = upgrade, visual = visual, sign = sign(upgrade, "Eficiência do gerador") }, shelter
+		return pickups
 	end
 
 	local fuelPickupPercent = 100 * config.FuelPickupAmount / config.TankCapacity
@@ -90,22 +80,9 @@ return function(route, config, identity)
 		}
 	end
 
-	local generator = marker(props, "GeneratorUpgrade", start:Lerp(finish, 0.4) - side * 9 + Vector3.yAxis * 1.5,
-		Vector3.new(3, 3, 3), Color3.fromRGB(92, 245, 212))
-	local upgrade = { part = generator, sign = sign(generator, "Eficiência do gerador") }
-	local shelter = marker(props, "PartialShelterVolume", start:Lerp(finish, 0.4) + side * 18 + Vector3.yAxis * 3.5,
-		Vector3.new(8, 7, 10), Color3.fromRGB(133, 194, 255))
-	shelter.Transparency = 0.86
-	local boundary = Instance.new("SelectionBox")
-	boundary.Adornee = shelter
-	boundary.Color3 = shelter.Color
-	boundary.LineThickness = 0.045
-	boundary.Parent = shelter
-	sign(shelter, "Abrigo parcial")
-
 	local destination = marker(props, "Destination", finish + Vector3.yAxis * 5,
 		Vector3.new(10, 0.5, 0.8), Color3.fromRGB(255, 176, 56))
 	sign(destination, "Torre do Eclipse")
 	props.Parent = route
-	return pickups, upgrade, shelter
+	return pickups
 end

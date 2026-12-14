@@ -68,7 +68,6 @@ return function(gui, vehicle, config)
 		local match = vehicle:GetAttribute("MatchState")
 		local active = match == "Active"
 		local running = active and (vehicle:GetAttribute("Fuel") or 0) > 0
-			and vehicle:GetAttribute("EyeState") ~= "Acordado"
 		local travel = math.min(1, (position-previous).Magnitude/(config.VehicleSpeed*elapsed))
 		local blend = 1-math.exp(-elapsed*7)
 		speed = if running then speed+(travel-speed)*blend else 0

@@ -203,7 +203,7 @@ local function bay(building, tint, paint, word, style)
 		end
 	end
 end
-bay(village.RepairShop, hex("90A99A"), teal, "ABRIGO PARCIAL", 2)
+bay(village.RepairShop, hex("90A99A"), teal, "BORRACHARIA", 2)
 bay(village.Store, hex("DBAA76"), rust, "ARMAZÉM", 1)
 bay(village.DryHouse, hex("D1B792"), teal, "CASA SECA", 3)
 bay(village.OldHouse, hex("948894"), wood, "PENSÃO", 4)
@@ -253,16 +253,6 @@ for _, p in village:GetChildren() do
 		end
 		part(statues, "Testa", f, 0, 4.53, 0, 1.55, 0.72, 1.48, stone, M.Slate, R(0, side * 0.19, 0))
 		part(statues, "Mala", f, -side * 1.61, 1.07, 0.33, 0.93, 1.54, 2.2, stone, M.Slate)
-	end
-end
--- O contorno e o letreiro internos continuam em ChapterIdentity.
-local volume = scene.Route.Resources.PartialShelterVolume
-local edge = volume.CFrame * C(volume.Size.X / 2, -volume.Size.Y / 2, 0)
-local entry = group(kit, "Soleira", edge)
-for _, k in { -1, 1 } do
-	part(entry, "Baliza", edge, 0, 1.1, k * 6, 0.47, 2.2, 0.47, brass, metal)
-	for i = 1, 3 do
-		part(entry, "Pintura", edge, 0.4, 0.048, k * (6 - i * 0.82), 0.68, 0.06, 0.33, cream, plaster, R(0, 0.38, 0))
 	end
 end
 -- Totens nas âncoras originais. A indicação de recurso segue no galão.
@@ -419,13 +409,13 @@ for _, k in { -1, 1 } do
 		part(span, "Montante", bf, x, top + 7.8, k * 11, 0.47, 2.5, 0.46, iron, metal)
 	end
 end
--- Indicação de abrigo legível antes da curva de entrada a pé.
+-- Placa lateral da borracharia.
 sign(
 	kit.RepairShop,
 	base(-728, village.RepairShop.Roof.Position.Z + 9.33) * R(0, math.pi, 0) * C(0, 8.72, 0),
 	11.8,
 	1.84,
-	"ABRIGO PARCIAL",
+	"BORRACHARIA",
 	teal
 )
 kit.Parent = scene

@@ -6,7 +6,7 @@ A direção visual de THE EYE parte de um interior brasileiro que já foi acolhe
 
 ![Estrada, carro, abrigo e estudos de materiais](art/ferrugem-e-eclipse.png)
 
-As duas imagens são estudos originais gerados com ImageGen em 12/12/2026 para este projeto. Orientam acabamento, luz e contraste. O gerador, o perímetro luminoso do carro e o indicador de campo retratam a [versão anterior das regras](GAME_DESIGN.md#como-jogar). Nas próximas entregas, siga o [design aprovado](GAME_DESIGN.md#regras-da-viagem) e preserve os [contratos da cena](ARCHITECTURE.md#contratos-da-cena) até a migração de cada sistema.
+As duas imagens são estudos originais gerados com ImageGen em 12/12/2026 para este projeto. Orientam acabamento, luz e contraste. O gerador, o perímetro luminoso do carro, a placa de abrigo parcial e o indicador de campo pertencem à versão anterior. Siga as [regras atuais](GAME_DESIGN.md#como-jogar) e os [contratos da cena](ARCHITECTURE.md#contratos-da-cena).
 
 ## Três famílias de formas
 
@@ -28,7 +28,7 @@ Use as amostras como ponto de partida para materiais e interface. Preserve a fun
 | Verde-petróleo `#49736C` | Máquinas, carroceria e painéis de reposição |
 | Óxido `#944737` | Chaparia e galões, com acabamento fosco |
 | Latão `#BE944D` | Tampas, pontos de manuseio e ferragens de interesse |
-| Menta `#67E5BF` | Cor do campo na versão atual. Evite sugerir proteção total no novo abrigo. |
+| Menta `#67E5BF` | Cor do antigo campo nas pranchas. Evite perímetros luminosos. A soleira delimita o interior protegido. |
 | Vermelho intenso `#ED3024` | Íris, exposição e perigo imediato |
 | Azul-violeta `#656FB5` | Céu, planos distantes e sombras frias |
 | Marfim `#F4DCAA` | Letras, pictogramas e sinalização |

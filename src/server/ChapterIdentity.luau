@@ -3,7 +3,6 @@ local rubber = Color3.fromRGB(35, 38, 42)
 local brass = Color3.fromRGB(230, 168, 92)
 local oxide = Color3.fromRGB(162, 70, 45)
 local cream = Color3.fromRGB(244, 220, 170)
-local teal = Color3.fromRGB(81, 172, 159)
 
 local function piece(parent, frame, name, size, color, material, shape)
 	local part = Instance.new("Part")
@@ -76,10 +75,6 @@ local function dressVehicle(vehicle)
 		mount("TankStrap", Vector3.new(0.2, 1.21, 1.46), x, 0.95, 2.72, steel)
 	end
 	mount("FuelCap", Vector3.new(0.54, 0.23, 0.54), 0.76, 1.6, 2.71, brass)
-	mount("Generator", Vector3.new(1.55, 1.46, 1.6), -2.18, 1.08, 2.78, steel)
-	for i = 0, 3 do
-		mount("CoolingFin", Vector3.new(1.3, 0.1, 0.19), -2.18, 1.84, 2.2 + i * 0.36, teal)
-	end
 	mount("Exhaust", Vector3.new(0.25, 2.3, 0.25), -3.02, 1.35, 3.5, steel)
 	mount("ExhaustTip", Vector3.new(0.3, 0.25, 0.52), -3.02, 2.5, 3.65, rubber)
 	mount("Dashboard", Vector3.new(3.8, 0.3, 0.42), 0, 1.35, -1.28, steel)
@@ -94,58 +89,7 @@ local function fuelCan(marker)
 	return group
 end
 
-local function generatorUpgrade(marker)
-	local group, part = parts.assembly("GeneratorKit", marker.CFrame)
-	part("Case", CFrame.new(0,-1,0), Vector3.new(2.65,0.5,1.68), teal)
-	part("Rim", CFrame.new(0,-0.78,0), Vector3.new(2.74,0.08,1.74), rubber)
-	for _, side in {-1,1} do
-		part("Latch", CFrame.new(side*0.84,-0.93,0), Vector3.new(0.18,0.32,1.72), brass)
-	end
-	parts.coil(marker.CFrame * CFrame.new(0,-0.02,0)).Parent = group
-	group.Parent = marker
-	return group
-end
-
-local function dressShelter(volume)
-	local group = model(volume, "ShelterStructure")
-	local half = volume.Size / 2
-	local frame = volume.CFrame
-	for _, x in { -half.X, half.X } do
-		for _, z in { -half.Z, half.Z } do
-			piece(group, frame * CFrame.new(x, 0, z), "Upright", Vector3.new(0.22, volume.Size.Y, 0.22), steel)
-			piece(group, frame * CFrame.new(x, -half.Y + 0.74, z), "Reflector", Vector3.new(0.28, 0.38, 0.28), brass)
-		end
-	end
-	for _, z in { -half.Z, half.Z } do
-		local lintel = piece(group, frame * CFrame.new(0, half.Y - 0.35, z), "ShelterLintel",
-			Vector3.new(volume.Size.X, 0.66, 0.3), steel)
-		sign(lintel, if z > 0 then Enum.NormalId.Back else Enum.NormalId.Front, "ABRIGO PARCIAL", cream)
-		piece(group, frame * CFrame.new(0, -half.Y + 0.07, z), "Threshold",
-			Vector3.new(volume.Size.X, 0.09, 0.18), brass)
-	end
-	for _, x in { -half.X, half.X } do
-		piece(group, frame * CFrame.new(x, -half.Y + 0.07, 0), "Threshold",
-			Vector3.new(0.18, 0.09, volume.Size.Z), brass)
-	end
-	local entrance = piece(group, frame * CFrame.new(half.X, half.Y - 0.43, 0) * CFrame.Angles(0, math.pi / 2, 0),
-		"RoadsideLintel", Vector3.new(volume.Size.Z, 0.86, 0.3), steel)
-	sign(entrance, Enum.NormalId.Back, "ABRIGO PARCIAL", cream)
-	piece(group, frame * CFrame.new(0, half.Y + 0.45, 0), "CorrugatedCanopy",
-		Vector3.new(volume.Size.X + 0.5, 0.22, volume.Size.Z + 0.5), steel)
-	for x = -half.X + 0.5, half.X - 0.5 do
-		piece(group, frame * CFrame.new(x, half.Y + 0.59, 0), "RoofRib",
-			Vector3.new(0.11, 0.095, volume.Size.Z + 0.55), teal)
-	end
-	volume.Transparency = 1
-	local guide = volume:FindFirstChildOfClass("SelectionBox")
-	if guide then
-		guide.Visible = false
-	end
-end
-
 return {
 	dressVehicle = dressVehicle,
 	fuelCan = fuelCan,
-	generatorUpgrade = generatorUpgrade,
-	dressShelter = dressShelter,
 }

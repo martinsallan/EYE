@@ -294,15 +294,6 @@ for (const [index, letter] of [...'TANQUE'].entries()) {
   }
 }
 
-const generator = object('Gerador do campo', [-1.63, 1.50, 2.90]);
-block(generator, black, [-1.63, 1.52, 2.91], [1.69, 1.43, 1.71], 0.105);
-block(generator, frame, [-1.63, 2.27, 2.89], [1.63, 0.24, 1.48], 0.06);
-for (let i = 0; i < 5; i++) block(generator, teal, [-1.63, 1.04 + i * 0.24, 3.78], [1.73, 0.12, 0.47], 0.037);
-pipe(generator, frame, [[-2.02, 2.30, 2.64], [-2.02, 2.64, 2.64], [-2.02, 2.85, 2.87], [-2.02, 2.85, 3.09]], 0.148, 12);
-pipe(generator, black, [[-0.83, 1.76, 2.87], [-0.58, 1.76, 2.87], [-0.41, 1.94, 2.78], [-0.22, 1.94, 2.77],
-  [-0.02, 1.68, 2.81]], 0.094);
-pipe(generator, brass, [[-0.86, 1.76, 2.87], [-0.70, 1.76, 2.87]], 0.144, 8);
-
 const file = {
   asset: { version: '2.0', generator: 'THE EYE · Salvage Car' },
   scene: 0, scenes: [{ name: 'THE EYE · Veículo', nodes: [] }], nodes: [], meshes: [],

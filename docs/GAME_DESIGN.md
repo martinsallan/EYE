@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Regras aprovadas](#regras-da-viagem) · [Criaturas](#criaturas) · [Ritmo](#ritmo-e-progressão) · [Versão jogável](#como-jogar)
 
-**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco proposto](../README.md#primeiro-bloco-proposto) organiza a implementação. A [versão jogável atual](#como-jogar) ainda usa as regras anteriores.
+**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 1.
 
 ## Regras da viagem
 
@@ -95,46 +95,37 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 ## Como jogar
 
-**Versão atual · M5.1.** Estas instruções valem enquanto o novo ciclo está em desenvolvimento. O [contrato da cena](ARCHITECTURE.md#contratos-da-cena) descreve os objetos usados hoje.
-
-A abertura começa na casa do jogador. Veja a cena ou pule para explorar o bairro. Atravesse a praça e encontre o carro na oficina da Nina. O objetivo é chegar **de carro ao posto no pé do viaduto**.
+**Primeiro bloco · etapa 1.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
 
 | Ação | Controle |
 | --- | --- |
-| Embarcar | Aproxime-se do assento e pressione **E**. |
+| Embarcar | Aproxime-se do assento e pressione **E** ou use a ação indicada. |
 | Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
-| Desembarcar | Pressione **Espaço**. |
-| Abastecer | Colete um galão a pé, leve-o à tampa dourada na traseira e use a ação indicada. |
-| Melhorar o campo | Instale a bobina no povoado. Acompanhe a autonomia no painel. |
+| Desembarcar | Use o salto (**Espaço** no teclado). |
+| Abastecer | Pegue um galão a pé (**Q**), leve-o à tampa dourada na traseira e abasteça com o carro parado (**R**). No controle e na tela, siga os prompts. |
 
-### Regras ainda em vigor
+Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. O tanque paga apenas a distância percorrida, inclusive em ré. Os quatro galões atuais são de uso único. O tanque vazio impede o deslocamento e permite buscar combustível a pé.
 
-| Fase do Olho | Decisão do jogador |
+### Primeiro abrigo
+
+Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viaduto, entre na loja pela frente ou pela lateral. A HUD indica **Em abrigo** quando o centro do personagem cruza a soleira. A rua, a marquise, as paradas anteriores e o telhado ficam expostos. O fechamento interrompe a exposição. Depois da abertura, volte ao carro e passe sob o viaduto. O asfalto continua por 96 studs a partir do marco do posto.
+
+### Ritmo provisório do trecho
+
+| Medida | Valor da etapa 1 |
 | --- | --- |
-| Adormecido | Dirigir, explorar ou buscar recursos. A estrada admite desvios pelo terreno transitável. |
-| Despertando | Usar o aviso sonoro e visual para decidir se dá tempo de voltar ou procurar abrigo. |
-| Acordado | O carro para. Com combustível, o campo liga automaticamente e protege quem está dentro dele. Fora do campo, um abrigo comum reduz a exposição. |
+| Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
+| Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
+| Ciclo desde a partida | 68 s adormecido, 16 s de aviso e 20 s acordado. A primeira exposição começa aos 84 s. |
+| Combustível | 90 de 110 unidades na saída. Consumo de 0,032 por stud. Restam cerca de 25,5 unidades no posto em linha reta, sem coleta. |
+| Petrificação | +4,5 pontos percentuais/s sob exposição. Recuperação de 6 pontos/s na loja ou com o Olho adormecido. Uma abertura inteira na rua acumula 90%. |
 
-O mesmo tanque paga o deslocamento, inclusive em ré, e o tempo de campo ativo. A melhoria do gerador reduz o consumo do campo. Sem combustível, o carro perde movimento e proteção. O tanque vazio por si só não encerra a partida.
-
-A exposição acumula pedra. O avatar perde mobilidade. O veículo pode se recuperar de petrificação parcial quando a proteção volta. **A petrificação total do veículo derrota o grupo.** Tanto a vitória quanto a derrota permitem reiniciar na oficina. Em dupla, fase, carro e reserva são compartilhados. A exposição depende da posição de cada jogador.
-
-### Percurso atual
-
-| Trecho | Decisão | Sinais para o jogador |
-| --- | --- | --- |
-| Oficina e avenida | Onde parar para o primeiro abastecimento? | Saída visível, galão reconhecível e caminho de volta até a tampa traseira. |
-| Povoado petrificado | Instalar a melhoria, voltar do armazém ou buscar o galão da Casa Seca? | Soleira do abrigo, limite do campo e segundos de autonomia após a melhoria. |
-| Corte de rocha e viaduto | Parar no último galão ou seguir até o posto? | Reserva para movimento e proteção, posto de chegada e resultado da partida. |
-
-A rota deve permitir uma vitória consistente com boas decisões, solo ou em dupla. Ameaça, proteção, coleta e falha precisam de sinais distintos. Os alertas devem sobressair ao motor e à ambiência. A [direção de arte](ART_DIRECTION.md) orienta a leitura do mundo e da interface.
+A pedra reduz gradualmente a velocidade a pé e recua sem item de cura. A etapa 2 tratará a petrificação completa, o resgate e o reinício. Por enquanto, inicie outra sessão de Play para recomeçar. A bomba é cenográfica. Criaturas e galões reutilizáveis ficam para as etapas seguintes.
 
 ## Roteiro de playtest
 
-Este roteiro verifica a versão atual. Os critérios do próximo bloco ficam no [README](../README.md#quando-expandir).
-
-1. Veja ou pule a abertura, leia um recado e embarque. Observe quando os instrumentos aparecem.
-2. Abasteça na saída e ouça o aviso durante a viagem. Veja se dá tempo de avaliar a volta.
-3. No povoado, compare rua, abrigo e campo ativo. Instale a bobina e confira a autonomia.
-4. Chegue ao posto e reinicie. Em outra viagem, esgote o tanque, observe a petrificação do veículo até a derrota e reinicie.
-5. Em dupla, compare os recursos compartilhados e a exposição individual. Em tela pequena, confira a leitura dos recados e o espaço para dirigir.
+1. Veja ou pule a introdução e leia os recados da Nina. Cronometre da primeira aceleração à soleira, uma vez direto e outra com uma parada para abastecer.
+2. Atrase a chegada. Durante a abertura, acelere, faça uma curva, pare e dê ré. Confira a exposição nos assentos e a reserva constante com o carro parado.
+3. Entre pela frente com pedra acumulada. Saia pela lateral, fique sob a marquise e volte pela frente ainda com o Olho aberto. Compare a HUD, o efeito R6 e a mobilidade.
+4. Em dupla, deixe um jogador na loja e outro no carro. Observe a recuperação separada e o ciclo comum. Voltem ao carro e atravessem o viaduto.
+5. No celular, confira a leitura dos alertas, os prompts e o espaço livre para direção e salto. Use o ciclo real da viagem. O botão de teste visual do Studio muda somente a apresentação do Olho.

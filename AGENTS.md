@@ -4,9 +4,9 @@ Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendênci
 
 ## Sincronização obrigatória após cada implementação
 
-- **Após cada implementação, inclusive um ajuste de valor, confirme a sincronização no Studio pelo MCP antes da entrega.** Se fizer outra correção, repita a conferência. Essa etapa é dispensável quando a tarefa altera apenas a documentação.
-- Siga o [procedimento de sincronização](docs/ARCHITECTURE.md#sincronização). No place correto, em modo Edit, compare o conteúdo completo de cada script afetado com a versão local final. Confira também criações, remoções, renomeações e alterações na cena. Um commit, um build ou o Rojo conectado, por si só, não comprovam a sincronização.
-- Se houver divergência, preserve as edições do usuário, corrija a sincronização e confira novamente. Informe na resposta o que verificou. Se algo impedir a conferência, indique o bloqueio e os itens pendentes. Não declare a implementação concluída nem pronta para testar enquanto a sincronização estiver pendente.
+- **Sempre sincronize o código pelo Rojo.** Confirme pelo MCP o place correto em modo Edit e a sincronização do projeto EYE após a última alteração, inclusive ajustes de valores. Dispense a comparação arquivo por arquivo quando o Rojo estiver sincronizado sem pendências.
+- Siga o [procedimento de sincronização](docs/ARCHITECTURE.md#sincronização). Preserve edições do usuário e investigue apenas divergências ou falhas concretas. Confira separadamente no Studio as mudanças de cena fora do mapeamento do Rojo.
+- Informe o que verificou. Se a sincronização estiver bloqueada, indique o motivo e as pendências. Só declare a implementação concluída ou pronta para testar após a sincronização. Mudanças exclusivas de documentação dispensam sincronização.
 
 ## Validação econômica
 

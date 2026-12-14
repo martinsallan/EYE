@@ -4,19 +4,17 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 ## Estado e próximos passos
 
-**Jogável hoje · remaster concluído (M5.1).** O percurso vai do bairro dos Ipês ao posto no pé do viaduto. O carro ainda tem campo de proteção e chegar ao posto encerra a partida. Veja os [controles e o teste da versão atual](docs/GAME_DESIGN.md#como-jogar). A HUD é provisória.
+**Primeiro bloco · etapa 1 implementada.** A viagem começa no bairro dos Ipês. O carro continua dirigível em todas as fases do Olho e gasta combustível por distância. O primeiro abrigo fica dentro da loja do Posto do Viaduto. A estrada segue por mais 96 studs. Veja [como jogar](docs/GAME_DESIGN.md#como-jogar) e o [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest).
 
-**Design aprovado para desenvolvimento.** As [regras da viagem](docs/GAME_DESIGN.md#regras-da-viagem) substituem o campo por uma corrida até o abrigo. O combustível serve apenas ao deslocamento. O viaduto passa a ser uma parada da viagem de 100 km. As novas regras e criaturas ainda não estão implementadas.
+**Em seguida · etapa 2.** Validar a chegada com e sem parada, a exposição individual e a retomada da direção. Depois implementar incapacitação, resgate, segunda chance solo, derrota e reinício. A HUD e o ritmo deste trecho são provisórios. As [regras da viagem](docs/GAME_DESIGN.md#regras-da-viagem) descrevem também as etapas futuras.
 
-## Primeiro bloco proposto
+## Primeiro bloco
 
-Usar o **posto no pé do viaduto como primeiro abrigo**. O bloco termina quando o grupo consegue chegar, sobreviver a uma abertura, recuperar os aliados, abastecer e voltar à estrada. Incluir uma saída curta depois do posto para testar a retomada da viagem. Manter o visual do Olho e o trecho já construído.
-
-Cada linha é uma entrega jogável proposta. Validar uma por vez antes de ampliar o mapa. Na primeira, medir o tempo da oficina até a porta do posto, com e sem parada. Usar essas medidas para ajustar o aviso durante os testes. O ciclo de cinco minutos é a meta da viagem completa.
+O bloco termina quando o grupo consegue chegar ao posto, sobreviver a uma abertura, recuperar os aliados, abastecer e voltar à estrada. Validar cada etapa antes de ampliar o mapa.
 
 | Ordem | Entrega | O que conferir na partida |
 | --- | --- | --- |
-| 1 | **Chegar e se abrigar.** Trocar a vitória automática por uma parada. Retirar o campo, a bobina, a derrota por petrificação do carro e a parada forçada. Transferir a função de abrigo do povoado para o interior do posto. | O carro continua dirigível com o Olho aberto e só consome combustível em movimento. Atravessar a soleira interrompe a exposição e inicia a recuperação. Voltar à rua reexpõe o jogador. |
+| 1 | **Chegar e se abrigar · implementada.** Explorar a loja e seguir sob o viaduto. | Dirigir com o Olho aberto, cruzar as duas soleiras e comparar a recuperação na loja com a exposição na rua e no carro. |
 | 2 | **Sobreviver à exposição.** Completar a petrificação individual, a incapacitação, o resgate, a segunda chance solo e o reinício. | Testar o resgate em dupla, a derrota coletiva e as duas incapacitações consecutivas no solo. |
 | 3 | **Defender-se no posto.** Começar com um Petrificado, uma entrada e uma rota de arrasto. Depois variar poses e sorteio. | Desviar, empurrar, escapar sozinho e libertar um aliado. Ao fechar o Olho, a criatura congela e solta a vítima. |
 | 4 | **Enfrentar a Escultura a pé.** Testar sua aproximação, perseguição, captura e alcance pela janela. | Do interior, reconhecer onde há risco. Um aliado capturado pela Escultura pode ser recuperado após o fechamento. |
@@ -31,7 +29,7 @@ Em seguida, montar **um segundo abrigo de planta diferente**. Reaproveitar as re
 
 ### Pendências da versão atual
 
-- Conferir leitura do aviso e da fixação da íris, áudio, reinício, dupla e tela pequena. Há grama no piso da Casa Seca e a íris fica parcialmente enquadrada na chegada.
+- Cronometrar o percurso em Play e conferir aviso, fixação da íris, áudio, dupla e tela pequena. Há grama no piso da Casa Seca e a íris fica parcialmente enquadrada na chegada.
 - O desempenho sustentado e a restauração em uma sessão local ainda precisam de confirmação.
 
 ## Onde encontrar cada coisa

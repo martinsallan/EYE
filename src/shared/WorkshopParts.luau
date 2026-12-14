@@ -3,7 +3,6 @@ local V, F, R = Vector3.new, CFrame.new, CFrame.Angles
 local iron = Color3.fromHex("343238")
 local brass = Color3.fromHex("DFAC58")
 local oxide = Color3.fromHex("A54633")
-local teal = Color3.fromHex("49736C")
 local cylinder = Enum.PartType.Cylinder
 
 local function assembly(name, pivot)
@@ -50,18 +49,4 @@ local function can(pivot)
 	return group
 end
 
-local function coil(pivot)
-	local group, part = assembly("InductionCoil", pivot)
-	part("Core", F(), V(2.12,0.63,0.63), iron, cylinder)
-	for i = -3,3 do
-		part("Copper", F(i*0.19,0,0), V(0.15,1.05,1.05), Color3.fromHex("D17740"), cylinder)
-	end
-	for _, s in {-1,1} do
-		part("Flange", F(s*0.77,0,0), V(0.17,1.28,1.28), teal, cylinder)
-		part("Contact", F(s*1.01,0,0), V(0.28,0.42,0.42), brass, cylinder)
-		part("Foot", F(s*0.78,-0.46,0), V(0.24,0.52,0.89), iron)
-	end
-	return group
-end
-
-return { assembly = assembly, can = can, coil = coil }
+return { assembly = assembly, can = can }

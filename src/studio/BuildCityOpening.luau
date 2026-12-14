@@ -218,7 +218,7 @@ block(streets, "Caminho para a oficina", footpath, Vector3.new(5.2, 0.28, (footp
 sign(streets, "Placa da oficina", street * CFrame.new(-14.9, 3.5, 6), 6, 1.35, "OFICINA →", teal, cream, Enum.NormalId.Back)
 streetPart("Poste da oficina", -14.9, 1.6, 5.8, 0.25, 3.2, 0.25, charcoal, Enum.Material.Metal)
 sign(streets, "Aviso da evacuação", street * CFrame.new(-13.9, 4.2, -15), 6.1, 3.3,
-	"A CIDADE FOI EVACUADA\n\nQuando o Olho abrir, fique no campo do carro.\nOs registros estão no Posto do Viaduto.", charcoal, amber, Enum.NormalId.Back)
+	"A CIDADE FOI EVACUADA\n\nAo ouvir a sirene, procure abrigo.\nEntre na loja do Posto do Viaduto.", charcoal, amber, Enum.NormalId.Back)
 streetPart("Poste do aviso", -13.9, 1.95, -15.2, 0.28, 3.9, 0.28, charcoal, Enum.Material.Metal)
 sign(streets, "Placa da rota", street * CFrame.new(15.9, 5.15, -146), 9, 2.1,
 	"POSTO DO VIADUTO ↑", teal, cream, Enum.NormalId.Back)

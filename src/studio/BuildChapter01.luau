@@ -130,8 +130,7 @@ for i, position in sampled do
 	end
 end
 
-local arrival = guide(block(route, "Arrival", Vector3.new(21, 0.1, 1.5), at(distances[#distances]), amber, Enum.Material.Neon))
-arrival:SetAttribute("Label", "ao posto ao pé do viaduto")
+guide(block(route, "Arrival", Vector3.new(21, 0.1, 1.5), at(distances[#distances]), amber, Enum.Material.Neon))
 local eye = guide(block(route, "EyeMarker", Vector3.one, CFrame.new(-210, 230, -840), amber))
 eye.Transparency = 1
 
@@ -192,15 +191,6 @@ building(village, "DryHouse", town * CFrame.new(-43, 0, -17) * CFrame.Angles(0, 
 building(village, "OldHouse", town * CFrame.new(33, 0, -26) * CFrame.Angles(0, -math.pi / 2, 0), 18, 13, 12, rock)
 can("VillageFuel", town * CFrame.new(18, 0, 1), "Galão do armazém", 67)
 can("CacheFuel", town * CFrame.new(-45, 0, -17), "Galão da casa seca", 28)
-guide(block(resources, "GeneratorUpgrade", Vector3.new(3, 2.5, 2.5), town * CFrame.new(-15, 1.25, 2), teal, Enum.Material.Metal))
-local shelter = guide(block(resources, "PartialShelterVolume", Vector3.new(11, 7, 12),
-	town * CFrame.new(-19, 3.5, 2), teal))
-shelter.Transparency = 0.87
-local boundary = Instance.new("SelectionBox")
-boundary.Adornee = shelter
-boundary.Color3 = teal
-boundary.LineThickness = 0.035
-boundary.Parent = shelter
 sign(village, "VillageSign", "POVOADO PETRIFICADO", town * CFrame.new(13, 4, 22), pale, 180)
 sign(village, "CacheSign", "CASA SECA", town * CFrame.new(-36, 4, -22), amber, 85)
 local tower = town * CFrame.new(45, 0, -47)

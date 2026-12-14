@@ -432,15 +432,15 @@ piece(homeInterior, "Rádio de pilha", homeDesk * CFrame.new(-1.13, 2.55, 0.09),
 piece(homeInterior, "Antena", homeDesk * CFrame.new(-1.46, 3.3, 0.12) * CFrame.Angles(0, 0, math.rad(-20)),
 	Vector3.new(0.06, 1.4, 0.06), stone, Enum.Material.Metal, false)
 record(homeInterior, homeDesk * CFrame.new(0.85, 2.22, -0.4), "Bilhete de Nina",
-	"Deixei a chave na oficina. A praça ficou vazia antes do amanhecer. Se você ouvir a sirene, volta para o carro. O gerador já está ligado ao tanque.")
+	"Deixei a chave na oficina. A praça ficou vazia antes do amanhecer. Se ouvir a sirene, procure a loja do posto no pé do viaduto. Nem dentro do carro a gente escapa do Olho.")
 
 local garageInterior = group("Bancada de Nina")
 local workbench = street * CFrame.new(-9.65, 0, 19.6)
 tableAt(garageInterior, "Bancada de manutenção", workbench, 5.7, 2.45, 2.45, pine)
 piece(garageInterior, "Estojo de ferramentas", workbench * CFrame.new(-1.65, 2.73, 0),
 	Vector3.new(1.75, 0.55, 0.98), brick, Enum.Material.Metal)
-record(garageInterior, workbench * CFrame.new(0.72, 2.49, -0.56), "Teste do gerador",
-	"Quadro desligado, a chave ficou cinza. Com o gerador ligado, a chave dentro das marcas ficou intacta. O aparelho bebe do mesmo tanque que o motor. — Nina")
+record(garageInterior, workbench * CFrame.new(0.72, 2.49, -0.56), "Caderno da oficina",
+	"A tampa dourada fica atrás, do lado direito. Deixei combustível para passar do viaduto. Se a pedra começar a subir pelas pernas, entre na loja e espere passar. — Nina")
 
 local plaza = group(originalPlaza.Name)
 local square = street * CFrame.new(46.5, 0.05, -79.3)
@@ -532,7 +532,7 @@ end
 piece(plaza, "Mural de recados", board * CFrame.new(0, 2.58, 0), Vector3.new(5.0, 2.64, 0.26), pine, Enum.Material.WoodPlanks)
 plaque(plaza, "Título do mural", board * CFrame.new(0, 3.55, -0.16), 3.9, 0.53, "AVISOS DA PRAÇA", teal, paper)
 record(plaza, board * CFrame.new(0, 2.53, -0.19), "Comunicado da defesa civil",
-	"Primeira sirene: volte para os veículos com campo. A segunda vai anunciar o embarque. Quem perder a saída deve seguir para o Posto do Viaduto e levar as anotações sobre o fenômeno.", true)
+	"Ao ouvir a sirene, procure abrigo. No Posto do Viaduto, entre na loja. A cobertura das bombas não protege. A rota para a Torre do Eclipse continua sob o viaduto.", true)
 for _, x in { -1.62, 1.61 } do
 	piece(plaza, "Retalho de cartaz", board * CFrame.new(x, 2.58, -0.17) * CFrame.Angles(0, 0, x * 0.08),
 		Vector3.new(0.72, 0.92, 0.025), if x > 0 then cream else sand, Enum.Material.SmoothPlastic, false)

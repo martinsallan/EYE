@@ -2,13 +2,14 @@
 
 [Início](../README.md) · [Restaurar a cena](../docs/ARCHITECTURE.md#backup-e-restauração) · [Direção de arte](../docs/ART_DIRECTION.md)
 
-A [cena do capítulo](places/capitulo-01.rbxl) já contém as montagens. Use os modelos abaixo para reaproveitar peças em uma cópia de trabalho. As medidas estão em studs para R6.
+A [cena da viagem](places/viagem-viaduto.rbxl) já contém as montagens. Use os modelos abaixo para reaproveitar peças em uma cópia de trabalho. As medidas estão em studs para R6.
 
 | Conjunto | Arquivo editável | Fonte ou montagem |
 | --- | --- | --- |
 | Oficina e avenida | [RBXM](workshop/oficina-e-avenida.rbxm) | [RemasterWorkshop](../src/studio/RemasterWorkshop.luau) |
 | Cidade inicial | [RBXM](city/cidade-inicial.rbxm) | [RemasterCity](../src/studio/RemasterCity.luau) |
 | Estrada e viaduto | [RBXM](road/estrada-do-viaduto.rbxm) | [RemasterRoad](../src/studio/RemasterRoad.luau) |
+| Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
 | Veículo | [GLB](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) e [encaixe](../src/studio/MountChapterVehicle.luau) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
 
@@ -56,31 +57,33 @@ A [cena do capítulo](places/capitulo-01.rbxl) já contém as montagens. Use os 
 
 </details>
 
-**Estrada e viaduto.** O modelo contém o acabamento sem colisão. Depende das estruturas, postes e pilares do place. Mova cada grupo junto da estrutura correspondente. Pivô (−711 / 5,706 / 466), +Y para cima, percurso em −Z mundial. Preserve o volume do abrigo e as placas dinâmicas.
+**Estrada e viaduto.** O modelo contém o acabamento sem colisão. Depende das estruturas, postes e pilares do place. Mova cada grupo junto da estrutura correspondente. Pivô (−711 / 5,706 / 466), +Y para cima, percurso em −Z mundial. A loja é um modelo separado. Preserve as placas dinâmicas.
 
 <details>
 <summary>Estrada · posições e dependências</summary>
 
 | Família | Partes | Encaixe e variações |
 | --- | --- | --- |
-| FirstFuelBay e ArrivalStation | 110 | Frente −Z local no piso da entrada em X/Z −695,5/382,39 e −722,5/−1276,02. Platibanda verde ou óxido e bomba mecânica. |
-| RepairShop, Store, DryHouse e OldHouse | 277 | Mesmo pivô de entrada. X/Z −722/−185,61, −699/−186,61, −748,5/−204,61 e −684/−213,61. Reboco, madeira e fiadas cilíndricas de barro. |
+| FirstFuelBay | 55 | Frente −Z local no piso da entrada em X/Z −695,5/382,39. Platibanda verde e bomba mecânica. |
+| RepairShop, Store, DryHouse e OldHouse | 274 | Mesmo pivô de entrada. X/Z −722/−185,61, −699/−186,61, −748,5/−204,61 e −684/−213,61. Reboco, madeira e fiadas cilíndricas de barro. |
 | Caixa d’água e Êxodo | 54 | Centro da torre e primeiro morador em −666/−234,61 e −742/−179,61. Aros metálicos, treliças e ardósia sobre as silhuetas antigas. |
-| Soleira, cinco placas e Ponto de apoio | 81 | Borda +X do volume em −724,5/−185,61. Totens no pé dos postes, letreiros nos dois sentidos. Marquise em −692/−832,61. |
-| Recape e acostamento, Encostas | 1.198 | Origem do conjunto e −711/−720. Bordos de 19,93, remendos de asfalto, rocha, ipês, cercas e piteiras da avenida. |
+| Cinco placas e Ponto de apoio | 73 | Totens no pé dos postes, letreiros nos dois sentidos. Marquise em −692/−832,61. |
+| Recape e acostamento, Encostas | 1.096 | Origem do conjunto e −711/−720. Bordos de 19,93, remendos de asfalto, rocha, ipês, cercas e piteiras da avenida. |
 | Vãos | 98 | Sob o tabuleiro em −711/−1310,02. Passo de 42. Os seis pares de pilares sólidos ficam em ViaductLandmark, além de Arrival. |
 
 </details>
 
+**Loja do Posto do Viaduto.** Pivô na soleira frontal (−727,5 / 5,706 / −1276,02). Frente em −Z local, voltada para +X mundial. Duas entradas de 7 e 6,5, quatro janelas abertas, balcão, prateleiras, mesa, bomba e marquise. O volume `Interior` mede 32 × 10,38 × 22 e usa a tag `EyeShelter`. Mova o conjunto pelo pivô. O pátio, a sinalização da estrada e a saída ficam na cena. Para autoria sobre a base antiga, execute BuildViaductStop após RemasterRoad. O roteiro reaproveita a bomba, a placa e a luminária da baia original.
+
 ## Veículo e recursos
 
-O comando `node assets/vehicles/model-salvage-car.mjs` gera a carroceria de 18 malhas com textura incorporada. Para remontar em uma base sem carroceria, importe em escala Stud com o pivô na origem. A origem coincide com o centro do chassi e a frente aponta para −Z. Bancos, rodas, tampa e gerador têm pivôs próprios. O roteiro de encaixe posiciona a tampa e as rodas.
+O comando `node assets/vehicles/model-salvage-car.mjs` gera a carroceria de 17 malhas com textura incorporada. Para remontar em uma base sem carroceria, importe em escala Stud com o pivô na origem. A origem coincide com o centro do chassi e a frente aponta para −Z. Bancos, rodas e tampa têm pivôs próprios. O roteiro de encaixe posiciona a tampa e as rodas.
 
-[WorkshopParts](../src/shared/WorkshopParts.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) montam os adereços em execução, sem colisão, toque ou consulta. O galão usa escala 0,68 no braço direito R6. A bobina usa eixo X e escala 0,74 no gerador, com centro local (−1,63 / 3,07 / 3,61).
+[WorkshopParts](../src/shared/WorkshopParts.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) montam os adereços em execução, sem colisão, toque ou consulta. O galão usa escala 0,68 no braço direito R6.
 
 ## Interface e áudio
 
-[Enamel](../src/client/Enamel.luau) e [Instruments](../src/client/Instruments.luau) desenham os instrumentos com Oswald e Gotham. [RoadAudio](../src/client/RoadAudio.luau) usa `action_falling.ogg` para vento, rodagem e motor. Os alertas usam `electronicpingshort.wav` e reduzem essas camadas a 20% por 1,1 s. Os efeitos do veículo usam `switch.wav`, `snap.wav`, `impact_water.mp3`, `bass.wav` e `button.wav`.
+[Enamel](../src/client/Enamel.luau) e [Instruments](../src/client/Instruments.luau) desenham os instrumentos com Oswald e Gotham. [RoadAudio](../src/client/RoadAudio.luau) usa `action_falling.ogg` para vento, rodagem e motor. Os alertas usam `electronicpingshort.wav` e reduzem essas camadas a 20% por 1,1 s. Os efeitos do veículo usam `switch.wav`, `impact_water.mp3` e `bass.wav`.
 
 ## Origem e uso
 
