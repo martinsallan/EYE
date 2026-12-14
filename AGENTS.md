@@ -4,7 +4,8 @@ Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendênci
 
 ## Sincronização obrigatória após cada implementação
 
-- **Sempre sincronize o código pelo Rojo.** Confirme pelo MCP o place correto em modo Edit e a sincronização do projeto EYE após a última alteração, inclusive ajustes de valores. Dispense a comparação arquivo por arquivo quando o Rojo estiver sincronizado sem pendências.
+- **Edite o código nos arquivos de `src/` e sincronize sempre pelo Rojo.** Nunca escreva código diretamente no Studio, pelo editor, pela barra de comandos ou pelo MCP. Se o Rojo falhar, restabeleça a conexão antes de sincronizar.
+- Confirme pelo MCP o place correto em modo Edit e a sincronização do projeto EYE após a última alteração, inclusive ajustes de valores. Dispense a comparação arquivo por arquivo quando o Rojo estiver sincronizado sem pendências.
 - Siga o [procedimento de sincronização](docs/ARCHITECTURE.md#sincronização). Preserve edições do usuário e investigue apenas divergências ou falhas concretas. Confira separadamente no Studio as mudanças de cena fora do mapeamento do Rojo.
 - Informe o que verificou. Se a sincronização estiver bloqueada, indique o motivo e as pendências. Só declare a implementação concluída ou pronta para testar após a sincronização. Mudanças exclusivas de documentação dispensam sincronização.
 
@@ -19,6 +20,7 @@ Siga o pedido atual. O [README](README.md) reúne o estado do jogo, as pendênci
 
 - Confira `git status`, preserve alterações do usuário e implemente uma entrega jogável por vez. Reaproveite os sistemas existentes. Consulte só os trechos pertinentes dos guias.
 - Para estruturas, rotas ou mudanças visuais, inclusive em código, modelos, animações, efeitos e interface, leia a [skill local](.agents/skills/the-eye-art-direction/SKILL.md), a [direção de arte](docs/ART_DIRECTION.md) e a prancha pertinente.
-- Edite Luau em `src/`. Antes de sincronizar ou alterar a cena, confirme o place pelo MCP. Preserve as fontes e siga o [procedimento de backup](docs/ARCHITECTURE.md#backup-e-restauração) ao mudar a cena.
+- Antes de sincronizar ou alterar a cena, confirme o place pelo MCP. Preserve as fontes e siga o [procedimento de backup](docs/ARCHITECTURE.md#backup-e-restauração) ao mudar a cena.
+- **O usuário faz manualmente todas as cópias do place.** Quando uma cópia for necessária, informe o caminho absoluto exato de destino, incluindo nome e extensão do arquivo, em formato fácil de copiar. Não baixe, salve ou gere cópias do place por conta própria.
 - Ao concluir uma entrega jogável, atualize o [estado e as pendências](README.md#estado-e-próximos-passos). Substitua informações superadas. Atualize o guia do assunto se uma regra, um contrato ou um asset mudar. Deixe o histórico no Git, sem criar relatórios por entrega.
 - Faça um commit local apenas da entrega. Publicação, uploads, remotos e operações destrutivas exigem autorização explícita.

@@ -15,7 +15,7 @@ O EYE usa **Somente R6** nas configurações de avatar da experiência. O Studio
 
 ## Sincronização
 
-Para editar Luau localmente, trabalhe em `src/`. Use estes passos quando precisar aplicar o código à cena.
+Os arquivos em `src/` são a fonte de toda implementação, correção ou ajuste de valor. Crie, edite, renomeie e remova scripts do jogo nos arquivos do projeto. Aplique essas mudanças ao Studio exclusivamente pelo Rojo. Nunca escreva código diretamente no Studio nem altere `Source` pelo MCP, mesmo se a conexão falhar. Os roteiros de montagem em `src/studio/` ficam fora do mapeamento e também devem ser escritos nos arquivos locais.
 
 1. Na raiz, use Git e Rokit. O [rokit.toml](../rokit.toml) fixa o Rojo em 7.6.1. Se precisar instalar, use `rokit install` e `rojo plugin install`. Reabra o Studio após instalar o plugin.
 2. Abra o EYE ou uma cópia de trabalho. Confirme o place pelo MCP antes de sincronizar ou editar a cena. A configuração também aceita o ID zero para cópias locais. Nesse caso, confira o arquivo aberto.
@@ -38,7 +38,15 @@ Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode 
 2. Siga a [sincronização](#sincronização) com o código da revisão desejada. Para obter o jogo atual, use o código atual do Git. O acabamento do veículo, os efeitos, a interface e o áudio são montados em execução.
 3. Ao recuperar uma cena, confira a presença de `Workspace.TheEyeChapter01`, do terreno e das três pastas de código. Uma versão salva do EYE no Studio também serve como base se contiver as montagens.
 
-Antes de mudar dados exclusivos do Studio, garanta uma cópia recuperável. Depois de uma mudança relevante, salve a nova cena em `assets/places/` e atualize o link e a revisão do código acima. Para o place remoto, use **Arquivo → Baixar uma cópia**. Em uma sessão local, salve em arquivo. Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as dependências no [catálogo](../assets/CATALOG.md).
+### Cópias manuais do place
+
+O usuário faz todas as cópias do place manualmente, inclusive backups e cópias de trabalho. A IA não deve automatizar o download, o salvamento ou a criação dessas cópias.
+
+1. Antes de alterar dados exclusivos do Studio, confira se já existe uma cópia recuperável. Se precisar de uma nova, informe ao usuário o caminho absoluto de destino em uma linha de código pronta para copiar. Resolva o caminho a partir da raiz real do projeto e inclua pasta, nome e extensão. Escolha um nome livre para preservar as cópias anteriores.
+2. Para o place remoto, o usuário escolhe **Arquivo → Baixar uma cópia**. Em uma sessão local, o usuário salva a cópia em arquivo. Aguarde a cópia antes de prosseguir com alterações que dependam dela.
+3. Após uma mudança relevante na cena, indique o caminho absoluto do novo arquivo em `assets/places/`. Só atualize o link de referência e a revisão do código após confirmar que o usuário salvou a cópia.
+
+Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as dependências no [catálogo](../assets/CATALOG.md).
 
 ## Mapa dos sistemas
 
