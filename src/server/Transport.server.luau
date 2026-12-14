@@ -438,4 +438,4 @@ RunService.Heartbeat:Connect(function()
 	end
 	simulate(now - lastUpdate)
 	lastUpdate = now
-end
+end)
