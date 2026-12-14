@@ -6,7 +6,7 @@ A direção visual de THE EYE parte de um interior brasileiro que já foi acolhe
 
 ![Estrada, carro, abrigo e estudos de materiais](art/ferrugem-e-eclipse.png)
 
-As duas imagens são estudos originais gerados com ImageGen em 12/12/2026 para este projeto. Orientam acabamento, luz e contraste. A geometria da rota, o alcance do campo e o comportamento dos objetos seguem o [design](GAME_DESIGN.md) e a [arquitetura](ARCHITECTURE.md). A adoção é progressiva em cada peça criada ou revisada.
+As duas imagens são estudos originais gerados com ImageGen em 12/12/2026 para este projeto. Orientam acabamento, luz e contraste. O gerador, o perímetro luminoso do carro e o indicador de campo retratam a [versão anterior das regras](GAME_DESIGN.md#como-jogar). Nas próximas entregas, siga o [design aprovado](GAME_DESIGN.md#regras-da-viagem) e preserve os [contratos da cena](ARCHITECTURE.md#contratos-da-cena) até a migração de cada sistema.
 
 ## Três famílias de formas
 
@@ -16,9 +16,11 @@ As duas imagens são estudos originais gerados com ImageGen em 12/12/2026 para e
 | Petrificação | Massas de ardósia fosca em blocos cúbicos de tamanhos variados. Preservar a forma original sob a pedra. No avatar R6, subir das pernas à cabeça. | A perda de cor acompanha o acúmulo real. Uma árvore petrificada e um avatar afetado parecem atingidos pelo mesmo fenômeno. |
 | Olho | Fenda orgânica, bordas finas dissolvidas no céu, veios que se ramificam, íris vermelha, pupila quase preta. | Fechado, resta a linha acobreada. No aviso, a íris percorre a fenda. Aberto, a pupila contrai e fixa o centro sobre a estrada. |
 
+Na versão atual, com o Olho fechado, os veios mantêm 60% do comprimento e acompanham a ondulação e o brilho da fenda. Os traços são mais espessos na base e afinam nas pontas. Conforme as pálpebras se abrem, os veios se alongam, engrossam e ficam vermelhos. Ao despertar, a pupila contrai e surgem novas ramificações.
+
 ## Cor e luz
 
-Use as amostras como ponto de partida para materiais e interface. Preserve a função e o contraste percebido sob a iluminação do capítulo. Ajuste a base conforme o material e a distância.
+Use as amostras como ponto de partida para materiais e interface. Preserve a função e o contraste percebido sob a iluminação do trecho. Ajuste a base conforme o material e a distância.
 
 | Referência | Função |
 | --- | --- |
@@ -26,18 +28,20 @@ Use as amostras como ponto de partida para materiais e interface. Preserve a fun
 | Verde-petróleo `#49736C` | Máquinas, carroceria e painéis de reposição |
 | Óxido `#944737` | Chaparia e galões, com acabamento fosco |
 | Latão `#BE944D` | Tampas, pontos de manuseio e ferragens de interesse |
-| Menta `#67E5BF` | Contorno luminoso de proteção total ativa |
+| Menta `#67E5BF` | Cor do campo na versão atual. Evite sugerir proteção total no novo abrigo. |
 | Vermelho intenso `#ED3024` | Íris, exposição e perigo imediato |
 | Azul-violeta `#656FB5` | Céu, planos distantes e sombras frias |
 | Marfim `#F4DCAA` | Letras, pictogramas e sinalização |
 
 Ao entardecer, separe os planos com bruma fria e use luz quente localizada para indicar ocupação humana e paradas. O âmbar contínuo de uma luminária se distingue do aviso pulsante do Olho. Reserve a emissão mais forte para eventos e estados. Evite ruído uniforme, brilho plástico e excesso de pequenas luzes concorrendo com o horizonte.
 
-## Aplicação no primeiro capítulo
+## Aplicação no trecho inicial
 
 - **Oficina e estrada.** Da câmera de direção, preserve a faixa de circulação e o enquadramento do Olho nos trechos abertos. Use casas, postes e encostas para conduzir o olhar ao viaduto. O ritmo dos volumes deve funcionar em velocidade.
-- **Veículo e combustível.** Exponha a função do tanque, do gerador e dos assentos. Repita o latão na tampa do galão e no bocal traseiro. A alça e o X estampado identificam o galão até em escala de cinza. Máquinas têm movimentos articulados com peso e pontos de apoio.
-- **Povoado.** Marque o abrigo parcial com estrutura aberta, soleira e texto legível. Na espera do campo, use marcas descontínuas de aviso. Só feche o perímetro luminoso menta quando houver proteção total. Respeite o volume real. Na falha, interrompa o contorno e indique perda de energia com uma segunda pista.
+- **Veículo e combustível.** Exponha a função do tanque, dos assentos e dos encaixes para galões. Repita o latão na tampa do galão e no bocal traseiro. A alça e o X estampado identificam o galão até em escala de cinza. Máquinas têm movimentos articulados com peso e pontos de apoio.
+- **Abrigos.** A entrada deve ser reconhecível da estrada. A soleira marca onde cessa a exposição ao Olho. De dentro, deixe legíveis as rotas dos Petrificados e as aberturas por onde a Escultura alcança o jogador.
+- **Petrificados.** Preserve a silhueta humana nas quatro poses e o material de pedra do mundo. A transição da caminhada rígida para a investida deve ser perceptível a pé.
+- **Escultura.** Quadrúpede de pedra com rosto feminino sereno e membros longos e desproporcionais. Preserve a expressão durante a perseguição. Nas janelas, o rosto e as mãos devem ser reconhecíveis mesmo quando o restante do corpo estiver fora de quadro.
 - **Produção 3D.** Partes nativas e malhas externas compartilham escala, contraste, densidade de detalhes e acabamento. Compare com o [carro](../assets/vehicles/eye-salvage-car.glb) e os [objetos de cena](../src/server/ChapterIdentity.luau). Reserve detalhes menores para superfícies vistas a pé. Considere a distância da câmera de jogo ao definir encaixes e materiais.
 
 ## Interface · estudo de aparência
