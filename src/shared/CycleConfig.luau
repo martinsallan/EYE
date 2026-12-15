@@ -61,8 +61,8 @@ chapter.FuelSystem = table.freeze({
 	PourRate = 4,
 	PrimeSeconds = 2.4,
 	SetupSeconds = 0.45,
-	-- Pivôs no referencial do chassi. Vão livre entre a escora e o tanque.
-	Slots = { CFrame.new(-1.9, 1.64, 3.48), CFrame.new(-0.74, 1.64, 3.48) },
+	-- Pivôs no referencial do chassi. Berços na face externa da tampa traseira.
+	Slots = { CFrame.new(-2.7, 4.98, 13.02), CFrame.new(-1.36, 4.98, 13.02) },
 	Road = { ExitFuel = 4, VillageFuel = 0, CacheFuel = 16, AscentFuel = 6 },
 	Stations = {
 		{

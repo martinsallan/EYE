@@ -174,7 +174,7 @@ return function(vehicle, config, nav)
 			and aligned > 0.92
 			and v >= -1
 			and time >= cooldown
-			and nav.clear(pos + up * 7, car.Position + up * 4, 1)
+			and nav.clear(pos + up * 7, car.Position + up * 6, 1)
 		then
 			bearing = forward
 			hands.prepare(v, side)

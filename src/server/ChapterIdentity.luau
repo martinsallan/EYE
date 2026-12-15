@@ -1,95 +1,87 @@
-local steel = Color3.fromRGB(54, 69, 73)
-local rubber = Color3.fromRGB(35, 38, 42)
-local brass = Color3.fromRGB(230, 168, 92)
-local oxide = Color3.fromRGB(162, 70, 45)
-local cream = Color3.fromRGB(244, 220, 170)
+-- Montagem em Edit a partir do pacote aprovado. A cena guarda o resultado.
+local storage = game:GetService("ServerStorage")
+local parts = require(game.ReplicatedStorage.TheEyeShared.WorkshopParts)
+local V, F, R = Vector3.new, CFrame.new, CFrame.Angles
+local scale = 4.4
+local steel = Color3.fromHex("443C3B")
+local brass = Color3.fromHex("E4AE56")
 
-local function piece(parent, frame, name, size, color, material, shape)
-	local part = Instance.new("Part")
-	part.Name = name
-	part.Size = size
-	part.CFrame = frame
-	part.Color = color
-	part.Material = material or Enum.Material.Metal
-	part.Shape = shape or Enum.PartType.Block
-	part.Anchored = true
-	part.CanCollide = false
-	part.CanTouch = false
-	part.CanQuery = false
-	part.Parent = parent
-	return part
-end
-
-local function sign(part, face, title, color)
-	local surface = Instance.new("SurfaceGui")
-	surface.Face = face
-	surface.LightInfluence = 0
-	surface.SizingMode = Enum.SurfaceGuiSizingMode.FixedSize
-	surface.CanvasSize = Vector2.new(480, 64)
-	surface.Parent = part
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromScale(1, 1)
-	label.BackgroundTransparency = 1
-	label.Text = title
-	label.TextColor3 = color
-	label.Font = Enum.Font.GothamBold
-	label.TextScaled = true
-	label.Parent = surface
-end
-
-local function model(parent, name)
-	local group = Instance.new("Model")
-	group.Name = name
-	group.Parent = parent
-	return group
-end
-
-local function dressVehicle(vehicle)
-	local group = model(vehicle, "SalvageRig")
+local function mountPickup(vehicle)
+	local source = storage:FindFirstChild("EyePickupV01")
+	assert(source, "Importe o modelo 107528246548424 em ServerStorage.EyePickupV01")
+	assert(not storage:FindFirstChild("SalvageBody") and vehicle.Bodywork:FindFirstChild("FuelFiller", true))
 	local frame = vehicle:GetPivot()
-	local function mount(name, size, x, y, z, color, material)
-		return piece(group, frame * CFrame.new(x, y, z), name, size, color, material)
-	end
-
-	mount("FrontBumper", Vector3.new(7.8, 0.65, 0.55), 0, 0.08, -4.13, steel)
-	mount("Radiator", Vector3.new(4, 1.15, 1.15), 0, 0.82, -3.18, oxide)
-	for i = -3, 3 do
-		mount("Grille", Vector3.new(0.13, 0.66, 0.12), i * 0.46, 0.83, -3.8, steel)
-	end
-	for _, side in { -1, 1 } do
-		mount("RunningBoard", Vector3.new(0.65, 0.18, 4), side * 3.52, -0.14, 0, steel)
-		mount("HeadlampHousing", Vector3.new(0.95, 0.8, 0.74), side * 2.75, 0.87, -3.48, steel)
-		mount("Headlamp", Vector3.new(0.7, 0.55, 0.12), side * 2.75, 0.87, -3.89, cream, Enum.Material.Neon)
-		mount("RearLamp", Vector3.new(0.55, 0.36, 0.12), side * 3, 0.42, 4.08, oxide, Enum.Material.Neon)
-		for _, z in { -2.6, 2.6 } do
-			piece(group, frame * CFrame.new(side * 3.65, 0.08, z), "Tire",
-				Vector3.new(0.8, 2.25, 2.25), rubber, Enum.Material.Rubber, Enum.PartType.Cylinder)
-			piece(group, frame * CFrame.new(side * 4.07, 0.08, z), "Hub",
-				Vector3.new(0.16, 0.94, 0.94), brass, nil, Enum.PartType.Cylinder)
+	local body, part = parts.assembly("Bodywork", frame)
+	-- O importador gira a frente +X para -X. Centralizar entre eixos
+	-- mantém a média das quatro sondas exatamente no pivô do chassi.
+	local origin = source.PickupBody_Node:GetPivot()
+	local base = frame * F(0, -0.55, 0.08 * scale) * R(0, -math.pi/2, 0)
+	for _, name in {"PickupBody", "Glass", "FrontLeft", "FrontRight", "RearLeft", "RearRight"} do
+		local original = source[name .. "_Node"][name]
+		local localPose = origin:ToObjectSpace(original.CFrame)
+		local mesh = original:Clone()
+		mesh.Anchored = true
+		mesh.CanCollide, mesh.CanTouch, mesh.CanQuery = false, false, false
+		mesh.Size = original.Size * scale
+		mesh.CFrame = base * (localPose.Rotation + localPose.Position * scale)
+		mesh.Color = Color3.new(1, 1, 1)
+		if name == "Glass" then
+			mesh.Transparency = 0.61
+			mesh.Color = Color3.fromHex("617483")
+			mesh.CastShadow = false
+		else
+			assert(mesh.TextureID ~= "", "Falta o atlas de desgaste")
+		end
+		if name == "Glass" or name == "PickupBody" then
+			mesh.Parent = body
+		else
+			local x = if name:find("Left") then -0.951 else 0.951
+			local z = if name:find("Front") then -1.56 else 1.56
+			local wheel = Instance.new("Model")
+			wheel.Name = name
+			wheel.WorldPivot = frame * F(x*scale, 0.5*scale-0.55, z*scale)
+			wheel:SetAttribute("Wheel", true)
+			mesh.Parent = wheel
+			wheel.Parent = body
 		end
 	end
-
-	local tank = mount("FuelTank", Vector3.new(3.4, 1.15, 1.4), 0.75, 0.95, 2.72, oxide)
-	sign(tank, Enum.NormalId.Back, "TANQUE", cream)
-	for _, x in { -0.35, 1.88 } do
-		mount("TankStrap", Vector3.new(0.2, 1.21, 1.46), x, 0.95, 2.72, steel)
+	assert(math.abs(body.PickupBody.Size.X - 24.96) < 0.1, "Confira a escala do pacote")
+	-- Tanque apoiado no piso da caçamba, bocal atravessando a tampa traseira.
+	part("Tank", F(1.32, 5.18, 10.85), V(2.62, 1.16, 1.67), Color3.fromHex("824433"))
+	for _, x in {0.44, 2.2} do
+		part("Strap", F(x, 5.19, 10.85), V(0.16, 1.2, 1.72), steel)
 	end
-	mount("FuelCap", Vector3.new(0.54, 0.23, 0.54), 0.76, 1.6, 2.71, brass)
-	mount("Exhaust", Vector3.new(0.25, 2.3, 0.25), -3.02, 1.35, 3.5, steel)
-	mount("ExhaustTip", Vector3.new(0.3, 0.25, 0.52), -3.02, 2.5, 3.65, rubber)
-	mount("Dashboard", Vector3.new(3.8, 0.3, 0.42), 0, 1.35, -1.28, steel)
-	mount("PilotHandle", Vector3.new(0.75, 0.13, 0.2), -1.65, 1.63, -1.25, brass)
+	local function disc(name, z, length, diameter, color)
+		return part(name, F(1.32, 5.13, z)*R(0, math.pi/2, 0), V(length, diameter, diameter), color, Enum.PartType.Cylinder)
+	end
+	disc("Neck", 12.08, 0.93, 0.79, steel)
+	disc("Flange", 12.49, 0.19, 1.09, steel)
+	local cap = disc("BrassCap", 12.66, 0.2, 0.86, brass)
+	local filler = Instance.new("Attachment")
+	filler.Name = "FuelFiller"
+	filler.Position = V(-0.12, 0, 0)
+	filler.Parent = cap
+	for _, mount in require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter.FuelSystem.Slots do
+		part("RackBracket", mount * F(0, -0.37, -0.38), V(0.88, 0.82, 0.49), steel)
+	end
+
+	local old = vehicle.Bodywork
+	old.WorldPivot = frame
+	old.Name, old.Parent = "SalvageBody", storage
+	local chassis = vehicle.Chassis
+	chassis.Size = V(9.86, 3.65, 24.5)
+	chassis.PivotOffset = F(0, -1.78, 0)
+	chassis.CFrame = frame * chassis.PivotOffset:Inverse()
+	for i, seat in {vehicle.DriverSeat, vehicle.PassengerSeat} do
+		local weld = seat.WeldConstraint
+		weld.Part1 = nil
+		seat.Size = V(2, 0.32, 1.84)
+		seat.CanCollide, seat.CanTouch = false, false
+		seat.CFrame = frame * F(if i == 1 then -2.06 else 2.06, 4.73, -0.82)
+		weld.Part1 = seat
+	end
+	body.Parent = vehicle
+	vehicle:SetAttribute("PickupV01", true)
 end
 
-local parts = require(game:GetService("ReplicatedStorage").TheEyeShared.WorkshopParts)
-
-local function fuelCan(marker)
-	local group = parts.can(marker.CFrame)
-	group.Parent = marker
-	return group
-end
-
-return {
-	dressVehicle = dressVehicle,
-	fuelCan = fuelCan,
-}
+return { mountPickup = mountPickup }

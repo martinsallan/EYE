@@ -1,13 +1,7 @@
 local GROUND_CLEARANCE = 0.55
-local WHEEL_RADIUS = 1.24
-local HULL_SIZE = Vector3.new(8.15, 2.45, 8.9)
-local HULL_OFFSET = CFrame.new(0, 1.58, 0)
-local CONTACTS = {
-	Vector3.new(-3.6, 0, -2.82),
-	Vector3.new(3.6, 0, -2.82),
-	Vector3.new(-3.6, 0, 2.82),
-	Vector3.new(3.6, 0, 2.82),
-}
+local WHEEL_RADIUS = 2.205
+local HULL_SIZE = Vector3.new(11.1, 9.56, 26)
+local HULL_OFFSET = CFrame.new(0, 5.08, 0.6)
 
 return function(vehicle, config)
 	local cast = RaycastParams.new()
@@ -39,15 +33,19 @@ return function(vehicle, config)
 	hull.CanQuery = false
 	hull.Parent = vehicle
 
-	local wheels = {}
+	local wheels, contactsAtRest = {}, {}
 	local body = vehicle:FindFirstChild("Bodywork")
 	if body then
 		for _, wheel in body:GetChildren() do
 			if wheel:IsA("Model") and wheel:GetAttribute("Wheel") then
-				wheels[wheel] = vehicle:GetPivot():ToObjectSpace(wheel:GetPivot())
+				local rest = vehicle:GetPivot():ToObjectSpace(wheel:GetPivot())
+				wheels[wheel] = rest
+				local index = (if rest.Z < 0 then 0 else 2) + (if rest.X < 0 then 1 else 2)
+				contactsAtRest[index] = Vector3.new(rest.X, 0, rest.Z)
 			end
 		end
 	end
+	assert(#contactsAtRest == 4, "Confira os quatro eixos da caminhonete")
 	local speed = 0
 	local roll = 0
 
@@ -61,7 +59,7 @@ return function(vehicle, config)
 
 	local function supportedPose(current, heading, position)
 		local contacts = {}
-		for index, contact in CONTACTS do
+		for index, contact in contactsAtRest do
 			local point = position + heading:VectorToWorldSpace(contact)
 			local expectedGround = current:PointToWorldSpace(contact - Vector3.yAxis * GROUND_CLEARANCE).Y
 			local start = Vector3.new(point.X, expectedGround + 1.2, point.Z)

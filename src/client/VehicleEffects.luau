@@ -45,65 +45,82 @@ local function audio()
 	end
 end
 
-local function fittings()
-	local group, part = parts.assembly("WorkshopTrim", F())
-	for _, s in {-1, 1} do
-		local x = s*1.65
-		part("Headrest", F(x, 2.55, 1.19), V(1.21, 0.49, 0.42), iron)
-		part("Webbing", F(x+s*0.47, 2.32, 1.39), V(0.21, 0.84, 0.09), Color3.fromHex("88503D"))
-		part("Buckle", F(x+s*0.47, 2.34, 1.45), V(0.26, 0.16, 0.05), brass)
-		for _, mount in {V(2.61, 0.11, -4.58), V(1.82, 0.44, 4.57)} do
-			local at = F(mount*V(s, 1, 1))
-			part("Patch", at, V(0.54, 0.41, 0.1), Color3.fromHex("924936"))
-			part("Stud", at*F(0, 0, math.sign(mount.Z)*0.07), V(0.13, 0.13, 0.08), brass)
+local function fittings(vehicle)
+	local group, part = parts.assembly("PickupTrim", vehicle:GetPivot())
+	local function lens(name, x, y, z, diameter, color)
+		return part(name, F(x, y, z)*R(0, math.pi/2, 0), V(0.045, diameter, diameter), color, cylinder, Enum.Material.Neon)
+	end
+	for _, side in {-1, 1} do
+		local lamp = lens("Headlamp", side*3.995, 5.368, -10.87, 0.94, ivory)
+		local beam = Instance.new("SpotLight")
+		beam.Face = Enum.NormalId.Right
+		beam.Color, beam.Brightness, beam.Range, beam.Angle = ivory, 1.65, 59, 63
+		beam.Parent = lamp
+		lens("Auxiliary", side*1.786, 6.895, -12.18, 0.76, Color3.fromHex("F4B863"))
+		for _, y in {4.34, 5.56} do
+			part("Tail", F(side*4.45, y, 12.59), V(0.42, 0.42, 0.08),
+				Color3.fromHex("D43322"), nil, Enum.Material.Neon)
 		end
-		part("Clamp", F(1.275+s*0.855, 1.46, 4.055), V(0.28, 0.32, 0.09), brass)
 	end
-	for i = -2, 2 do
-		part("Fin", F(i*0.22, 1.98, -2.2), V(0.09, 0.19, 0.78), Color3.fromHex("808083"))
-	end
-	for _, x in {-0.42, 0.42} do
-		part("Pulley", F(x, 2, -2.69)*R(0, math.pi/2, 0), V(0.16, 0.46, 0.46), iron, cylinder)
-	end
-	for _, y in {1.79, 2.21} do
-		part("Belt", F(0, y, -2.69), V(0.87, 0.06, 0.14), iron)
-	end
-	part("Bearing", F(0, 1.92, -2.55), V(1.13, 0.19, 0.21), iron)
-	local crank = part("Crank", F(), V(0.31, 0.07, 0.06), brass)
-	local dial = F(-0.67, 1.92, -1.24)
-	part("Rim", dial*R(0, math.pi/2, 0), V(0.22, 0.65, 0.65), brass, cylinder)
-	part("Dial", dial*F(0, 0, 0.12)*R(0, math.pi/2, 0), V(0.05, 0.54, 0.54), iron, cylinder)
-	for i = -2, 2 do
-		part("Tick", dial*R(0, 0, i*0.65)*F(0, 0.22, 0.16), V(0.03, 0.07, 0.03), ivory)
-	end
-	local needle = part("Needle", F(), V(0.04, 0.23, 0.04), ivory)
-	local fuel = part("FuelLatch", F(), V(0.53, 0.09, 0.14), brass)
-	part("Pin", F(1.08, 2.39, 3.28), V(0.13, 0.13, 0.18), iron)
+	local latch = part("FuelLatch", F(), V(0.67, 0.13, 0.12), brass)
+	local dial = F(-2.04, 6.25, -2.84)
+	part("Rim", dial*R(0, math.pi/2, 0), V(0.12, 0.58, 0.58), brass, cylinder)
+	part("Dial", dial*F(0, 0, 0.07)*R(0, math.pi/2, 0), V(0.04, 0.49, 0.49), iron, cylinder)
+	local needle = part("Needle", F(), V(0.04, 0.22, 0.04), ivory)
+	local crank = part("Crank", F(), V(0.38, 0.07, 0.07), brass)
+	part("Bearing", F(-2.05, 3.21, 12.64)*R(0, math.pi/2, 0), V(0.33, 0.52, 0.52), iron, cylinder)
 	group.Parent = workspace
 	return function(pose, phase, turn, transfer)
 		if group:GetPivot() ~= pose then
 			group:PivotTo(pose)
 		end
-		crank.CFrame = pose*F(-0.42, 2, -2.8)*R(0, 0, phase)
-		needle.CFrame = pose*dial*R(0, 0, turn)*F(0, 0.09, 0.19)
-		fuel.CFrame = pose*F(1.08, 2.4, 3.28)*R(0, transfer*1.3, transfer*0.75)*F(0.24, 0, 0)
-		fuel.Material = if transfer > 0 then Enum.Material.Neon else Enum.Material.Metal
+		crank.CFrame = pose*F(-2.05, 3.21, 12.84)*R(0, 0, phase)
+		needle.CFrame = pose*dial*R(0, 0, turn)*F(0, 0.09, 0.12)
+		latch.CFrame = pose*F(1.32, 5.13, 12.84)*R(0, 0, transfer*1.5)
+		latch.Material = if transfer > 0 then Enum.Material.Neon else Enum.Material.Metal
+	end
+end
+
+-- Mantém a órbita livre e devolve a distância anterior ao desembarcar.
+local function drivingCamera(player, vehicle)
+	local current, offset, minimum, distance
+	return function(character)
+		local h = character and character:FindFirstChildOfClass("Humanoid")
+		local seat = h and h.SeatPart
+		local seated = seat == vehicle.DriverSeat or seat == vehicle.PassengerSeat
+		if current and (current ~= h or not seated) then
+			current.CameraOffset = offset
+			player.CameraMinZoomDistance = minimum
+			local maximum = player.CameraMaxZoomDistance
+			player.CameraMaxZoomDistance = distance
+			player.CameraMaxZoomDistance = maximum
+			current = nil
+		end
+		local camera = workspace.CurrentCamera
+		if seated and not current and camera then
+			current, offset, minimum = h, h.CameraOffset, player.CameraMinZoomDistance
+			distance = math.clamp((camera.Focus.Position-camera.CFrame.Position).Magnitude, minimum, player.CameraMaxZoomDistance)
+			h.CameraOffset = V(-vehicle:GetPivot():PointToObjectSpace(seat.Position).X, 3.55, -2)
+			player.CameraMinZoomDistance = math.min(26, player.CameraMaxZoomDistance)
+		end
 	end
 end
 
 return function(vehicle)
 	local sound = audio()
-	local trim = if vehicle:FindFirstChild("Bodywork") then fittings() else nil
+	local trim = fittings(vehicle)
 	local previous = vehicle:GetPivot()
 	local phase, turn, transfer = 0, 0, 0
 	local filler = vehicle:WaitForChild("FuelNetwork"):WaitForChild("Filler")
 	local player = Players.LocalPlayer
+	local camera = drivingCamera(player, vehicle)
 	local exposure, active
 	local load, jolt = 0, 0
 	RunService.PreRender:Connect(function(dt)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
 		local character = player.Character
+		camera(character)
 		local state = character and character:GetAttribute("Exposure")
 		local delta = pose.Position - previous.Position
 		if playing then
@@ -123,12 +140,10 @@ return function(vehicle)
 			phase, turn, transfer = 0, 0, 0
 		end
 		previous, exposure, active = pose, state, playing
-		if trim then
-			local grip = vehicle:GetAttribute("GripCount") or 0
-			if playing and grip ~= load then jolt = 0.065 * (grip-load) end
-			load = grip
-			jolt = if playing then jolt * math.exp(-dt*9) else 0
-			trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, transfer)
-		end
+		local grip = vehicle:GetAttribute("GripCount") or 0
+		if playing and grip ~= load then jolt = 0.065 * (grip-load) end
+		load = grip
+		jolt = if playing then jolt * math.exp(-dt*9) else 0
+		trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, transfer)
 	end)
 end

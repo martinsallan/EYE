@@ -28,7 +28,7 @@ return function(vehicle, scale, cans)
 		local base = CFrame.lookAlong(pos, forward - n * forward:Dot(n), n)
 		local center = pos + n * (size.Y / 2 + 0.035)
 		local offset = vehicle:GetPivot():PointToObjectSpace(center)
-		if math.abs(offset.X) < 5 and math.abs(offset.Z) < 5.55 and math.abs(offset.Y - 1.5) < 3.2 then
+		if math.abs(offset.X) < 6.25 and math.abs(offset.Z - 0.6) < 13.75 and math.abs(offset.Y - 1.5) < 3.2 then
 			return
 		end
 		for _, can in cans do

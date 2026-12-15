@@ -1,10 +1,10 @@
 -- O estado compacto viaja com o veículo persistente. A sucata pode sair do streaming.
 local C, V = CFrame.new, Vector3.new
-local function wreck(scene, vehicle, frame)
-	local body = vehicle.Bodywork:Clone()
+local function wreck(scene, frame)
+	local body = game.ServerStorage.SalvageBody:Clone()
 	body.Name = "Carcaça"
 	body.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	body:PivotTo(frame * vehicle:GetPivot():ToObjectSpace(vehicle.Bodywork:GetPivot()))
+	body:PivotTo(frame)
 	for _, part in body:GetDescendants() do
 		if part:IsA("BasePart") then
 			part.Anchored = true
@@ -83,7 +83,7 @@ return function(scene, vehicle, filler, cfg)
 		end
 		for _, def in site.Wrecks do
 			local frame = origin * def.At
-			local cap = wreck(scene, vehicle, frame)
+			local cap = wreck(scene, frame)
 			source(def, "Wreck", (frame.Rotation + cap) * C(0, 0.23, 1.45))
 		end
 	end

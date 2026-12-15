@@ -79,6 +79,9 @@ return function(vehicle)
 			table.insert(sites, survey(volume, cast))
 		end
 	end
+	local scenery = RaycastParams.new()
+	scenery.RespectCanCollide = true
+	scenery.FilterDescendantsInstances = {vehicle}
 	local nav = { cast = cast }
 	function nav.refresh()
 		local ignore = {}
@@ -88,6 +91,8 @@ return function(vehicle)
 			end
 		end
 		cast.FilterDescendantsInstances = ignore
+		table.insert(ignore, vehicle)
+		scenery.FilterDescendantsInstances = ignore
 	end
 	function nav.site(p)
 		for _, site in sites do
@@ -126,7 +131,19 @@ return function(vehicle)
 				return false
 			end
 			local frame = CFrame.lookAlong(p + up * 11.45, dir)
-			if workspace:Blockcast(frame, V(15.8, 19, 0.5), q - p + (q - p).Unit * 7.9, cast) then
+			-- Na aproximação traseira, só as mãos avançam sobre a caçamba.
+			-- Preserve a folga integral contra paredes e o restante do cenário.
+			local size = V(15.8, 19, 0.5)
+			local stepDir = (q - p).Unit
+			local hit = workspace:Blockcast(frame, size, q - p + stepDir * 7.9, cast)
+			if hit and hit.Instance:IsDescendantOf(vehicle) then
+				local car = vehicle:GetPivot()
+				if car:PointToObjectSpace(q).Z < 13.6 or dir:Dot(car.LookVector) < 0.9 then
+					return false
+				end
+				hit = workspace:Blockcast(frame, size, q - p + stepDir * 7.9, scenery)
+			end
+			if hit then
 				return false
 			end
 			p = q

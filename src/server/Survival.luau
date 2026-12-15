@@ -68,8 +68,8 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		local box = OverlapParams.new()
 		box.RespectCanCollide = true
 		local frame = vehicle:GetPivot()
-		for _, offset in {Vector3.new(side*7,0,0), Vector3.new(side*7,0,4),
-			Vector3.new(-side*7,0,0), Vector3.new(0,0,8), Vector3.new(0,0,-8)} do
+		for _, offset in {Vector3.new(side*8,0,-0.82), Vector3.new(side*8,0,4),
+			Vector3.new(-side*8,0,0), Vector3.new(0,0,16), Vector3.new(0,0,-16)} do
 			local hit = workspace:Raycast(frame * offset + Vector3.yAxis*3, -Vector3.yAxis*9, cast)
 			if hit and hit.Normal.Y > 0.65 then
 				local pos = hit.Position + Vector3.yAxis*3
@@ -79,7 +79,18 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 				end
 			end
 		end
-		return frame * CFrame.new(side*7, 3, 0)
+		return frame * CFrame.new(side*8, 3, 0)
+	end
+
+	function api.disembark(seat, humanoid)
+		local character = humanoid.Parent
+		local player = character and game.Players:GetPlayerFromCharacter(character)
+		local root = humanoid.RootPart
+		if player and player.Character == character and not player:GetAttribute("DownCause")
+			and root and not root.Anchored and humanoid.Health > 0 and not humanoid.SeatPart
+			and (root.Position - seat.Position).Magnitude < 6 then
+			place(root, exitPose(seat))
+		end
 	end
 
 	local function detach(character)
@@ -141,7 +152,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		interrupt(player)
 		local seat = detach(character) or (cause == "Reset" and data.lastSeat or nil)
 		data.pose = if seat then exitPose(seat) elseif root and root.Position.Y > workspace.FallenPartsDestroyHeight + 5
-			then root.CFrame else data.lastPose or origin * CFrame.new(7,3,0)
+			then root.CFrame else data.lastPose or origin * CFrame.new(8,3,0)
 		data.cause = cause
 		data.locked = cause == "Sculpture" and vehicle:GetAttribute("EyeState") == "Acordado"
 		player:SetAttribute("DownCause", cause)
@@ -239,7 +250,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 		local data = records[player.UserId] or {}
 		if not records[player.UserId] and (round > 1 or active) then
-			data.pose = origin * CFrame.new(7,3,4)
+			data.pose = origin * CFrame.new(8,3,4)
 		end
 		records[player.UserId], online[player] = data, data
 		player:SetAttribute("DownCause", data.cause)
@@ -306,7 +317,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 			for _, key in {"DownCause", "DownPosition", "RescueLocked", "GraceEnd", "AutoEnd", "PushEnd", "GrabGrace"} do
 				player:SetAttribute(key, nil)
 			end
-			data.pose = origin * CFrame.new(if index % 2 == 0 then -7 else 7, 3, 4 * (math.floor(index/2)%3))
+			data.pose = origin * CFrame.new(if index % 2 == 0 then -8 else 8, 3, 4 * (math.floor(index/2)%3))
 			index += 1
 			local root = body(player)
 			if root then

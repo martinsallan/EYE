@@ -22,6 +22,9 @@ if chapterScene and not chapter then
 end
 local vehicle = scene.Vehicle
 vehicle.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+if identity and not vehicle:GetAttribute("PickupV01") then
+	identity.mountPickup(vehicle)
+end
 local driverSeat = vehicle.DriverSeat
 local passengerSeat = vehicle.PassengerSeat
 local origin = vehicle:GetPivot()
@@ -52,9 +55,6 @@ end
 workspace:SetAttribute("JourneyScene", scene.Name)
 local pickups = if chapter then {} else require(script.Parent.RouteProps)(scene.Route, config)
 local body = vehicle:FindFirstChild("Bodywork")
-if identity and not body then
-	identity.dressVehicle(vehicle)
-end
 local filler = body and body:FindFirstChild("FuelFiller", true)
 local refuelPoint = filler or vehicle.Chassis
 
@@ -227,7 +227,12 @@ for _, seat in { driverSeat, passengerSeat } do
 	-- O embarque pelo prompt evita que um avatar a pé sente ao cruzar o chassi.
 	seat.CanTouch = false
 	local label = if seat == driverSeat then "Piloto" else "Passageiro"
-	local board = createPrompt(seat, "Board", label, Enum.KeyCode.E, BOARD_DISTANCE)
+	local door = Instance.new("Attachment")
+	door.Name = "Entry"
+	door.Position = if chapter then Vector3.new(if seat == driverSeat then -2.8 else 2.8, -0.6, 0) else Vector3.zero
+	door.Parent = seat
+	local range = if chapter then 5.5 else BOARD_DISTANCE
+	local board = createPrompt(door, "Board", label, Enum.KeyCode.E, range)
 	board.ActionText = "Embarcar"
 	boardPrompts[seat] = board
 
@@ -236,13 +241,19 @@ for _, seat in { driverSeat, passengerSeat } do
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if not canAct(player) or (chapter and player:GetAttribute("CarryingFuel")) or moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
-			or not root or (root.Position - seat.Position).Magnitude > BOARD_DISTANCE then
+			or not root or (root.Position - door.WorldPosition).Magnitude > range then
 			return
 		end
 		seat:Sit(humanoid)
 	end)
 
+	local previous = seat.Occupant
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+		local leaving = previous
+		previous = seat.Occupant
+		if survival and leaving and not previous then
+			task.defer(survival.disembark, seat, leaving)
+		end
 		if seat == driverSeat then
 			throttle, steer = 0, 0
 			inputAt = -math.huge

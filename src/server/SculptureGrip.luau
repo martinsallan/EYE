@@ -5,22 +5,13 @@ local function smooth(t)
 	return t * t * (3 - 2 * t)
 end
 
--- Dimensões locais do GLB do capítulo. As malhas decorativas não têm
--- colisão. A ponta pousa na face superior da caixa da roda, longe do tanque.
+-- Borda superior da caçamba, à frente dos galões na tampa.
 local function fittings(vehicle)
-	local chassis = vehicle.Chassis.Size
-	local half = chassis.X / 2
-	local rear = chassis.Z * 0.5
+	local half, rear = 4.84, 12.45
 	local mounts = {}
 	for i, seat in { vehicle.PassengerSeat, vehicle.DriverSeat } do
 		local s = rig.limbs[i].s
-		local body = vehicle:FindFirstChild("Bodywork")
-		local arch = body
-			and body:FindFirstChild("Caixa de roda traseira " .. (if i == 1 then "direita2" else "esquerda2"), true)
-		local pad = if arch and arch:IsA("BasePart")
-			then vehicle:GetPivot():PointToObjectSpace(arch.Position) + up * arch.Size.Y / 2
-			else V(s * (half - 0.2), 2.25, rear * 0.7)
-		local touch = pad + V(0, 0, 0.23)
+		local touch = V(s * 4.49, 6.87, 3.55)
 		local hand = C(touch) * CFrame.Angles(-0.19, 0, 0) * C(0, 0.66, 2.65)
 		mounts[i] = { seat = seat, hand = hand, touch = touch, sign = s }
 	end
@@ -120,37 +111,37 @@ return function(vehicle, c, nav)
 		clock = now
 		local reaching = mode == "Reach"
 		local weight = if reaching then age / c.ReachTime else 1
-		local pose = { weight = weight, hands = {}, low = 5.1, bend = -0.21, bank = 0 }
+		local pose = { weight = weight, hands = {}, low = 2.7, bend = -0.21, bank = 0 }
 		if reaching then
-			pose.low = 4.8 + math.sin(math.pi * math.min(weight, 1)) * 1.8
+			pose.low = 2.7 - math.sin(math.pi * math.min(weight, 1)) * 1.5
 			pose.bend = 0.12 - smooth(weight) * 0.38
 		end
 		for i, m in mounts do
 			local sign = m.sign
 			local hand = m.hand
 			if reaching and not released[i] then
-				hand += V(sign * 2.2, 3.6, 1.5) * math.sin(math.pi * math.min(weight, 1))
+				hand += V(sign * 3.2, 3.6, -0.8) * math.sin(math.pi * math.min(weight, 1))
 			elseif attack == i then
-				-- Retira por fora do santo-antônio, alinha com o banco e
+				-- Retira por fora do teto, alinha com o banco e
 				-- compromete a mira antes de fechar os dedos.
 				local t = if mode == "Hook" then math.min(1, age / c.Windup) else 1
 				local hit = if mode == "Swipe" then smooth(age / c.Swipe) else 0
 				local seatPos = car:PointToObjectSpace(seat.Position)
 				local crown = car:PointToObjectSpace(root.Position) + up * 1.05
 				if not marked or t < 0.85 then
-					marked = V(seatPos.X + sign * 0.82, math.clamp(crown.Y, 3.05, 3.75), seatPos.Z)
+					marked = V(seatPos.X + sign * 0.82, math.clamp(crown.Y, 7.25, 8.32), seatPos.Z)
 				end
 				local across = CFrame.lookAlong(marked, -Vector3.xAxis * sign) * C(0, 0.66, 2.65)
 				local ready = across + V(sign * 2, 1.55, 0.25)
-				local high = C(sign * (half + 3), 6.8, rear + 1.6)
+				local high = C(sign * (half + 3), 10.5, 6.2)
 				hand = if t < 0.43
 					then liftFrom:Lerp(high, smooth(t / 0.43))
 					else high:Lerp(ready, smooth((t - 0.43) / 0.57)):Lerp(across, hit)
 				pose.bank = sign * (0.045 - 0.12 * hit)
-				pose.low, pose.bend = 5.25 + 2.1 * t + 0.62 * hit, -0.29
+				pose.low, pose.bend = 2.7 + 0.52 * t, -0.29
 			elseif not holding[i] then
 				released[i] = released[i] or now
-				hand = hand:Lerp(C(sign * (half + 3), 5.2, rear + 4), smooth((now - released[i]) / 0.28))
+				hand = hand:Lerp(C(sign * (half + 3), 7.6, rear + 1), smooth((now - released[i]) / 0.28))
 				pose.bank = sign * 0.075
 			end
 			m.previous = hand
@@ -160,21 +151,18 @@ return function(vehicle, c, nav)
 	end
 
 	-- O punho fica fora da largura da carroceria durante a passagem.
-	-- Sobre a caixa de roda a palma vem por cima. Dentro da cabine, só
+	-- Sobre a lateral da caçamba a palma vem por cima. Dentro da cabine, só
 	-- o corredor lateral entre painel e encosto admite os dedos.
 	local function bodyClear(a: Vector3, b: Vector3, radius: number)
 		local steps = math.max(1, math.ceil((a - b).Magnitude / 0.45))
 		for k = 0, steps do
 			local p = a:Lerp(b, k / steps)
 			local x = math.abs(p.X)
-			if x < half + 0.84 + radius and math.abs(p.Z) < rear + 0.65 + radius then
-				if p.Y < 2.23 + radius and math.abs(p.Z) > 1.2 - radius then
-					return false
-				end
-				if x < half - 0.32 + radius and p.Y < 3.7 + radius and p.Z > 0.84 - radius and p.Z < 2.25 + radius then
-					return false
-				end
-				if x < half + radius and p.Y < 2.6 + radius and math.abs(p.Z) <= 1.2 then
+			if x < half + radius and math.abs(p.Z) < rear + radius then
+				local window = p.Z > -2.42 + radius and p.Z < -0.02 - radius
+				local cabin = p.Z > -3.56 - radius and p.Z < 1.08 + radius
+				if p.Y < 6.82 + radius or (cabin and p.Y < 9.6 + radius
+					and (not window or p.Y > 9.02 - radius)) then
 					return false
 				end
 			end

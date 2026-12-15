@@ -17,7 +17,8 @@ function Points.reachable(root, node, vehicle, range)
 	if delta.Magnitude > range then
 		return false
 	end
-	if node:GetAttribute("Mount") and vehicle:GetPivot():PointToObjectSpace(root.Position).Z < 4.35 then
+	-- A tampa cilíndrica gira o attachment. A traseira acompanha o chassi.
+	if node:GetAttribute("Mount") and delta:Dot(vehicle:GetPivot().LookVector) < 0 then
 		return false
 	end
 	if node:GetAttribute("Kind") == "Wreck" and frame:PointToObjectSpace(root.Position).Z < 0 then

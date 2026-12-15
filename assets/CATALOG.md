@@ -10,7 +10,8 @@ A [cena da etapa 4](places/escultura-v03.rbxl) já contém as montagens e a Escu
 | Cidade inicial | [RBXM](city/cidade-inicial.rbxm) | [RemasterCity](../src/studio/RemasterCity.luau) |
 | Estrada e viaduto | [RBXM](road/estrada-do-viaduto.rbxm) | [RemasterRoad](../src/studio/RemasterRoad.luau) |
 | Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
-| Veículo | [GLB](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) e [encaixe](../src/studio/MountChapterVehicle.luau) |
+| Caminhonete v01 | [GLB de jogo](vehicles/pickup-v01/pickup-game.glb) | [Blender](vehicles/pickup-v01/pickup-game.blend) · [otimização](vehicles/pickup-v01/optimize.py) · [montagem](../src/studio/MountChapterVehicle.luau) |
+| Sucata | [GLB anterior](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) |
 | Escultura v02 aprovada | [Blender](escultura/escultura-v02.blend) · [GLB estático](escultura/escultura-v02.glb) | [Conceito fornecido](escultura/conceito.png) |
 | Escultura v03 articulada | [Blender](escultura/escultura-v03.blend) · [GLB com rig](escultura/escultura-v03.glb) | [Oito poses procedurais](escultura/poses-v03.png) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
@@ -21,7 +22,7 @@ A v02 continua como fonte visual aprovada. Consulte o [rosto](escultura/rosto-v0
 
 A v03 preserva as nove malhas, 46.700 triângulos, UVs e textura de 2048 × 2048. O relevo fino é exclusivo do Blender. Os 21 ossos incluem a raiz sem peso, pelve, peito, pescoço, cabeça e quatro cadeias de quatro ossos. O rosto, os cachos e a coroa seguem juntos. Os pesos dos membros mudam nas juntas e mantêm os dedos solidários à palma.
 
-No Studio, a textura de cor é `rbxassetid://125808990589338`. A caixa inclui a raiz invisível e mede 22 studs. As malhas visíveis medem 21. Para comparação, o carro mede aproximadamente 8,70 × 4,23 × 9,49, a faixa pavimentada tem largura 21 e a loja tem interior de 32 × 10,38 × 22. A prancha de poses foi renderizada no Blender a partir de amostras da IK com alvo simulado em Edit.
+No Studio, a textura de cor é `rbxassetid://125808990589338`. A caixa inclui a raiz invisível e mede 22 studs. As malhas visíveis medem 21. Para comparação, a caminhonete montada mede aproximadamente 11,13 × 10,39 × 25,05 studs, a faixa pavimentada tem largura 21 e a loja tem interior de 32 × 10,38 × 22. A prancha de poses foi renderizada no Blender a partir de amostras da IK com alvo simulado em Edit.
 
 ## Cenário
 
@@ -87,11 +88,13 @@ No Studio, a textura de cor é `rbxassetid://125808990589338`. A caixa inclui a 
 
 ## Veículo e recursos
 
-O comando `node assets/vehicles/model-salvage-car.mjs` gera a carroceria de 17 malhas com textura incorporada. Para remontar em uma base sem carroceria, importe em escala Stud com o pivô na origem. A origem coincide com o centro do chassi e a frente aponta para −Z. Bancos, rodas e tampa têm pivôs próprios. O roteiro de encaixe posiciona a tampa e as rodas.
+A [fonte aprovada](vehicles/pickup-v01/pickup-v01.blend) e o [GLB original](vehicles/pickup-v01/pickup.glb) permanecem em `pickup-v01`. Nessa pasta, execute `blender -b pickup-v01.blend --python-exit-code 1 -P optimize.py` com Blender 5.3. A versão de jogo reúne 19.332 triângulos em seis malhas, com vidro e um atlas de 2048 × 2048 para a pintura, o desgaste e as ferragens. Os bancos e o piso foram rebaixados para R6 e as janelas laterais ficam abertas.
+
+O modelo Roblox `107528246548424` usa a textura `103638277800592`. A [montagem](../docs/ARCHITECTURE.md#backup-e-restauração) transforma +X no Blender em −Z no veículo, com escala uniforme de 4,4. As rodas têm pivôs locais em X ±4,1844, Y 1,65 e Z ±6,864. O pacote original fica separado da montagem. Para recuperar a carroceria anterior de 17 malhas, use a cena de referência ou regenere o GLB com `node assets/vehicles/model-salvage-car.mjs`. O roteiro anterior está na revisão `6c4b43d`.
 
 [WorkshopParts](../src/shared/WorkshopParts.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) montam os adereços em execução, sem colisão, toque ou consulta. O galão reutilizável usa escala 0,54 na mão direita R6, no chão e nos suportes. Mede aproximadamente 1,12 × 1,35 × 0,69 stud. Chapa óxido, dupla nervura em X, ferragens da alça, gargalo com tampa de latão e quatro marcas de nível nas duas faces.
 
-[FuelHardware](../src/client/FuelHardware.luau) monta os dois berços no vão traseiro esquerdo, com sapata, guias, cintas e trava. O conjunto do posto aproveita a bomba mecânica e substitui o ponteiro em execução. A alavanca esmaltada fica atrás do balcão. [FuelScene](../src/server/FuelScene.luau) deriva a carcaça de `Vehicle.Bodywork` com tonalidade envelhecida, casco ancorado e conexão traseira. [FuelEffects](../src/client/FuelEffects.luau) anima o conjunto e reutiliza sons locais de líquido, trava, motor e conclusão. As peças existem durante a partida. Não há nova importação nem alteração dos originais.
+[FuelHardware](../src/client/FuelHardware.luau) monta os dois berços sobre os suportes externos à esquerda da tampa da caçamba, com sapata, guias, cintas e trava. O conjunto do posto aproveita a bomba mecânica e substitui o ponteiro em execução. A alavanca esmaltada fica atrás do balcão. [FuelScene](../src/server/FuelScene.luau) deriva a carcaça de `ServerStorage.SalvageBody` com tonalidade envelhecida, casco ancorado e conexão traseira. [FuelEffects](../src/client/FuelEffects.luau) anima o conjunto e reutiliza sons locais de líquido, trava, motor e conclusão. As peças existem durante a partida.
 
 ## Interface e áudio
 
