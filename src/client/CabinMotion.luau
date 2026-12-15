@@ -59,13 +59,13 @@ local function approachLeg(from, ground, torso, sign, t)
 	return torso:ToObjectSpace(CFrame.fromMatrix(hip-up,right,up))
 end
 
-local function animate(rig, side, t, now, frame, steering, accel, original, exiting, seat)
+local function animate(rig, side, t, now, frame, steering, rim, load, shock, original, exiting, seat)
 	local char = rig.character
 	local seated = ease(t,0.58,0.78)
 	local breathing = math.sin(now*2.3+side)
-	local pitch = if side < 0 then -0.105 else 0.025+0.045*accel
-	local roll = steering*(if side < 0 then -0.032 else 0.067)
-	local sitting = F(side*1.92,5.45+0.014*breathing,-0.59)*R(pitch+0.008*breathing,0,roll)
+	local pitch = if side < 0 then -0.105+0.028*load.Y else 0.025+0.05*load.Y
+	local roll = load.Z*(if side < 0 then 0.034 else 0.055)
+	local sitting = F(side*1.92,5.45+0.014*breathing-shock,-0.59)*R(pitch+0.008*breathing,0,roll)
 	local torso, swing = sitting, 0
 	local ground, from
 	if t < 1 then
@@ -87,7 +87,6 @@ local function animate(rig, side, t, now, frame, steering, accel, original, exit
 	set(rig.waist,root:ToObjectSpace(torso))
 	set(rig.neck,F(0,1,0)*R(-pitch*seated,-steering*0.09*seated,-roll*0.65)*F(0,0.5,0))
 	local door = cabin.door(side,t)
-	local rim = cabin.wheel*R(0,0,-steering*math.rad(34))
 	local pry = char:GetAttribute("CabinPry") or 0
 	local age = now-math.abs(pry)
 	for _, sign in {-1,1} do
@@ -138,24 +137,44 @@ local function animate(rig, side, t, now, frame, steering, accel, original, exit
 	end
 end
 
-return function(vehicle, original)
+return function(vehicle, original, tune)
+	local rim = cabin.wheel
 	local seats = {[-1]=vehicle:WaitForChild("DriverSeat"), [1]=vehicle:WaitForChild("PassengerSeat")}
-	local steering, speed, accel = 0, 0, 0
+	local steering, load, shock = 0, Vector3.zero, 0
+	local wheels = {}
+	for _, name in {"FrontLeft","FrontRight","RearLeft","RearRight"} do
+		local mesh = vehicle:WaitForChild("Bodywork"):WaitForChild(name):WaitForChild(name)
+		local side = if name:find("Left") then -1 else 1
+		local front = name:find("Front") ~= nil
+		local hub = cabin.point(side,0.951,0.5,if front then 1.64 else -1.48)
+		table.insert(wheels,{mesh=mesh,hub=F(hub),side=side,front=front,travel=0})
+	end
+	local path = vehicle:GetAttribute("WheelPath") or Vector3.zero
+	local round = vehicle:GetAttribute("Round")
 	local frame = vehicle:GetPivot()
 	local now, near
 	local doors = {[-1]={name="DoorL"}, [1]={name="DoorR"}}
 	local function begin(dt)
 		now = workspace:GetServerTimeNow()
-		local previous = frame
 		frame = vehicle:GetPivot()
 		local camera = workspace.CurrentCamera
 		near = camera and (camera.CFrame.Position-frame.Position).Magnitude < 145
+		local reset = round ~= vehicle:GetAttribute("Round") or vehicle:GetAttribute("MatchState") == "Ready"
+		round = vehicle:GetAttribute("Round")
 		local target = vehicle:GetAttribute("Steer") or 0
-		steering += (target-steering)*(1-math.exp(-13*dt))
-		local velocity = (frame.Position-previous.Position):Dot(frame.LookVector)/math.max(dt,0.001)
-		local change = (velocity-speed)*(1-math.exp(-dt*6))
-		speed += change
-		accel += (math.clamp(change,-1,1)-accel)*(1-math.exp(-dt*5))
+		steering += (target-steering)*(if reset then 1 else 1-math.exp(-tune.SteerBlend*dt))
+		rim = cabin.wheel*R(0,0,-steering*tune.RimAngle)
+		load = load:Lerp(vehicle:GetAttribute("DriveLoad") or Vector3.zero, if reset then 1 else 1-math.exp(-dt*9))
+		local front = vehicle:GetAttribute("FrontTravel") or Vector3.zero
+		local rear = vehicle:GetAttribute("RearTravel") or Vector3.zero
+		shock = if reset then 0 else math.max(shock*math.exp(-dt*14), math.min(0.045,rear.Z*0.065))
+		local blend = if reset or not near then 1 else 1-math.exp(-dt*tune.WheelBlend)
+		path = path:Lerp(vehicle:GetAttribute("WheelPath") or Vector3.zero,blend)
+		for _, wheel in wheels do
+			local axle = if wheel.front then front else rear
+			local rise = if wheel.side < 0 then axle.X else axle.Y
+			wheel.travel += (rise-wheel.travel)*blend
+		end
 		for _, door in doors do door.t = 0 end
 	end
 	local function pose(player, rig)
@@ -188,10 +207,19 @@ return function(vehicle, original)
 			door.t, door.last = t, elapsed
 		end
 		rig.weight, rig.speed = 0, 0
-		animate(rig, side, t, now, frame, steering, accel, original, exiting, seats[side])
+		animate(rig, side, t, now, frame, steering, rim, load, shock, original, exiting, seats[side])
 		return true
 	end
 	local function finish()
+		-- Reconstitui a pose absoluta, inclusive ao entrar no alcance ou após perda de quadros.
+		for _, tire in wheels do
+			local offset = tire.mesh:GetAttribute("HubOffset")
+			if offset and near then
+				local yaw = if tire.front then -steering*tune.TireAngle else 0
+				local spin = -(path.X-tire.side*path.Y)/(cabin.unit*0.501)
+				tire.mesh.CFrame = frame*tire.hub*F(0,tire.travel,0)*R(0,yaw,0)*R(spin,0,0)*offset
+			end
+		end
 		local model = vehicle.Bodywork:FindFirstChild("Cabin")
 		if not model then return end
 		local base = R(0,-math.pi/2,0)
@@ -205,7 +233,7 @@ return function(vehicle, original)
 			end
 		end
 		local wheel = model:FindFirstChild("Steering")
-		if wheel and near then wheel.CFrame = frame*cabin.wheel*R(0,0,-steering*math.rad(34))*base end
+		if wheel and near then wheel.CFrame = frame*rim*base end
 	end
 	return begin, pose, finish
 end

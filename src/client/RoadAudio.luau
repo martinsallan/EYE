@@ -55,10 +55,17 @@ return function(gui, vehicle, config)
 	local wind = layer(output, "Wind", 0.72, 1700, 0.7)
 	local tires = layer(output, "Tires", 1.24, 820, 1.1)
 	local motor = layer(output, "Engine", 0.46, 88, 5, Instance.new("AudioTremolo"))
-	local previous = vehicle:GetPivot().Position
+	local knock = Instance.new("AudioPlayer")
+	knock.Name = "Springs"
+	knock.Asset = "rbxasset://sounds/bass.wav"
+	knock.Parent = output
+	connect(knock, output)
+	local cooldown, impact = 0, 0
 	local speed, elapsed = 0, 0
 	RunService.Heartbeat:Connect(function(dt)
 		elapsed += dt
+		local rear = vehicle:GetAttribute("RearTravel")
+		impact = math.max(impact, if rear then rear.Z else 0)
 		if elapsed < 0.05 then
 			return
 		end
@@ -68,15 +75,30 @@ return function(gui, vehicle, config)
 		local match = vehicle:GetAttribute("MatchState")
 		local active = match == "Active"
 		local running = active and (vehicle:GetAttribute("Fuel") or 0) > 0
-		local travel = math.min(1, (position-previous).Magnitude/(config.VehicleSpeed*elapsed))
+		local load = vehicle:GetAttribute("DriveLoad") or Vector3.zero
+		local travel = math.abs(load.X)/config.VehicleSpeed
+		local loose = (vehicle:GetAttribute("FrontTravel") or Vector3.zero).Z
+		local power = math.max(0, math.sign(load.X)*load.Y)
+		local brake = math.max(0,-math.sign(load.X)*load.Y-0.5)
 		local blend = 1-math.exp(-elapsed*7)
 		speed = if running then speed+(travel-speed)*blend else 0
 		local duck = if os.clock() < (gui:GetAttribute("AlertUntil") or 0) then 0.2 else 1
 		local near = math.clamp((78-distance)/58, 0, 1)*duck
 		local breeze = 0.042 + 0.011*math.sin(os.clock()*0.79)
 		wind(if active or match == "Ready" then breeze*duck else 0, blend)
-		tires(0.10*speed*near, blend)
-		motor(if running then (0.09+0.09*speed)*near else 0, blend, speed)
-		previous, elapsed = position, 0
+		tires((0.10+0.035*loose+0.065*brake)*speed*near, blend)
+		motor(if running then (0.09+0.09*speed+0.065*power)*near else 0, blend, speed+0.22*power)
+		cooldown = math.max(0,cooldown-elapsed)
+		if not active then
+			cooldown = 0
+			if knock.IsPlaying then knock:Stop() end
+		elseif impact > 0.19 and near > 0 and cooldown == 0 then
+			knock.TimePosition = 0
+			knock.PlaybackSpeed = 1.14 - math.min(impact,1)*0.4
+			knock.Volume = math.min(0.14,impact*0.29)*near
+			knock:Play()
+			cooldown = 0.42
+		end
+		impact, elapsed = 0, 0
 	end)
 end

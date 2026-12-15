@@ -1,4 +1,5 @@
 local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
+local config = require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -113,12 +114,14 @@ local function drivingCamera(player, vehicle)
 		blend += (target-blend)*k
 		local root = h.RootPart.CFrame
 		local car = vehicle:GetPivot()
-		local wanted = car:PointToObjectSpace(root*offset):Lerp(V(0,8.12,-2.4),blend)
-		if blend > 0.995 then
-			focus = car*wanted
-		else
-			focus = (focus or root.Position):Lerp(car*wanted,1-math.exp(-dt*10))
-		end
+		local load = vehicle:GetAttribute("DriveLoad") or Vector3.zero
+		local speed = load.X/config.VehicleSpeed
+		local ahead = (vehicle:GetAttribute("Steer") or 0)*math.abs(speed)
+		local forward = V(car.LookVector.X,0,car.LookVector.Z).Unit
+		local level = CFrame.lookAlong(car.Position,forward)
+		local aim = level*V(1.55*ahead,8.12+0.17*load.Y,-2.4-2.5*speed)
+		local wanted = (root*offset):Lerp(aim,blend)
+		focus = (focus or root.Position):Lerp(wanted,1-math.exp(-dt*config.Ride.CameraBlend))
 		h.CameraOffset = root:PointToObjectSpace(focus)
 		local maximum = player.CameraMaxZoomDistance
 		local far = math.min(26*pickup.ratio, maximum)
@@ -139,7 +142,6 @@ return function(vehicle)
 	local player = Players.LocalPlayer
 	local camera = drivingCamera(player, vehicle)
 	local exposure, active
-	local load, jolt = 0, 0
 	RunService.PreRender:Connect(function(dt)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
@@ -148,8 +150,8 @@ return function(vehicle)
 		local state = character and character:GetAttribute("Exposure")
 		local delta = pose.Position - previous.Position
 		if playing then
-			local yaw = previous.LookVector:Cross(pose.LookVector).Y
-			turn += (math.clamp(yaw*24, -1.3, 1.3)-turn)*(1-math.exp(-dt*10))
+			local load = vehicle:GetAttribute("DriveLoad") or Vector3.zero
+			turn += (-load.Z*1.25-turn)*(1-math.exp(-dt*10))
 			phase = (phase + delta.Magnitude*0.63) % (2*math.pi)
 			transfer += ((if filler:GetAttribute("Busy") then 1 else 0)-transfer)*(1-math.exp(-dt*11))
 			if state ~= exposure then
@@ -164,10 +166,6 @@ return function(vehicle)
 			phase, turn, transfer = 0, 0, 0
 		end
 		previous, exposure, active = pose, state, playing
-		local grip = vehicle:GetAttribute("GripCount") or 0
-		if playing and grip ~= load then jolt = 0.065 * (grip-load) end
-		load = grip
-		jolt = if playing then jolt * math.exp(-dt*9) else 0
-		trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, transfer)
+		trim(pose, phase, turn, transfer)
 	end)
 end

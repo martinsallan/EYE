@@ -100,7 +100,7 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 | Ação | Controle |
 | --- | --- |
 | Embarcar | Com o carro parado, aproxime-se da porta livre e pressione **E** ou use a ação indicada. O banco fica reservado durante a subida de 1,78 s. Os dois lados podem ser usados em paralelo. |
-| Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
+| Dirigir | Use **WASD**, setas, direcional do controle ou botões de toque. O analógico esquerdo dosa o esterçamento. Solte o acelerador para perder velocidade aos poucos. Pressione a direção de marcha oposta para frear e mantenha pressionada para inverter a marcha após a parada. |
 | Desembarcar | Use o salto (**Espaço** no teclado). A descida leva 1,48 s. Em movimento, durante o agarrão da Escultura ou sem espaço para abrir a porta, a saída é imediata. |
 | Pegar, guardar ou retirar | **Q**, **Y** ou toque no comando. Use o encaixe indicado, atrás do carro parado. |
 | Colocar no chão | **Z**, **↓ do direcional** a pé ou toque em **Pôr no chão**. |
@@ -157,7 +157,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 
 | Medida | Valor da etapa 6 |
 | --- | --- |
-| Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
+| Oficina até a altura da loja | Cerca de 2.014 studs. Com arrancada progressiva e máxima de 32 studs/s, são cerca de 64 s em linha reta. A frenagem de emergência a partir da máxima ocupa 16 studs em piso plano. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
 | Ciclo desde a partida | 58 s adormecido, 14 s de aviso e 28 s acordado. Exposição dos 72 aos 100 s. |
 | Combustível | 66,56 de 110 unidades na saída. A 0,032 por stud, são 2.080 studs iniciais e 3.437,5 por tanque cheio. Após 2.014,4 sobram 2,10 unidades, cerca de 66 studs para manobrar diante de uma saída asfaltada de 96. Cada unidade recuperada dá 31,25 studs. Os 15 km continuam como referência da viagem futura. |
@@ -165,7 +165,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 | Janela após o fechamento | Resgate de 5 s, alavanca de 2,4 s, enchimento de 5,45 s e despejo de 4,45 s somam 17,3 s. Um segundo enchimento eleva o total a 22,75 s. Sobram cerca de 35 s até o aviso para deslocamentos, busca e organização. |
 | Petrificação | +6 pontos percentuais/s sob exposição, queda em 16,67 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
-Em linha reta, sem limites de mapa ou combustível, o carro faria 2.272 studs até a abertura e mais 896 nos 28 s seguintes. Com uma parada completa de 18 s, frenagem e retomada, chega à abertura com cerca de 1.648 studs percorridos. Faltam 366 até a loja, cerca de 11,4 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 5 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
+Em linha reta, sem limites de mapa ou combustível, o carro faria cerca de 2.269 studs até a abertura e mais 896 nos 28 s seguintes. Com frenagem firme, 18 s parado e retomada, chega à abertura com cerca de 1.641 studs percorridos. Faltam 373 até a loja, cerca de 11,7 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 5 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
 
 A arrancada de 38 studs/s recupera 6 studs/s contra o carro a 32. Com aceleração de 82 studs/s² e cerca de 9 s de arrancada, o ganho teórico é de 45 studs, suficiente para fechar os cerca de 35 até o apoio. Se não alcançar, a Escultura reduz o ritmo por 1,2 s. Os valores são provisórios.
 

@@ -453,7 +453,7 @@ else
 	input.OnServerEvent:Connect(function(player, requestedThrottle, requestedSteer)
 		if not isDriver(player)
 			or (requestedThrottle ~= -1 and requestedThrottle ~= 0 and requestedThrottle ~= 1)
-			or (requestedSteer ~= -1 and requestedSteer ~= 0 and requestedSteer ~= 1) then
+			or type(requestedSteer) ~= "number" or not (math.abs(requestedSteer) <= 1) then
 			return
 		end
 		local now = workspace:GetServerTimeNow()
@@ -498,6 +498,9 @@ local function simulate(seconds)
 			moving = speed ~= 0
 			refreshControls()
 		end
+	elseif freeStep and seconds > 0 then
+		-- A carroceria ainda pode estar acomodando quando a reserva acaba.
+		freeStep(seconds, 0, 0, 0)
 	elseif moving and not freeStep then
 		local step = math.min(config.VehicleSpeed * seconds, length - distance, fuel / config.FuelPerStud)
 		distance += step

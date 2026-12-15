@@ -102,13 +102,23 @@ Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 - **Veículo** — mantenha o pivô do chassi a 0,55 stud do chão entre os eixos. Os quatro modelos com atributo `Wheel` fornecem as sondas de `FreeDrive`. `DriverSeat` e `PassengerSeat` usam prompts nos attachments `Entry` em execução. `Survival` procura piso livre ao sair ou cair. `Vehicle.Bodywork` contém a carroceria. O servidor usa `FuelFiller`, alinhado à tampa dourada, para o prompt e a validação de distância.
 - **Iluminação** — o atributo `Lighting.ChapterDuskAuthored` preserva a luz autoral durante a partida.
 
+### Direção e suspensão
+
+[FreeDrive](../src/server/FreeDrive.luau) mantém a trajetória no servidor. A cada proposta de deslocamento, lê o piso e o material sob os quatro cubos, verifica as normais e testa o volume do carro com varredura e sobreposição. Só o percurso aceito consome combustível. A Escultura mede a curva e a frenagem nessa trajetória e usa a pose suspensa para alcançar a caçamba e os ocupantes.
+
+[DriveDynamics](../src/server/DriveDynamics.luau) integra direção, velocidade e quatro molas em intervalos de até 1/120 s, sem repetir as sondas nos subpassos. A média das alturas move a carroceria, as diferenças entre eixos e lados a inclinam e a diferença diagonal fica nas rodas. O pivô do veículo carrega bancos, cabine, bocal e encaixes. O retorno ao repouso continua após a parada, inclusive com tanque vazio.
+
+Ajuste `Chapter.Ride` em [CycleConfig](../src/shared/CycleConfig.luau). `CenterGain` regula as correções curtas, `LowLock` e `HighLock` definem a curva por velocidade e `LooseLoss` reduz a aderência em piso solto. `Coast` e `RollingDrag` controlam a desaceleração livre. `SpringRate` e `Damping` regulam a resposta aos impactos. As referências de carga são 1,95° de inclinação longitudinal e 3,35° lateral, limitadas pelo curso disponível. A v01 admite 0,25 stud de compressão e 0,40 de extensão. Eixos e feixes continuam na malha fixa. Preserve a folga dos arcos externos ao ajustar curso e esterçamento.
+
+O cliente interpola `Steer`, o curso esquerdo e direito em X/Y de `FrontTravel` e `RearTravel` e o percurso assinado em `WheelPath` (X central, Y diferencial de curva). O Z dianteiro indica piso solto e o traseiro, impacto. `DriveLoad` transmite velocidade assinada e cargas longitudinal e lateral. A rotação de cada pneu parte de `HubOffset` e do percurso absoluto. O reinício limpa as molas, a direção e os percursos.
+
 ### Cabine articulada
 
 [CabinBody](../src/server/CabinBody.luau) carrega o pacote do criador via `AssetService:LoadAssetAsync(129212631379590)` em execução. Em Edit, mantenha a v01 original. O servidor substitui apenas `Bodywork.PickupBody` após conferir as quatro malhas, o atlas e a escala. Se a carga falhar, a carroceria fixa permanece e o Output informa a falha. Rodas, chassi, vidro, bancos e acessórios permanecem na montagem original.
 
 [CabinAccess](../src/server/CabinAccess.luau) reserva um banco por jogador, consulta o piso de `Survival` e verifica o arco da porta. O servidor controla a raiz, o encaixe via `Seat:Sit` e as interrupções. O personagem continua sujeito a exposição e captura durante a ancoragem. `CabinStart` usa o relógio do servidor. `CabinSide`, `CabinFrom`, `CabinGround` e `CabinExit` descrevem a transição. `CabinSeat` identifica o ocupante para observadores.
 
-[CabinMotion](../src/client/CabinMotion.luau) usa o ciclo de animação de `ChapterWalk` e as medidas de [Cabin](../src/shared/Cabin.luau). Os clientes animam juntas R6, portas e volante localmente. `FreeDrive` publica mudanças do esterçamento aplicado em `Steer`, inclusive em ré. A rotação visual das rodas chega a 28° e a do volante a 34° por lado. `CabinPry` sinaliza o instante da defesa aceita, com o sinal indicando o lado.
+[CabinMotion](../src/client/CabinMotion.luau) usa o ciclo de animação de `ChapterWalk` e as medidas de [Cabin](../src/shared/Cabin.luau). Os clientes animam juntas R6, portas, rodas e volante localmente. O mesmo esterçamento move as rodas dianteiras até 24° e o volante até 34° por lado, inclusive em ré. As mãos usam a mesma pose do aro. `CabinPry` sinaliza o instante da defesa aceita, com o sinal indicando o lado.
 
 ### Combustível do capítulo
 

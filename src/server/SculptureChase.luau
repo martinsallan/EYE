@@ -1,5 +1,6 @@
 -- O chassi é cinemático. Velocidade e curva vêm dos deslocamentos já aceitos
 -- pelo FreeDrive, inclusive depois de uma colisão ou perda do piloto.
+local dynamics = require(script.Parent.DriveDynamics)
 local grip = require(script.Parent.SculptureGrip)
 local up, V = Vector3.yAxis, Vector3.new
 local function flat(p)
@@ -34,7 +35,7 @@ return function(vehicle, config, nav)
 	api.reset()
 	function api.observe(dt)
 		time += dt
-		car = vehicle:GetPivot()
+		car = dynamics.track[vehicle] or vehicle:GetPivot()
 		if previous then
 			local v = (car.Position - previous.Position):Dot(car.LookVector) / dt
 			v = math.clamp(v, -config.VehicleSpeed, config.VehicleSpeed)
@@ -206,12 +207,12 @@ return function(vehicle, config, nav)
 
 	function api.contact(seat, root)
 		if api.committed() then
-			return hands.pose(car, mode, time - since, seat, root, time)
+			return hands.pose(vehicle:GetPivot(), mode, time - since, seat, root, time)
 		end
 		return nil
 	end
 	function api.validate(pose, seat, root)
-		pose.car = car
+		pose.car = vehicle:GetPivot()
 		if not api.committed() then
 			return false
 		end

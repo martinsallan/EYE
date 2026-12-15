@@ -26,14 +26,18 @@ local controls = {
 }
 local pressed = {}
 local driving = false
-local elapsed = 0
+local tune = require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter.Ride
+local stick, elapsed = 0, 0
+local dirty = false
 local seatChanged
 local function down(direction)
 	return if pressed[direction] and next(pressed[direction]) then 1 else 0
 end
 
 local function sendInput()
-	input:FireServer(down("Forward") - down("Reverse"), down("Right") - down("Left"))
+	local digital = down("Right") - down("Left")
+	input:FireServer(down("Forward") - down("Reverse"), if digital ~= 0 then digital else stick)
+	elapsed, dirty = 0, false
 end
 
 local function setDriving(active)
@@ -42,7 +46,19 @@ local function setDriving(active)
 	end
 	driving = active
 	table.clear(pressed)
-	elapsed = 0
+	stick, elapsed, dirty = 0, 1, false
+	if driving then
+		ContextActionService:BindActionAtPriority("ChapterStick", function(_, state, object)
+			local x = if state == Enum.UserInputState.Change or state == Enum.UserInputState.Begin
+				then object.Position.X else 0
+			local amount = math.clamp((math.abs(x)-tune.StickDeadzone)/(1-tune.StickDeadzone),0,1)
+			local value = math.sign(x)*amount*(0.65+0.35*amount)
+			if stick ~= value then stick, dirty = value, true end
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Thumbstick1)
+	else
+		ContextActionService:UnbindAction("ChapterStick")
+	end
 	for _, control in controls do
 		local direction, title, position = control[1], control[2], control[3]
 		local action = "ChapterDrive" .. direction
@@ -51,6 +67,7 @@ local function setDriving(active)
 			ContextActionService:BindActionAtPriority(action, function(_, state, object)
 				local keys = pressed[direction]
 				if keys then
+					dirty = true
 					local key = if object.KeyCode == Enum.KeyCode.Unknown then object.UserInputType else object.KeyCode
 					if state == Enum.UserInputState.Begin then
 						keys[key] = true
@@ -95,14 +112,14 @@ UserInputService.WindowFocusReleased:Connect(function()
 		for _, keys in pressed do
 			table.clear(keys)
 		end
+		stick = 0
 		sendInput()
 	end
 end)
 RunService.Heartbeat:Connect(function(dt)
 	if driving then
 		elapsed += dt
-		if elapsed >= 0.1 then
-			elapsed = 0
+		if elapsed >= 0.15 or (dirty and elapsed >= 1/30) then
 			sendInput()
 		end
 	end

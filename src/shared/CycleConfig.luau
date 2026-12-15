@@ -29,6 +29,17 @@ chapter.ReverseSpeedRatio = 10 / chapter.VehicleSpeed
 chapter.DriveAcceleration = 16
 chapter.DriveBraking = 32
 chapter.DriveTurnPerStud = math.rad(2.75)
+chapter.Ride = table.freeze({
+	SteerRate = 19, CenterRate = 23, ReversalRate = 26,
+	CenterGain = 0.49, LowLock = 1.14, HighLock = 0.91, GripRate = 24, LooseLoss = 0.085,
+	StickDeadzone = 0.13, TireAngle = math.rad(24), RimAngle = math.rad(34),
+	LaunchRate = 10, LaunchPower = 0.22, PowerFalloff = 0.19, Coast = 9, RollingDrag = 0.17, ShiftDelay = 0.12,
+	Compression = 0.25, Extension = 0.40,
+	SpringRate = 16, Damping = 0.74,
+	Pitch = math.rad(1.95), Roll = math.rad(3.35),
+	LateralLoad = 43, GripSag = 0.024,
+	SteerBlend = 32, WheelBlend = 44, CameraBlend = 10,
+})
 chapter.Chase = table.freeze({
 	FirstGap = 50,
 	GapVariation = 3,

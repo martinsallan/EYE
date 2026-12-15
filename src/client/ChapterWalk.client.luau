@@ -256,7 +256,8 @@ local function handleFuel(player, rig, dt)
 	end
 end
 
-local beginCabin, cabinPose, finishCabin = require(script.Parent.CabinMotion)(vehicle, original)
+local ride = require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter.Ride
+local beginCabin, cabinPose, finishCabin = require(script.Parent.CabinMotion)(vehicle, original, ride)
 local nextScan = 0
 RunService.PreSimulation:Connect(function(simulationDelta)
 	local dt = math.min(simulationDelta, 0.10)
