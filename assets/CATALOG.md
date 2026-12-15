@@ -11,7 +11,7 @@ A [cena da viagem](places/viagem-viaduto.rbxl) já contém as montagens. Use os 
 | Estrada e viaduto | [RBXM](road/estrada-do-viaduto.rbxm) | [RemasterRoad](../src/studio/RemasterRoad.luau) |
 | Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
 | Veículo | [GLB](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) e [encaixe](../src/studio/MountChapterVehicle.luau) |
-| Escultura em revisão | [Blender](escultura/escultura-v01.blend) · [GLB](escultura/escultura-v01.glb) | [Conceito fornecido](escultura/conceito.png) |
+| Escultura em revisão | [Blender](escultura/escultura-v02.blend) · [GLB](escultura/escultura-v02.glb) | [Conceito fornecido](escultura/conceito.png) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
 
 ## Escultura
