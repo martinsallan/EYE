@@ -35,7 +35,7 @@ Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode 
 
 ## Backup e restauração
 
-**Cena de referência** · [Viagem até o viaduto](../assets/places/viagem-viaduto.rbxl) · código da etapa 1, na mesma revisão Git que introduziu o RBXL.
+**Cena de referência** · [Escultura v03](../assets/places/escultura-v03.rbxl) · etapa 4, com o código da revisão `2352194`.
 
 Para a etapa 4, se faltar `ReplicatedStorage.Escultura`, importe o [GLB v03](../assets/escultura/escultura-v03.glb) com rig personalizado, escala Stud e textura. Mova o modelo inteiro para esse caminho fora das pastas Rojo. Confira `RootPart.Origin`, 21 ossos, nove malhas articuladas e a [altura visível](../assets/CATALOG.md#escultura). Não deixe outra instância no Workspace.
 

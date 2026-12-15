@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Restaurar a cena](../docs/ARCHITECTURE.md#backup-e-restauração) · [Direção de arte](../docs/ART_DIRECTION.md)
 
-A [cena da viagem](places/viagem-viaduto.rbxl) já contém as montagens. Use os modelos abaixo para reaproveitar peças em uma cópia de trabalho. As medidas estão em studs para R6.
+A [cena da etapa 4](places/escultura-v03.rbxl) já contém as montagens e a Escultura em `ReplicatedStorage`. Use os modelos abaixo para reaproveitar peças em uma cópia de trabalho. As medidas estão em studs para R6.
 
 | Conjunto | Arquivo editável | Fonte ou montagem |
 | --- | --- | --- |
