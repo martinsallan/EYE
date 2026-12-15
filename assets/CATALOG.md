@@ -11,10 +11,15 @@ A [cena da etapa 4](places/escultura-v03.rbxl) já contém as montagens e a Escu
 | Estrada e viaduto | [RBXM](road/estrada-do-viaduto.rbxm) | [RemasterRoad](../src/studio/RemasterRoad.luau) |
 | Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
 | Caminhonete v01 | [GLB de jogo](vehicles/pickup-v01/pickup-game.glb) | [Blender](vehicles/pickup-v01/pickup-game.blend) · [otimização](vehicles/pickup-v01/optimize.py) · [montagem](../src/studio/MountChapterVehicle.luau) |
+| Cabine articulada v01 | [GLB](vehicles/pickup-v01/cabin.glb) · modelo Roblox `129212631379590` | [Blender](vehicles/pickup-v01/cabin.blend) · [separação](vehicles/pickup-v01/cabin.py) · [integração](../docs/ARCHITECTURE.md#cabine-articulada) |
 | Sucata | [GLB anterior](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) |
 | Escultura v02 aprovada | [Blender](escultura/escultura-v02.blend) · [GLB estático](escultura/escultura-v02.glb) | [Conceito fornecido](escultura/conceito.png) |
 | Escultura v03 articulada | [Blender](escultura/escultura-v03.blend) · [GLB com rig](escultura/escultura-v03.glb) | [Oito poses procedurais](escultura/poses-v03.png) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
+
+## Cabine articulada
+
+O Blender parte de `pickup-game.blend`. A frente aponta para +X e o motorista fica em +Y. O GLB contém a carroceria sem portas, duas portas com puxadores e volante. As quatro malhas compartilham o atlas `103638277800592`. Cada unidade equivale a 3,74 studs no jogo. As dobradiças ficam em (0,87, ±1,10, 0,79) e o eixo do volante passa por (0,598, 0,46, 1,582) na fonte. As travessas superiores das janelas são peças nativas criadas por `CabinBody` e estão representadas na prévia do Blender.
 
 ## Escultura
 

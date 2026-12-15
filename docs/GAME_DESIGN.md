@@ -99,9 +99,9 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 | Ação | Controle |
 | --- | --- |
-| Embarcar | Aproxime-se do assento e pressione **E** ou use a ação indicada. |
+| Embarcar | Com o carro parado, aproxime-se da porta livre e pressione **E** ou use a ação indicada. O banco fica reservado durante a subida de 1,78 s. Os dois lados podem ser usados em paralelo. |
 | Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
-| Desembarcar | Use o salto (**Espaço** no teclado). |
+| Desembarcar | Use o salto (**Espaço** no teclado). A descida leva 1,48 s. Em movimento, durante o agarrão da Escultura ou sem espaço para abrir a porta, a saída é imediata. |
 | Pegar, guardar ou retirar | **Q**, **Y** ou toque no comando. Use o encaixe indicado, atrás do carro parado. |
 | Colocar no chão | **Z**, **↓ do direcional** a pé ou toque em **Pôr no chão**. |
 | Religar, encher, extrair ou abastecer | Segure **R**, **LT** ou o botão na tela. Solte para interromper. Também é possível clicar e segurar com o mouse. |

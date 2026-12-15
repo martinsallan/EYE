@@ -102,6 +102,14 @@ Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 - **Veículo** — mantenha o pivô do chassi a 0,55 stud do chão entre os eixos. Os quatro modelos com atributo `Wheel` fornecem as sondas de `FreeDrive`. `DriverSeat` e `PassengerSeat` usam prompts nos attachments `Entry` em execução. `Survival` procura piso livre ao sair ou cair. `Vehicle.Bodywork` contém a carroceria. O servidor usa `FuelFiller`, alinhado à tampa dourada, para o prompt e a validação de distância.
 - **Iluminação** — o atributo `Lighting.ChapterDuskAuthored` preserva a luz autoral durante a partida.
 
+### Cabine articulada
+
+[CabinBody](../src/server/CabinBody.luau) carrega o pacote do criador via `AssetService:LoadAssetAsync(129212631379590)` em execução. Em Edit, mantenha a v01 original. O servidor substitui apenas `Bodywork.PickupBody` após conferir as quatro malhas, o atlas e a escala. Se a carga falhar, a carroceria fixa permanece e o Output informa a falha. Rodas, chassi, vidro, bancos e acessórios permanecem na montagem original.
+
+[CabinAccess](../src/server/CabinAccess.luau) reserva um banco por jogador, consulta o piso de `Survival` e verifica o arco da porta. O servidor controla a raiz, o encaixe via `Seat:Sit` e as interrupções. O personagem continua sujeito a exposição e captura durante a ancoragem. `CabinStart` usa o relógio do servidor. `CabinSide`, `CabinFrom`, `CabinGround` e `CabinExit` descrevem a transição. `CabinSeat` identifica o ocupante para observadores.
+
+[CabinMotion](../src/client/CabinMotion.luau) usa o ciclo de animação de `ChapterWalk` e as medidas de [Cabin](../src/shared/Cabin.luau). Os clientes animam juntas R6, portas e volante localmente. `FreeDrive` publica mudanças do esterçamento aplicado em `Steer`, inclusive em ré. A rotação visual das rodas chega a 28° e a do volante a 34° por lado. `CabinPry` sinaliza o instante da defesa aceita, com o sinal indicando o lado.
+
 ### Combustível do capítulo
 
 - [CycleConfig](../src/shared/CycleConfig.luau) centraliza o tanque e `Chapter.FuelSystem`. `Road` associa o nome do marcador ao saldo inicial. Para um marcador novo também vale o atributo numérico `InitialFuel`. Use identificadores únicos na rede, inclusive para os galões de `Stations[].Cans`.

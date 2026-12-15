@@ -87,25 +87,45 @@ end
 
 -- Mantém a órbita livre e devolve a distância anterior ao desembarcar.
 local function drivingCamera(player, vehicle)
-	local current, offset, minimum, distance
-	return function(character)
+	local current, offset, minimum, distance, focus
+	local blend = 0
+	return function(character, dt)
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local seat = h and h.SeatPart
-		local seated = seat == vehicle.DriverSeat or seat == vehicle.PassengerSeat
-		if current and (current ~= h or not seated) then
+		local start = character and character:GetAttribute("CabinStart")
+		local active = start or seat == vehicle.DriverSeat or seat == vehicle.PassengerSeat
+		local camera = workspace.CurrentCamera
+		if current and (h ~= current or not active and blend < 0.005) then
 			current.CameraOffset = offset
 			player.CameraMinZoomDistance = minimum
-			local maximum = player.CameraMaxZoomDistance
-			player.CameraMaxZoomDistance = distance
-			player.CameraMaxZoomDistance = maximum
-			current = nil
+			current, blend = nil, 0
 		end
-		local camera = workspace.CurrentCamera
-		if seated and not current and camera then
+		if active and not current and camera then
 			current, offset, minimum = h, h.CameraOffset, player.CameraMinZoomDistance
 			distance = math.clamp((camera.Focus.Position-camera.CFrame.Position).Magnitude, minimum, player.CameraMaxZoomDistance)
-			h.CameraOffset = V(-vehicle:GetPivot():PointToObjectSpace(seat.Position).X, 2.85, -1.7)
-			player.CameraMinZoomDistance = math.min(26 * pickup.ratio, player.CameraMaxZoomDistance)
+			focus = h.RootPart and h.RootPart.CFrame*offset
+		end
+		if not current or not h.RootPart then return end
+		local exiting = start and character:GetAttribute("CabinExit")
+		local hold = exiting and workspace:GetServerTimeNow()-start < 0.55
+		local target = if active and (not exiting or hold) then 1 else 0
+		local k = 1-math.exp(-dt*6)
+		blend += (target-blend)*k
+		local root = h.RootPart.CFrame
+		local car = vehicle:GetPivot()
+		local wanted = car:PointToObjectSpace(root*offset):Lerp(V(0,8.12,-2.4),blend)
+		if blend > 0.995 then
+			focus = car*wanted
+		else
+			focus = (focus or root.Position):Lerp(car*wanted,1-math.exp(-dt*10))
+		end
+		h.CameraOffset = root:PointToObjectSpace(focus)
+		local maximum = player.CameraMaxZoomDistance
+		local far = math.min(26*pickup.ratio, maximum)
+		player.CameraMinZoomDistance = minimum+(far-minimum)*blend
+		if target == 0 and distance < far then
+			player.CameraMaxZoomDistance = distance+(far-distance)*blend
+			player.CameraMaxZoomDistance = maximum
 		end
 	end
 end
@@ -124,7 +144,7 @@ return function(vehicle)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
 		local character = player.Character
-		camera(character)
+		camera(character, dt)
 		local state = character and character:GetAttribute("Exposure")
 		local delta = pose.Position - previous.Position
 		if playing then

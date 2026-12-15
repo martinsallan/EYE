@@ -61,26 +61,32 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 	end
 
 	-- Procura chão livre ao lado da porta, inclusive em curvas e rampas.
-	local function exitPose(seat)
+	local function exitPose(seat, character)
 		local side = if seat == vehicle.DriverSeat then -1 else 1
 		local cast = RaycastParams.new()
 		cast.RespectCanCollide = true
 		local box = OverlapParams.new()
 		box.RespectCanCollide = true
+		if character then
+			cast.FilterDescendantsInstances = {character}
+			box.FilterDescendantsInstances = {character}
+		end
 		local frame = vehicle:GetPivot()
-		for _, offset in {Vector3.new(side*7,0,-0.7), Vector3.new(side*7,0,4),
+		for index, offset in {Vector3.new(side*6.05,0,1.52), Vector3.new(side*7,0,-0.7), Vector3.new(side*7,0,4),
 			Vector3.new(-side*7,0,0), Vector3.new(0,0,14), Vector3.new(0,0,-14)} do
 			local hit = workspace:Raycast(frame * offset + Vector3.yAxis*3, -Vector3.yAxis*9, cast)
-			if hit and hit.Normal.Y > 0.65 then
+			if hit and hit.Normal.Y > 0.65 and not hit.Instance.Parent:FindFirstChildOfClass("Humanoid") then
 				local pos = hit.Position + Vector3.yAxis*3
-				local pose = CFrame.lookAt(pos, Vector3.new(frame.X, pos.Y, frame.Z))
+				local inward = -side*frame.RightVector
+				local pose = CFrame.lookAlong(pos, Vector3.new(inward.X, 0, inward.Z))
 				if #workspace:GetPartBoundsInBox(pose, Vector3.new(3,4.6,2), box) == 0 then
-					return pose
+					return pose, index == 1
 				end
 			end
 		end
-		return frame * CFrame.new(side*7, 3, 0)
+		return frame * CFrame.new(0, 11.4, 0), false
 	end
+	api.exitPose = exitPose
 
 	function api.disembark(seat, humanoid)
 		local character = humanoid.Parent
@@ -89,7 +95,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		if player and player.Character == character and not player:GetAttribute("DownCause")
 			and root and not root.Anchored and humanoid.Health > 0 and not humanoid.SeatPart
 			and (root.Position - seat.Position).Magnitude < 6 then
-			place(root, exitPose(seat))
+			place(root, exitPose(seat, character))
 		end
 	end
 
@@ -151,7 +157,9 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		interrupt(player)
 		local seat = detach(character) or (cause == "Reset" and data.lastSeat or nil)
-		data.pose = if seat then exitPose(seat) elseif root and root.Position.Y > workspace.FallenPartsDestroyHeight + 5
+		local side = character and character:GetAttribute("CabinStart") and character:GetAttribute("CabinSide")
+		local door = seat or (side and (if side == -1 then vehicle.DriverSeat else vehicle.PassengerSeat))
+		data.pose = if door then exitPose(door, character) elseif root and root.Position.Y > workspace.FallenPartsDestroyHeight + 5
 			then root.CFrame else data.lastPose or origin * CFrame.new(8,3,0)
 		data.cause = cause
 		data.locked = cause == "Sculpture" and vehicle:GetAttribute("EyeState") == "Acordado"
@@ -177,7 +185,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 	function api.canAct(player)
 		local data = online[player]
 		return data and not data.cause and not holds[player] and not player:GetAttribute("Struggle") and data.avatar == player.Character
-			and body(player) ~= nil and vehicle:GetAttribute("MatchState") ~= "Defeat"
+			and body(player) ~= nil and not player.Character:GetAttribute("CabinStart") and vehicle:GetAttribute("MatchState") ~= "Defeat"
 	end
 
 	local function valid(helper, target)

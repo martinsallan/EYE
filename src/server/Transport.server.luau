@@ -78,7 +78,7 @@ local normalWalkSpeeds = {}
 local carrying = {}
 local throttle, steer = 0, 0
 local inputAt = -math.huge
-local survival, logistics
+local survival, logistics, access
 
 local function canAct(player)
 	return not survival or survival.canAct(player)
@@ -150,7 +150,7 @@ local function updateExposure(seconds)
 			continue
 		end
 
-		local sheltered = not humanoid.SeatPart and insideShelter(root.Position)
+		local sheltered = not character:GetAttribute("CabinStart") and not humanoid.SeatPart and insideShelter(root.Position)
 		local protected = (player:GetAttribute("GraceEnd") or 0) > lastUpdate
 		local exposed = not sheltered and state == "Acordado" and not protected
 		local rate = if exposed then config.PetrificationPerSecond
@@ -208,7 +208,7 @@ local function refreshControls()
 		drive.Enabled = distance < length and fuel > 0 and driverSeat.Occupant ~= nil
 	end
 	for seat, prompt in boardPrompts do
-		prompt.Enabled = matchState ~= "Defeat" and not moving and seat.Occupant == nil
+		prompt.Enabled = matchState ~= "Defeat" and not moving and seat.Occupant == nil and not seat:GetAttribute("Reserved")
 	end
 	if deposit then deposit.Enabled = matchState == "Active" and not moving and next(carrying) ~= nil end
 	for _, pickup in pickups do
@@ -244,15 +244,36 @@ for _, seat in { driverSeat, passengerSeat } do
 			or not root or (root.Position - door.WorldPosition).Magnitude > range then
 			return
 		end
-		seat:Sit(humanoid)
+		if access then
+			if access.begin(seat, humanoid, false) then logistics.interrupt(player) end
+		else
+			seat:Sit(humanoid)
+		end
 	end)
 
 	local previous = seat.Occupant
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		local leaving = previous
 		previous = seat.Occupant
+		if chapter then
+			if leaving and leaving.Parent then leaving.Parent:SetAttribute("CabinSeat", nil) end
+			if previous and previous.Parent then
+				previous.Parent:SetAttribute("CabinSeat", if seat == driverSeat then -1 else 1)
+			end
+		end
 		if survival and leaving and not previous then
-			task.defer(survival.disembark, seat, leaving)
+			local emergency = moving or (vehicle:GetAttribute("GripCount") or 0) > 0
+			local round = vehicle:GetAttribute("Round")
+			task.defer(function()
+				if round ~= vehicle:GetAttribute("Round") or not leaving.RootPart
+					or (leaving.RootPart.Position-seat.Position).Magnitude >= 6 then return end
+				local character = leaving.Parent
+				local player = character and Players:GetPlayerFromCharacter(character)
+				if player then access.cancel(player) end
+				if emergency or moving or not access.begin(seat, leaving, true) then
+					survival.disembark(seat, leaving)
+				end
+			end)
 		end
 		if seat == driverSeat then
 			throttle, steer = 0, 0
@@ -315,6 +336,7 @@ end
 
 if chapter then
 	local function release(player, seat)
+		access.cancel(player)
 		if seat == driverSeat then
 			throttle, steer, inputAt = 0, 0, -math.huge
 			stopVehicle()
@@ -325,6 +347,7 @@ if chapter then
 
 	local function defeat()
 		matchState = "Defeat"
+		access.reset()
 		logistics.cancel()
 		stopVehicle()
 		vehicle:SetAttribute("MatchState", matchState)
@@ -334,6 +357,7 @@ if chapter then
 	local function restart()
 		matchState = "Resetting"
 		vehicle:SetAttribute("MatchState", matchState)
+		access.reset()
 		survival.reset()
 		moving, distance, fuel = false, 0, config.StartingFuel
 		throttle, steer, inputAt = 0, 0, -math.huge
@@ -354,6 +378,11 @@ if chapter then
 			publishFuel()
 		end)
 	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart, insideShelter, logistics.interrupt)
+	access = require(script.Parent.CabinAccess)(vehicle, survival, refreshControls)
+	task.spawn(function()
+		local ok, err = pcall(require(script.Parent.CabinBody), vehicle)
+		if not ok then warn("[THE EYE] Cabine v01 indisponível", err) end
+	end)
 end
 
 local function trackPlayer(player)
@@ -372,6 +401,7 @@ local function trackPlayer(player)
 	end
 	player.CharacterRemoving:Connect(function(character)
 		normalWalkSpeeds[character] = nil
+		if access then access.cancel(player) end
 		releaseFuel(player)
 		refreshControls()
 	end)
@@ -379,6 +409,7 @@ end
 Players.PlayerAdded:Connect(trackPlayer)
 Players.PlayerRemoving:Connect(function(player)
 	if survival then
+		access.cancel(player)
 		survival.leave(player)
 		logistics.leave(player)
 	end
@@ -498,6 +529,7 @@ end
 RunService.Heartbeat:Connect(function(dt)
 	local now = workspace:GetServerTimeNow()
 	if survival then
+		access.step(now, moving)
 		survival.step(now)
 	end
 	if matchState ~= "Active" then

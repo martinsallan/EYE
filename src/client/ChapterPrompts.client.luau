@@ -78,7 +78,7 @@ local function refresh()
 	local avatar = player.Character
 	local humanoid = avatar and avatar:FindFirstChildOfClass("Humanoid")
 	local match = vehicle:GetAttribute("MatchState")
-	gui.Enabled = hud.Visible and not records.Enabled and humanoid ~= nil and not humanoid.SeatPart
+	gui.Enabled = hud.Visible and not records.Enabled and humanoid ~= nil and not humanoid.SeatPart and not avatar:GetAttribute("CabinStart")
 		and not player:GetAttribute("DownCause") and not player:GetAttribute("RescueEnd") and not player:GetAttribute("Struggle")
 		and (match == "Ready" or match == "Active")
 	fuel(gui.Enabled and humanoid and humanoid.RootPart)

@@ -256,9 +256,11 @@ local function handleFuel(player, rig, dt)
 	end
 end
 
+local beginCabin, cabinPose, finishCabin = require(script.Parent.CabinMotion)(vehicle, original)
 local nextScan = 0
 RunService.PreSimulation:Connect(function(simulationDelta)
 	local dt = math.min(simulationDelta, 0.10)
+	beginCabin(dt)
 	nextScan -= dt
 	if nextScan <= 0 then
 		nextScan = 0.30
@@ -275,9 +277,10 @@ RunService.PreSimulation:Connect(function(simulationDelta)
 	for player, rig in rigs do
 		if player.Parent ~= Players or player.Character ~= rig.character then
 			rigs[player] = nil
-		else
+		elseif not cabinPose(player, rig) then
 			updateWalk(rig, dt)
 			handleFuel(player, rig, dt)
 		end
 	end
+	finishCabin()
 end)

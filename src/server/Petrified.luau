@@ -80,7 +80,7 @@ return function(vehicle, config, body, interrupt, releaseFuel, inside)
 			root
 			and not h.Sit
 			and not h.SeatPart
-			and not root.Anchored
+			and (not root.Anchored or root.Parent:GetAttribute("CabinStart"))
 			and not player:GetAttribute("DownCause")
 			and (player:GetAttribute("GraceEnd") or 0) <= now
 			and (player:GetAttribute("GrabGrace") or 0) <= now

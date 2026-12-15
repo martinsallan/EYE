@@ -50,10 +50,13 @@ return function(vehicle, config)
 	local speed = 0
 	local roll = 0
 
-	local function poseWheels(steering)
+	local shown = 0
+	local function poseWheels(steering, dt)
+		if vehicle:GetAttribute("Steer") ~= steering then vehicle:SetAttribute("Steer", steering) end
+		shown = if dt then shown + (steering-shown)*(1-math.exp(-dt*13)) else 0
 		local frame = vehicle:GetPivot()
 		for wheel, rest in wheels do
-			local yaw = if rest.Z < 0 then -steering * math.rad(28) else 0
+			local yaw = if rest.Z < 0 then -shown * math.rad(28) else 0
 			wheel:PivotTo(frame * rest * CFrame.Angles(0, yaw, 0) * CFrame.Angles(roll, 0, 0))
 		end
 	end
@@ -95,6 +98,7 @@ return function(vehicle, config)
 		speed += math.clamp(target - speed, -rate * seconds, rate * seconds)
 		local travel = math.min(math.abs(speed) * seconds, maxDistance)
 		if travel <= 1e-5 and travel < maxDistance then
+			if math.abs(shown) > 0.001 or vehicle:GetAttribute("Steer") ~= 0 then poseWheels(0, seconds) end
 			return 0, speed
 		end
 
@@ -117,7 +121,7 @@ return function(vehicle, config)
 			if clear then
 				vehicle:PivotTo(targetPose)
 				roll = (roll - math.sign(speed) * delta.Magnitude / WHEEL_RADIUS) % (2 * math.pi)
-				poseWheels(steering)
+				poseWheels(steering, seconds)
 				-- O último passo pode arredondar para a posição atual na precisão do mundo.
 				if travel == maxDistance then return maxDistance, speed end
 				return math.min(delta.Magnitude, maxDistance), speed

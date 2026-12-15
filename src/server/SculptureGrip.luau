@@ -86,6 +86,7 @@ return function(vehicle, c, nav)
 			return
 		end
 		lastPress = now
+		player.Character:SetAttribute("CabinPry", if i == 1 then now else -now)
 		hits[i] += 1
 		if hits[i] >= c.Presses then
 			drop(i)

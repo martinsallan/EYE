@@ -26,7 +26,7 @@ local function candidate(p, now, vehicle)
 		return nil
 	end
 	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-	if h and h.Health > 0 and h.RootPart and not h.RootPart.Anchored then
+	if h and h.Health > 0 and h.RootPart and (not h.RootPart.Anchored or p.Character:GetAttribute("CabinStart")) then
 		local seat = h.SeatPart
 		if not seat and not h.Sit then
 			return h.RootPart
