@@ -11,7 +11,14 @@ A [cena da viagem](places/viagem-viaduto.rbxl) já contém as montagens. Use os 
 | Estrada e viaduto | [RBXM](road/estrada-do-viaduto.rbxm) | [RemasterRoad](../src/studio/RemasterRoad.luau) |
 | Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
 | Veículo | [GLB](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) e [encaixe](../src/studio/MountChapterVehicle.luau) |
+| Escultura em revisão | [Blender](escultura/escultura-v01.blend) · [GLB](escultura/escultura-v01.glb) | [Conceito fornecido](escultura/conceito.png) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
+
+## Escultura
+
+Modelo estático para aprovação, fora do place. A altura definida para o jogo substitui a escala ilustrada na prancha. Em escala Stud, a pose mede 21 de altura (4,2 vezes o R6 de 5), 15,34 de largura e 25,65 de comprimento. A origem fica no chão sob o tronco. A frente aponta para +Y no Blender e −Z no GLB.
+
+As nove malhas somam 46.700 triângulos e compartilham uma textura de cor de 2048 × 2048. O relevo fino do material é exclusivo do Blender. Rosto, Cachos e Coroa compartilham o pivô do pescoço. Cada membro tem pivô na raiz e inclui os dedos. Após aprovação, preparar as articulações, o rig e os pesos antes da integração. Conferir a escala das mãos e o alcance nas aberturas do posto.
 
 ## Cenário
 
