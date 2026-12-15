@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Regras aprovadas](#regras-da-viagem) · [Criaturas](#criaturas) · [Ritmo](#ritmo-e-progressão) · [Versão jogável](#como-jogar)
 
-**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 3.
+**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 5.
 
 ## Regras da viagem
 
@@ -95,7 +95,7 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 ## Como jogar
 
-**Primeiro bloco · etapa 3.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
+**Primeiro bloco · etapa 5.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
 
 | Ação | Controle |
 | --- | --- |
@@ -112,12 +112,20 @@ Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. 
 
 Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viaduto, entre na loja pela frente ou pela lateral. A HUD indica **Em abrigo** quando o centro do personagem cruza a soleira. A rua, a marquise, as paradas anteriores e o telhado ficam expostos. O fechamento interrompe a exposição. Depois da abertura, volte ao carro e passe sob o viaduto. O asfalto continua por 96 studs a partir do marco do posto.
 
+### Chegar atrasado de carro
+
+- **Aproximação.** Na primeira abertura com ocupantes, a Escultura procura espaço cerca de 50 studs atrás do carro, com variação de 3 studs e alternativas na via. Depois permanece onde congelou. A câmera continua livre. Observe a distância e a direção no painel, o ruído dos passos e o aviso do bote.
+- **Fuga solo.** No bote de 0,85 s, desvie se houver pista livre. Se ela se apoiar, uma frenagem firme ou uma curva que desloque a traseira pode soltá-la. Retome a aceleração quando perder o contato. Pequenas oscilações se compensam. A Escultura precisa de 2,35 s para se recompor após errar ou soltar.
+- **Agarrão.** Cada mão reduz o limite à frente em 19%. Com duas mãos o carro ainda chega a 19,84 studs/s e com uma chega a 25,92. Após 0,85 s de apoio, ela pode levantar a mão do lado do alvo. A outra precisa continuar firme. O aviso lateral precede 1,15 s de preparação e 0,46 s de avanço. Sair do banco interrompe o ataque e deixa o jogador exposto a pé.
+- **Passageiro.** Pressione duas vezes por mão, com ao menos 0,2 s entre comandos. Use **G / RB** para a direita ou a única mão restante, **H / Y** para a esquerda quando houver duas. No toque ou mouse, use o botão do lado desejado. O número indica quantas pressões faltam. Durante o ataque, solte a mão que sustenta o peso.
+- **Captura.** A vítima cai fora do carro. Se era o piloto, o carro para e o aliado pode assumir. Se era o passageiro, a direção continua livre. O resgate e a recuperação solo aguardam o fechamento. A Escultura fica imóvel enquanto o veículo segue viagem.
+
 ### Enfrentar a Escultura a pé
 
-- **Aproximação.** A primeira abertura procura um ponto livre da estrada a cerca de 126 studs, preferindo o trecho atrás do grupo. O ruído precede a aparição gradual. Depois, a Escultura conserva a posição entre ciclos. A visão alcança 230 studs e a busca próxima usa 44. O interior pode atrair a investigação a até 170. A preferência pelo alvo atual equivale a 18 studs. Perder contato por 2,8 s encerra a reserva e após 5 s a busca volta à estrada.
+- **Aproximação.** Sem ocupantes, a primeira abertura procura um ponto livre da estrada a cerca de 126 studs, preferindo o trecho atrás do grupo. O ruído precede a aparição gradual. Depois, a Escultura conserva a posição entre ciclos. A visão alcança 230 studs e a busca próxima usa 44. O interior pode atrair a investigação a até 170. A preferência pelo alvo atual equivale a 18 studs. Perder contato por 2,8 s encerra a reserva e após 5 s a busca volta à estrada.
 - **Movimento.** Busca a 8 studs/s e perseguição a 17. Entre 45 e 94 studs, se houver corredor livre, ela trava a direção e se comprime por 0,94 s. A arrancada chega a 34,56 studs/s por até 0,98 s. Há 1,22 s de recuperação e ao menos 4,6 s até preparar nova arrancada. Desvie de lado. O contato com o corpo durante a corrida não captura.
 - **Golpe.** Na rua ela prepara a mão a até 14 studs. Na fachada, observa o vão, apoia-se na borda ou procura outra abertura. Afaste-se durante os 1,05 s de preparação. O braço avança em 0,32 s para o ponto escolhido. O alvo precisa continuar ao alcance dos dedos (2,65 studs), com passagem livre. Uma abertura permite tentativas até 4,6 studs para dentro, conforme a geometria.
-- **Captura.** Interrompe o resgate, devolve o galão e incapacita no local. Ocupantes, vítimas de agarrão e jogadores sob proteção de recuperação ou soltura ficam fora da seleção. Só após o fechamento um aliado pode iniciar os 5 s de socorro. Em solo, a segunda chance exige os 5 s e o fim do bloqueio. Uma queda por exposição continua permitindo socorro durante a abertura.
+- **Captura.** Interrompe o resgate, devolve o galão e incapacita no local. Vítimas de agarrão e jogadores sob proteção de recuperação ou soltura ficam fora da seleção. Só após o fechamento um aliado pode iniciar os 5 s de socorro. Em solo, a segunda chance exige os 5 s e o fim do bloqueio. Uma queda por exposição continua permitindo socorro durante a abertura.
 
 ### Defesa no posto
 
@@ -135,21 +143,25 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 
 ### Ritmo provisório do trecho
 
-| Medida | Valor da etapa 4 |
+| Medida | Valor da etapa 5 |
 | --- | --- |
 | Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
 | Ciclo desde a partida | 58 s adormecido, 14 s de aviso e 28 s acordado. Exposição dos 72 aos 100 s. |
 | Combustível | 90 de 110 unidades na saída. Consumo de 0,032 por stud. Restam cerca de 25,5 unidades no posto em linha reta, sem coleta. |
-| Petrificação | +8 pontos percentuais/s sob exposição, queda em 12,5 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
+| Petrificação | +6 pontos percentuais/s sob exposição, queda em 16,67 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
-Sem abrigo nem captura desde a primeira abertura, a queda ocorre aos 84,5 s e a recuperação solo aos 89,5 s. Restam 4,5 s de exposição após a proteção, suficientes para acumular 36%. A próxima abertura permite testar a derrota. A bomba continua cenográfica.
+Em linha reta, sem limites de mapa ou combustível, o carro faria 2.272 studs até a abertura e mais 896 nos 28 s seguintes. Com uma parada completa de 18 s, frenagem e retomada, chega à abertura com cerca de 1.648 studs percorridos. Faltam 366 até a loja, cerca de 11,4 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 5 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
+
+A arrancada de 38 studs/s recupera 6 studs/s contra o carro a 32. Com aceleração de 82 studs/s² e cerca de 9 s de arrancada, o ganho teórico é de 45 studs, suficiente para fechar os cerca de 35 até o apoio. Se não alcançar, a Escultura reduz o ritmo por 1,2 s. Os valores são provisórios.
 
 ## Roteiro de playtest
 
 Use o ciclo real. O botão de teste visual do Studio muda somente a apresentação do Olho. No celular, confira os comandos de toque e a leitura com a tela na horizontal.
 
 **Solo**
+
+- Pare por 18 s antes do aviso. Compare acelerar em linha reta, desviar no bote e frear após o contato. Teste também ré, tanque vazio, desembarque e entrada na loja. Confira se o carro segue livre ao fechar e se a criatura desperta na posição anterior.
 
 - Escute a aproximação na estrada, desvie da arrancada e mude de direção depois que a mão subir. Compare uma janela com o fundo da loja. Confira os apoios na curva e o congelamento durante o golpe. Teste captura, recuperação, nova queda e reinício.
 
@@ -160,6 +172,8 @@ Use o ciclo real. O botão de teste visual do Studio muda somente a apresentaç�
 3. Recomece. Confira câmera, tanque, galões, distância e ciclo parado até acelerar. Reinicie o personagem durante a viagem para testar o consumo da chance.
 
 **Cooperativo**
+
+- Soltem cada mão separadamente e interrompam o golpe lateral. Repitam sem defesa, alternando a vítima. Confiram a direção, a troca de piloto, a saída ou desconexão durante o ataque e o resgate após fechar.
 
 - Atraiam a Escultura por lados diferentes. Comparem a captura de quem leva um galão com a queda por exposição. Tentem socorrer antes e depois do fechamento. Reconectem a vítima após o fechamento e verifiquem a pose vista pelos dois clientes.
 

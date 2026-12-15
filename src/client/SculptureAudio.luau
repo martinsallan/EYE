@@ -26,6 +26,14 @@ return function(root)
 	local split = layer(chest, "Fissura", "impact_explosion_03.mp3", 0.28, 0.82)
 	local tension = layer(chest, "Tensão", "action_get_up.mp3", 0.68, 1)
 	local sounds = { grind, rush, split, tension }
+	local rear = Instance.new("Attachment")
+	rear.Parent = root
+	local clang = layer(rear, "Chapa", "bass.wav", 0.68, 0.82)
+	local scrape = layer(rear, "Arrasto", "action_get_up.mp3", 0.61, 0.3, true)
+	local loose = layer(rear, "Soltura", "switch.wav", 0.47, 0.66)
+	for _, s in { clang, scrape, loose } do
+		table.insert(sounds, s)
+	end
 	local feet = {}
 	for i = 1, 4 do
 		local attach = Instance.new("Attachment")
@@ -56,10 +64,38 @@ return function(root)
 			return
 		end
 		local mode = p.mode
-		local speed = p.speed / 35
+		local speed = p.speed / 38
+		local grip = p.grip or 0
+		if p.car then
+			local lateral = if mode == "Hook" or mode == "Swipe" then p.side * 3.2 else 0
+			rear.WorldPosition = p.car * Vector3.new(lateral, 2.4, 3)
+		end
+		if grip > 0 then
+			scrape.Volume = 0.14 + 0.1 * grip
+			scrape.PlaybackSpeed = 0.36 + speed * 0.36
+			if not scrape.IsPlaying then
+				scrape:Play()
+			end
+		elseif scrape.IsPlaying then
+			scrape:Stop()
+		end
+		if p ~= last and grip > (last.grip or 0) then
+			clang:Play()
+			if distance < 65 then
+				for i = 1, 2 do
+					if grip == 1 and (i == 1) ~= p.right then
+						continue
+					end
+					feet[i].at.WorldPosition = p.feet[i] * Vector3.new(0, -0.66, -2.65)
+					feet[i].dust:Emit(3)
+				end
+			end
+		elseif grip < (last.grip or 0) then
+			loose:Play()
+		end
 		grind.PlaybackSpeed = 0.23 + speed * 0.42
 		grind.Volume = 0.28 + speed * 0.6
-		rush.Volume = speed * speed * 0.92
+		rush.Volume = speed * speed * (if p.car then 0.52 else 0.92)
 		rush.PlaybackSpeed = 0.32 + speed * 0.54
 		if not grind.IsPlaying then
 			grind:Play()
@@ -68,7 +104,13 @@ return function(root)
 			rush:Play()
 		end
 		if mode ~= last.mode or p == last then
-			if mode == "Windup" or mode == "Brace" or mode == "Climb" then
+			if mode == "Reach" or mode == "Hook" then
+				tension.PlaybackSpeed = if mode == "Reach" then 0.48 else 0.92
+				tension:Play()
+			elseif mode == "Gallop" or mode == "Swipe" then
+				split.PlaybackSpeed = if mode == "Gallop" then 0.42 else 0.69
+				split:Play()
+			elseif mode == "Windup" or mode == "Brace" or mode == "Climb" then
 				tension.PlaybackSpeed = if mode == "Brace" then 0.46 else 0.71
 				tension:Play()
 			elseif mode == "Rush" or mode == "Catch" or mode == "Wake" or mode == "Strike" then

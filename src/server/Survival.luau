@@ -187,6 +187,8 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 		if action == "Restart" and vehicle:GetAttribute("MatchState") == "Defeat" then
 			restart()
+		elseif action == "Pry" and active and api.canAct(player) then
+			sculpture.pry(player, target)
 		elseif action == "Defend" and active and not data.cause then
 			defense.action(player, api.canAct(player))
 		elseif action == "Cancel" then

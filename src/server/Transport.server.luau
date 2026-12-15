@@ -149,7 +149,7 @@ local function updateExposure(seconds)
 			continue
 		end
 
-		local sheltered = insideShelter(root.Position)
+		local sheltered = not humanoid.SeatPart and insideShelter(root.Position)
 		local protected = (player:GetAttribute("GraceEnd") or 0) > lastUpdate
 		local exposed = not sheltered and state == "Acordado" and not protected
 		local rate = if exposed then config.PetrificationPerSecond

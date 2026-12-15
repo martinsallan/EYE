@@ -30,17 +30,14 @@ local function survey(interior, cast)
 				continue
 			end
 			local roof = workspace:Raycast(center + out * (edge - 0.45) + up * 18, -up * 12, cast)
-			table.insert(
-				site.ports,
-				{
-					at = at,
-					out = out,
-					stand = ground.Position,
-					window = window,
-					width = width,
-					ledge = if roof then roof.Position + out * 3.4 + up * 1.9 else nil,
-				}
-			)
+			table.insert(site.ports, {
+				at = at,
+				out = out,
+				stand = ground.Position,
+				window = window,
+				width = width,
+				ledge = if roof then roof.Position + out * 3.4 + up * 1.9 else nil,
+			})
 			break
 		end
 	end
@@ -120,15 +117,16 @@ return function(vehicle)
 			return true
 		end
 		local dir = d.Unit
+		local segments = math.ceil(d.Magnitude / 12)
+		local step = d / segments
 		local p = a
-		for _ = 1, math.ceil(d.Magnitude / 24) do
-			local step = dir * math.min(24, flat(b - p).Magnitude)
+		for _ = 1, segments do
 			local q = nav.floor(p + step)
 			if not q or math.abs(q.Y - p.Y) > math.min(2.6, step.Magnitude * 0.48 + 0.5) then
 				return false
 			end
-			local frame = CFrame.lookAlong(p + up * 11, dir)
-			if workspace:Blockcast(frame, V(15.8, 18, 0.5), q - p + dir * 7.9, cast) then
+			local frame = CFrame.lookAlong(p + up * 11.45, dir)
+			if workspace:Blockcast(frame, V(15.8, 19, 0.5), q - p + (q - p).Unit * 7.9, cast) then
 				return false
 			end
 			p = q
@@ -206,16 +204,35 @@ return function(vehicle)
 		end
 		return if best then nav.waypoint(pos, best, nil, 1) else nil
 	end
-	function nav.origin(at)
+	function nav.origin(at, car, gap)
+		if car then
+			local forward = flat(car.LookVector).Unit
+			for _, extra in { 0, 4, -4, 10 } do
+				local spot = at - forward * (gap + extra)
+				local base = nav.floor(spot)
+				if
+					base
+					and nav.corridor(base - forward * 10, base + forward * 6)
+					and nav.corridor(base, at - forward * 15)
+				then
+					return base
+				end
+			end
+		end
 		-- Ordenar por custo antes da física evita sondar cada segmento da viagem.
 		local choices = {}
 		for i, p in road do
 			local distance = (p.Position - at).Magnitude
-			if distance <= 96 then
+			if distance <= (if car then gap - 8 else 96) then
 				continue
 			end
 			local tangent = road[math.min(#road, i + 1)].Position - road[math.max(1, i - 1)].Position
-			local score = math.abs(distance - 126) + (if tangent:Dot(p.Position - at) > 0 then 25 else 0)
+			local heading = if car then car.LookVector else tangent
+			local score = math.abs(distance - (if car then gap else 126))
+				+ (if heading:Dot(p.Position - at) > 0 then 65 else 0)
+			if car then
+				tangent = at - p.Position
+			end
 			table.insert(choices, { p = p.Position, dir = flat(tangent), score = score })
 		end
 		table.sort(choices, function(a, b)

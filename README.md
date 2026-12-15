@@ -4,9 +4,11 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 ## Estado e próximos passos
 
-**Primeiro bloco · etapa 4 implementada.** A [Escultura v03](assets/CATALOG.md#escultura) desperta com o Olho, persegue a pé, investiga fachadas e alcança as aberturas. O resgate de quem ela captura fica bloqueado até o fechamento. A loja protege da exposição e os Petrificados ainda podem arrastar sobreviventes para fora. Use G, RB ou o botão de defesa contra os Petrificados.
+**Primeiro bloco · etapa 5 implementada.** A mesma [Escultura v03](assets/CATALOG.md#escultura) persegue a pé e de carro, agarra a traseira e tenta capturar um ocupante pela lateral. O piloto pode desviar ou frear. O passageiro pode [soltar as mãos](docs/GAME_DESIGN.md#chegar-atrasado-de-carro). O fechamento libera o carro e permite resgatar as vítimas.
 
-**Validação pendente da etapa 4.** Conferir [encontro, esquiva e resgate](docs/GAME_DESIGN.md#roteiro-de-playtest) em solo e em dupla. Avaliar os apoios, o aviso sonoro e a leitura do rosto pela janela. A cena precisa de `ReplicatedStorage.Escultura` conforme o [guia de restauração](docs/ARCHITECTURE.md#backup-e-restauração). Perseguição de veículos e ataques aos ocupantes continuam fora da entrega.
+**Validação pendente da etapa 5.** Comparar a chegada direta com uma parada de 18 s antes do aviso. Conferir os avisos na câmera livre, a fuga solo, a defesa em dupla, a troca de piloto, o desembarque, o congelamento em contato e o reinício. O [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest) inclui a chegada à loja e o resgate.
+
+**Validação pendente da etapa 4.** Conferir [encontro, esquiva e resgate](docs/GAME_DESIGN.md#roteiro-de-playtest) em solo e em dupla. Avaliar os apoios, o aviso sonoro e a leitura do rosto pela janela. A cena precisa de `ReplicatedStorage.Escultura` conforme o [guia de restauração](docs/ARCHITECTURE.md#backup-e-restauração).
 
 **Validação pendente da etapa 3.** Conferir antecipação e peso da investida, curvas do arrasto pelas duas portas, fuga solo, libertação em dupla e reinício. A HUD e o ritmo são provisórios.
 
@@ -19,8 +21,8 @@ O bloco termina quando o grupo consegue chegar ao posto, sobreviver a uma abertu
 | 1 | **Chegar e se abrigar · implementada.** Explorar a loja e seguir sob o viaduto. | Dirigir com o Olho aberto, cruzar as duas soleiras e comparar a recuperação na loja com a exposição na rua e no carro. |
 | 2 | **Sobreviver à exposição · implementada.** Completar a petrificação individual, a incapacitação, o resgate, a segunda chance solo e o reinício. | Testar o resgate em dupla, a derrota coletiva e as duas incapacitações consecutivas no solo. |
 | 3 | **Defender-se no posto · implementada.** Seis habitantes, quatro poses, sorteio e duas saídas de arrasto. | Desviar, empurrar, escapar sozinho e libertar um aliado. Ao fechar o Olho, a criatura congela e solta a vítima. |
-| 4 | **Enfrentar a Escultura a pé.** Testar sua aproximação, perseguição, captura e alcance pela janela. | Do interior, reconhecer onde há risco. Um aliado capturado pela Escultura pode ser recuperado após o fechamento. |
-| 5 | **Chegar atrasado de carro.** Integrar a perseguição na aproximação ao viaduto, com manobras solo e ajuda do passageiro. | Uma condução habilidosa permite alcançar o posto. O passageiro consegue intervir enquanto o motorista mantém o controle. |
+| 4 | **Enfrentar a Escultura a pé · implementada.** Testar sua aproximação, perseguição, captura e alcance pela janela. | Do interior, reconhecer onde há risco. Um aliado capturado pela Escultura pode ser recuperado após o fechamento. |
+| 5 | **Chegar atrasado de carro · implementada.** Integrar a perseguição na aproximação ao viaduto, com manobras solo e ajuda do passageiro. | Uma condução habilidosa permite alcançar o posto. O passageiro consegue intervir enquanto o motorista mantém o controle. |
 | 6 | **Reabastecer e partir.** Completar o percurso do galão reutilizável entre fonte, carro e armazenamento. Testar a bomba do posto e a extração em um veículo abandonado. | Repor a reserva e retomar a estrada sem reiniciar. Ajustar ritmo, exposição e consumo pela viagem medida. |
 
 ### Quando expandir

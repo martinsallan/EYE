@@ -100,6 +100,7 @@ return function(vehicle)
 	local cans = {}
 	local player = Players.LocalPlayer
 	local exposure, active
+	local load, jolt = 0, 0
 	local transfers = vehicle:GetAttribute("Transfers") or 0
 	RunService.PreRender:Connect(function(dt)
 		local pose = vehicle:GetPivot()
@@ -132,7 +133,11 @@ return function(vehicle)
 		end
 		previous, exposure, transfers, active = pose, state, count, playing
 		if trim then
-			trim(pose, phase, turn, math.sin(transfer*math.pi))
+			local grip = vehicle:GetAttribute("GripCount") or 0
+			if playing and grip ~= load then jolt = 0.065 * (grip-load) end
+			load = grip
+			jolt = if playing then jolt * math.exp(-dt*9) else 0
+			trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, math.sin(transfer*math.pi))
 		end
 
 		for _, carrier in Players:GetPlayers() do

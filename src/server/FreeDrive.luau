@@ -88,6 +88,9 @@ return function(vehicle, config)
 	local function step(seconds, throttle, steering, maxDistance)
 		seconds = math.min(seconds, 0.1)
 		local target = throttle * config.VehicleSpeed * (if throttle < 0 then config.ReverseSpeedRatio else 1)
+		if target > 0 and vehicle:GetAttribute("EyeState") == "Acordado" then
+			target *= 1 - (vehicle:GetAttribute("GripCount") or 0) * config.Chase.GripDrag
+		end
 		local accelerating = math.abs(target) > math.abs(speed) and target * speed >= 0
 		local rate = if accelerating then config.DriveAcceleration else config.DriveBraking
 		speed += math.clamp(target - speed, -rate * seconds, rate * seconds)

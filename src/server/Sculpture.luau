@@ -14,7 +14,7 @@ end
 local function facing(p, d)
 	return CFrame.lookAlong(p, d)
 end
-local function candidate(p, now)
+local function candidate(p, now, vehicle)
 	if
 		not p
 		or p.Parent ~= Players
@@ -26,14 +26,26 @@ local function candidate(p, now)
 		return nil
 	end
 	local h = p.Character and p.Character:FindFirstChildOfClass("Humanoid")
-	if h and h.Health > 0 and not h.Sit and not h.SeatPart and h.RootPart and not h.RootPart.Anchored then
-		return h.RootPart
+	if h and h.Health > 0 and h.RootPart and not h.RootPart.Anchored then
+		local seat = h.SeatPart
+		if not seat and not h.Sit then
+			return h.RootPart
+		elseif
+			vehicle
+			and (seat == vehicle.DriverSeat or seat == vehicle.PassengerSeat)
+			and seat.Occupant == h
+			and (seat.Position - h.RootPart.Position).Magnitude < 4
+		then
+			return h.RootPart, seat
+		end
 	end
-	return nil
+	return nil, nil
 end
 
 return function(vehicle, config, incapacitate)
 	local nav = route(vehicle)
+	local chase = require(script.Parent.SculptureChase)(vehicle, config, nav)
+	local seat, roadMode
 	local remote = Instance.new("RemoteEvent")
 	remote.Name = "SculpturePose"
 	local sample, awake, frame, walk
@@ -55,6 +67,8 @@ return function(vehicle, config, incapacitate)
 		mode, since = name, clock
 	end
 	function api.reset()
+		chase.reset()
+		seat, roadMode = nil, false
 		frame, walk, sample, awake = nil, nil, nil, false
 		target, known, site, port, arm, way, dash = nil, nil, nil, nil, nil, nil, nil
 		elapsed, speed, clock = 0, 0, 0
@@ -82,24 +96,35 @@ return function(vehicle, config, incapacitate)
 	end
 	local function detect(now)
 		nav.refresh()
-		local best, cost, where, inside = nil, math.huge, nil, nil
+		local best, cost, where, inside, riding = nil, math.huge, nil, nil, nil
 		for _, player in Players:GetPlayers() do
-			local root = candidate(player, now)
+			local root, passenger = candidate(player, now, vehicle)
 			if not root then
 				continue
 			end
 			local pos = root.Position
 			local distance = (pos - frame.Position).Magnitude
-			local house = nav.site(pos)
+			local house = not passenger and nav.site(pos) or nil
 			local visible = distance < 230 and nav.clear(frame * V(0, 13, -2), pos, 0.18)
-			local audible = distance < 44 or (house and distance < 170)
-			local score = distance + (if house then 12 else 0) - (if player == target then 18 else 0)
+			local motion = if passenger
+				then math.abs(chase.velocity)
+				else math.min(16, root.AssemblyLinearVelocity.Magnitude)
+			local audible = distance < 44 + motion * (if passenger then 7 else 0.8) or (house and distance < 170)
+			local score = distance
+				+ (if house then 12 else 0)
+				- (if player == target then 18 else 0)
+				+ (if visible then 0 else 16)
+				- motion * 0.45
+			if not passenger and visible and distance < 14 then
+				score -= 14
+			end
 			if (visible or audible) and score < cost then
-				best, cost, where, inside = player, score, pos, house
+				best, cost, where, inside, riding = player, score, pos, house, passenger
 			end
 		end
 		if best then
-			local changed = best ~= target or site ~= inside
+			local changed = best ~= target or site ~= inside or seat ~= riding
+			seat = riding
 			target, known, site, seen = best, where, inside, clock
 			if changed then
 				port, way = nil, nil
@@ -115,8 +140,8 @@ return function(vehicle, config, incapacitate)
 					end
 				end
 			end
-		elseif not candidate(target, now) or clock - seen > 2.8 then
-			target, site, port = nil, nil, nil
+		elseif not candidate(target, now, vehicle) or clock - seen > 2.8 then
+			target, site, port, seat = nil, nil, nil, nil
 			if clock - seen > 5 and known then
 				known, way = nil, nil
 				nextPlan = 0
@@ -241,7 +266,16 @@ return function(vehicle, config, incapacitate)
 		local pos = frame.Position
 		local forward = frame.LookVector
 		local desired, heading = 0, forward
-		local busy = arm or mode == "Brace" or mode == "Rush" or mode == "Recover"
+		chase.observe(dt)
+		local other = chase.retarget(seat)
+		if other and other.Occupant then
+			local player = Players:GetPlayerFromCharacter(other.Occupant.Parent)
+			local _, occupied = candidate(player, now, vehicle)
+			if occupied == other then
+				target, seat, seen = player, other, clock
+			end
+		end
+		local busy = arm or mode == "Brace" or mode == "Rush" or mode == "Recover" or chase.committed()
 		if clock >= nextThink then
 			if not busy then
 				detect(now)
@@ -250,9 +284,35 @@ return function(vehicle, config, incapacitate)
 			end
 			nextThink = clock + 0.18
 		end
-		local root = candidate(target, now)
+		local root, actualSeat = candidate(target, now, vehicle)
+		if seat ~= actualSeat then
+			root = nil
+			nextThink = 0
+		end
+		local riding = seat and root and clock - seen < 0.4
+		if chase.committed() then
+			riding = seat and root
+			if riding then
+				known, seen = root.Position, clock
+			end
+		end
 		local aim = known or pos + forward * 36 + up * 6
-		if mode == "Wake" and age < 0.85 then
+		if roadMode and not riding then
+			chase.leave()
+			roadMode = false
+			way, nextPlan = nil, 0
+			enter("Recover")
+			age = 0
+		end
+		if riding and (roadMode or not busy) then
+			roadMode = true
+			local nextMode
+			nextMode, desired, heading = chase.plan(frame, speed, seat, dt)
+			if mode ~= nextMode then
+				enter(nextMode)
+			end
+			aim = root.Position + up
+		elseif mode == "Wake" and age < 0.85 then
 			desired = 0
 		elseif mode == "Brace" then
 			if age >= 0.94 then
@@ -395,12 +455,11 @@ return function(vehicle, config, incapacitate)
 				enter("Search")
 			end
 			-- Busca pelo eixo da via quando o grupo se afastou entre ciclos.
-			-- O carro nunca entra nesta seleção.
 			if clock >= nextPlan then
 				way = nil
 				local nearest, sound = math.huge, nil
 				for _, p in Players:GetPlayers() do
-					local r = candidate(p, now)
+					local r = candidate(p, now, vehicle)
 					if r and (r.Position - pos).Magnitude < nearest then
 						nearest = (r.Position - pos).Magnitude
 						sound = r.Position
@@ -413,7 +472,7 @@ return function(vehicle, config, incapacitate)
 			end
 			if way and flat(way - pos).Magnitude > 2 then
 				heading = direction(way - pos, forward)
-				desired = 8 * math.max(0, forward:Dot(heading))
+				desired = (if math.abs(chase.velocity) > 5 then 24 else 8) * math.max(0, forward:Dot(heading))
 			end
 			aim = pos + forward * 25 + up * 5 + frame.RightVector * math.sin(clock) * 19
 		end
@@ -421,7 +480,11 @@ return function(vehicle, config, incapacitate)
 		local turn = math.atan2(-frame.RightVector:Dot(heading), forward:Dot(heading))
 		local cap = dt * (if speed > 12 then 1.32 else 2.05)
 		local rotated = frame * R(0, math.clamp(turn, -cap, cap), 0)
-		local accel = if mode == "Rush" then 104 elseif desired < speed then 52 else 21
+		local accel = if roadMode
+			then config.Chase.Acceleration
+			elseif mode == "Rush" then 104
+			elseif desired < speed then 52
+			else 21
 		speed += math.clamp(desired - speed, -dt * accel, dt * accel)
 		local new = pos
 		if speed > 0.01 then
@@ -432,6 +495,9 @@ return function(vehicle, config, incapacitate)
 				stalled = 0
 			else
 				speed = 0
+				if roadMode then
+					chase.blocked()
+				end
 				stalled += dt
 				nextPlan = math.min(nextPlan, clock + 0.15)
 			end
@@ -446,7 +512,21 @@ return function(vehicle, config, incapacitate)
 			end
 		end
 		frame = C(new) * rotated.Rotation
-		local pose = walk(frame, speed, mode, clock - since, aim, arm, dt)
+		local contact = if roadMode then chase.contact(seat, root) else nil
+		local pose = walk(frame, speed, mode, clock - since, aim, arm, dt, contact)
+		if roadMode and chase.validate(pose, seat, root) then
+			local valid, occupied = candidate(target, now, vehicle)
+			if valid == root and occupied == seat then
+				incapacitate(target, "Sculpture")
+				pose.mode = "Catch"
+			end
+		end
+		if roadMode then
+			pose.first = not sample
+			pose.grip = vehicle:GetAttribute("GripCount")
+			pose.right = vehicle:GetAttribute("GripRight") > 0
+			pose.side = if seat == vehicle.DriverSeat then -1 else 1
+		end
 		if arm and (arm.extend > 0 or arm.prep >= 1) then
 			local tip = safeArm(pose)
 			if not tip then
@@ -475,6 +555,10 @@ return function(vehicle, config, incapacitate)
 		if not open then
 			if awake then
 				awake = false
+				chase.reset()
+				seat, roadMode = nil, false
+				known, target, way, site, port = nil, nil, nil, nil, nil
+				nextPlan = 0
 				remote:FireAllClients(sample, false)
 			end
 			return
@@ -484,13 +568,17 @@ return function(vehicle, config, incapacitate)
 				nav.refresh()
 				local at = vehicle:GetPivot().Position
 				for _, p in Players:GetPlayers() do
-					local root = candidate(p, now)
+					local root, occupied = candidate(p, now, vehicle)
 					if root then
 						at = root.Position
-						break
+						if occupied then
+							seat = occupied
+							at = vehicle:GetPivot().Position
+							break
+						end
 					end
 				end
-				local start = nav.origin(at)
+				local start = nav.origin(at, if seat then vehicle:GetPivot() else nil, chase.firstGap())
 				if not start then
 					return
 				end
@@ -499,16 +587,20 @@ return function(vehicle, config, incapacitate)
 			elseif arm then
 				arm.retract = arm.extend
 				enter("Recover")
+			elseif sample and sample.car then
+				enter("Recover")
 			else
 				enter("Wake")
 			end
 			speed, elapsed, nextThink, awake = 0, 0, 0, true
 		end
 		elapsed += dt
-		if elapsed >= 1 / 18 then
-			update(now, math.min(0.1, elapsed))
+		local distant = known and (known - frame.Position).Magnitude > 135 and not arm
+		if elapsed >= (if distant then 1 / 9 else 1 / 18) then
+			update(now, math.min(0.15, elapsed))
 			elapsed = 0
 		end
 	end
+	api.pry = chase.pry
 	return api
 end

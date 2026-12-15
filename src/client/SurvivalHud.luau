@@ -12,6 +12,7 @@ end
 
 return function(gui, hud, vehicle, config, records)
 	local remote = vehicle:WaitForChild("SurvivalAction")
+	local chase = require(script.Parent.ChaseHud).attach(gui, hud, vehicle, remote)
 	local candidate, holding, pressed, started, acknowledged, finished
 	local defend = ui.button(gui, "Defend", "")
 	defend.AnchorPoint = Vector2.new(1, 0.5)
@@ -149,6 +150,7 @@ return function(gui, hud, vehicle, config, records)
 	return function(match, now, seat)
 		defend.Visible = false
 		local down = player:GetAttribute("DownCause")
+		local inChase = chase(if match == "Active" and not down and not records.Enabled then seat else nil)
 		local watchId = player:GetAttribute("Watching")
 		local other = watchId and Players:GetPlayerByUserId(watchId)
 		cameraTarget(if down and match == "Active" then other else nil)
@@ -196,7 +198,7 @@ return function(gui, hud, vehicle, config, records)
 			hud.cue.TextColor3 = ui.mint
 			hud.exposure.Text = "PROTEGIDO"
 		end
-		if not root or records.Enabled then
+		if not root or records.Enabled or inChase then
 			action.Visible = false
 			return
 		end
