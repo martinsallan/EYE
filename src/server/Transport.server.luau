@@ -22,7 +22,7 @@ if chapterScene and not chapter then
 end
 local vehicle = scene.Vehicle
 vehicle.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
-if identity and not vehicle:GetAttribute("PickupV01") then
+if identity and vehicle:GetAttribute("PickupScale") ~= require(ReplicatedStorage.TheEyeShared.PickupGeometry).ratio then
 	identity.mountPickup(vehicle)
 end
 local driverSeat = vehicle.DriverSeat
@@ -229,7 +229,7 @@ for _, seat in { driverSeat, passengerSeat } do
 	local label = if seat == driverSeat then "Piloto" else "Passageiro"
 	local door = Instance.new("Attachment")
 	door.Name = "Entry"
-	door.Position = if chapter then Vector3.new(if seat == driverSeat then -2.8 else 2.8, -0.6, 0) else Vector3.zero
+	door.Position = if chapter then Vector3.new(if seat == driverSeat then -2.1 else 2.1, -0.6, 0) else Vector3.zero
 	door.Parent = seat
 	local range = if chapter then 5.5 else BOARD_DISTANCE
 	local board = createPrompt(door, "Board", label, Enum.KeyCode.E, range)

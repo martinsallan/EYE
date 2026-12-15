@@ -1,3 +1,4 @@
+local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 -- Montagem em Edit a partir do pacote aprovado. A cena guarda o resultado.
 local storage = game:GetService("ServerStorage")
 local parts = require(game.ReplicatedStorage.TheEyeShared.WorkshopParts)
@@ -6,7 +7,7 @@ local scale = 4.4
 local steel = Color3.fromHex("443C3B")
 local brass = Color3.fromHex("E4AE56")
 
-local function mountPickup(vehicle)
+local function assemble(vehicle)
 	local source = storage:FindFirstChild("EyePickupV01")
 	assert(source, "Importe o modelo 107528246548424 em ServerStorage.EyePickupV01")
 	assert(not storage:FindFirstChild("SalvageBody") and vehicle.Bodywork:FindFirstChild("FuelFiller", true))
@@ -61,27 +62,48 @@ local function mountPickup(vehicle)
 	filler.Name = "FuelFiller"
 	filler.Position = V(-0.12, 0, 0)
 	filler.Parent = cap
-	for _, mount in require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter.FuelSystem.Slots do
-		part("RackBracket", mount * F(0, -0.37, -0.38), V(0.88, 0.82, 0.49), steel)
+	for _ in pickup.slots do
+		part("RackBracket", F(), V(0.88, 0.82, 0.49), steel)
 	end
 
 	local old = vehicle.Bodywork
 	old.WorldPivot = frame
 	old.Name, old.Parent = "SalvageBody", storage
+	body.Parent = vehicle
+	vehicle:SetAttribute("PickupV01", true)
+end
+
+local function mountPickup(vehicle)
+	if not vehicle:GetAttribute("PickupV01") then
+		assemble(vehicle)
+	end
+	local frame, body = vehicle:GetPivot(), vehicle.Bodywork
+	local ratio = pickup.ratio
+	body:ScaleTo(ratio)
+	body:PivotTo(frame * F(0, pickup.height(0), 0))
+	local index = 0
+	for _, bracket in body:GetChildren() do
+		if bracket.Name == "RackBracket" then
+			index += 1
+			bracket.Size = V(0.88, 0.82, 0.49)
+			bracket.CFrame = frame * pickup.slots[index] * F(0, -0.37, -0.38)
+		end
+	end
 	local chassis = vehicle.Chassis
-	chassis.Size = V(9.86, 3.65, 24.5)
-	chassis.PivotOffset = F(0, -1.78, 0)
+	chassis.Size = V(9.86, 3.65, 24.5) * ratio
+	chassis.PivotOffset = F(0, -pickup.height(1.78), 0)
 	chassis.CFrame = frame * chassis.PivotOffset:Inverse()
 	for i, seat in {vehicle.DriverSeat, vehicle.PassengerSeat} do
 		local weld = seat.WeldConstraint
 		weld.Part1 = nil
 		seat.Size = V(2, 0.32, 1.84)
 		seat.CanCollide, seat.CanTouch = false, false
-		seat.CFrame = frame * F(if i == 1 then -2.06 else 2.06, 4.73, -0.82)
+		-- Espaço para dois torsos R6 e folga sob o teto.
+		local x = math.max(2.02, 2.06 * ratio)
+		seat.CFrame = frame * F(if i == 1 then -x else x, pickup.height(4.73) - 0.15, -0.82 * ratio)
 		weld.Part1 = seat
 	end
-	body.Parent = vehicle
-	vehicle:SetAttribute("PickupV01", true)
+	vehicle:SetAttribute("PickupScale", ratio)
 end
 
 return { mountPickup = mountPickup }

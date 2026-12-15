@@ -1,3 +1,4 @@
+local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local SoundService = game:GetService("SoundService")
@@ -46,7 +47,7 @@ local function audio()
 end
 
 local function fittings(vehicle)
-	local group, part = parts.assembly("PickupTrim", vehicle:GetPivot())
+	local group, part = parts.assembly("PickupTrim", F())
 	local function lens(name, x, y, z, diameter, color)
 		return part(name, F(x, y, z)*R(0, math.pi/2, 0), V(0.045, diameter, diameter), color, cylinder, Enum.Material.Neon)
 	end
@@ -69,14 +70,17 @@ local function fittings(vehicle)
 	local needle = part("Needle", F(), V(0.04, 0.22, 0.04), ivory)
 	local crank = part("Crank", F(), V(0.38, 0.07, 0.07), brass)
 	part("Bearing", F(-2.05, 3.21, 12.64)*R(0, math.pi/2, 0), V(0.33, 0.52, 0.52), iron, cylinder)
+	group:ScaleTo(pickup.ratio)
+	group:PivotTo(vehicle:GetPivot() * F(0, pickup.height(0), 0))
 	group.Parent = workspace
 	return function(pose, phase, turn, transfer)
-		if group:GetPivot() ~= pose then
-			group:PivotTo(pose)
+		local origin = pose * F(0, pickup.height(0), 0)
+		if group:GetPivot() ~= origin then
+			group:PivotTo(origin)
 		end
-		crank.CFrame = pose*F(-2.05, 3.21, 12.84)*R(0, 0, phase)
-		needle.CFrame = pose*dial*R(0, 0, turn)*F(0, 0.09, 0.12)
-		latch.CFrame = pose*F(1.32, 5.13, 12.84)*R(0, 0, transfer*1.5)
+		crank.CFrame = pose*pickup.pose(F(-2.05, 3.21, 12.84))*R(0, 0, phase)
+		needle.CFrame = pose*pickup.pose(dial*R(0, 0, turn)*F(0, 0.09, 0.12))
+		latch.CFrame = pose*pickup.pose(F(1.32, 5.13, 12.84))*R(0, 0, transfer*1.5)
 		latch.Material = if transfer > 0 then Enum.Material.Neon else Enum.Material.Metal
 	end
 end
@@ -100,8 +104,8 @@ local function drivingCamera(player, vehicle)
 		if seated and not current and camera then
 			current, offset, minimum = h, h.CameraOffset, player.CameraMinZoomDistance
 			distance = math.clamp((camera.Focus.Position-camera.CFrame.Position).Magnitude, minimum, player.CameraMaxZoomDistance)
-			h.CameraOffset = V(-vehicle:GetPivot():PointToObjectSpace(seat.Position).X, 3.55, -2)
-			player.CameraMinZoomDistance = math.min(26, player.CameraMaxZoomDistance)
+			h.CameraOffset = V(-vehicle:GetPivot():PointToObjectSpace(seat.Position).X, 2.85, -1.7)
+			player.CameraMinZoomDistance = math.min(26 * pickup.ratio, player.CameraMaxZoomDistance)
 		end
 	end
 end

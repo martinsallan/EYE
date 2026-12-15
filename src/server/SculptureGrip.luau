@@ -1,3 +1,4 @@
+local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 local rig = require(game.ReplicatedStorage.TheEyeShared.SculptureRig)
 local V, C, up = Vector3.new, CFrame.new, Vector3.yAxis
 local function smooth(t)
@@ -7,11 +8,11 @@ end
 
 -- Borda superior da caçamba, à frente dos galões na tampa.
 local function fittings(vehicle)
-	local half, rear = 4.84, 12.45
+	local half, rear = 4.84 * pickup.ratio, 12.45 * pickup.ratio
 	local mounts = {}
 	for i, seat in { vehicle.PassengerSeat, vehicle.DriverSeat } do
 		local s = rig.limbs[i].s
-		local touch = V(s * 4.49, 6.87, 3.55)
+		local touch = pickup.pose(C(s * 4.49, 6.87, 3.55)).Position
 		local hand = C(touch) * CFrame.Angles(-0.19, 0, 0) * C(0, 0.66, 2.65)
 		mounts[i] = { seat = seat, hand = hand, touch = touch, sign = s }
 	end
@@ -129,7 +130,7 @@ return function(vehicle, c, nav)
 				local seatPos = car:PointToObjectSpace(seat.Position)
 				local crown = car:PointToObjectSpace(root.Position) + up * 1.05
 				if not marked or t < 0.85 then
-					marked = V(seatPos.X + sign * 0.82, math.clamp(crown.Y, 7.25, 8.32), seatPos.Z)
+					marked = V(seatPos.X + sign * 0.82, math.clamp(crown.Y, pickup.height(7.25), pickup.height(8.32)), seatPos.Z)
 				end
 				local across = CFrame.lookAlong(marked, -Vector3.xAxis * sign) * C(0, 0.66, 2.65)
 				local ready = across + V(sign * 2, 1.55, 0.25)
@@ -159,10 +160,10 @@ return function(vehicle, c, nav)
 			local p = a:Lerp(b, k / steps)
 			local x = math.abs(p.X)
 			if x < half + radius and math.abs(p.Z) < rear + radius then
-				local window = p.Z > -2.42 + radius and p.Z < -0.02 - radius
-				local cabin = p.Z > -3.56 - radius and p.Z < 1.08 + radius
-				if p.Y < 6.82 + radius or (cabin and p.Y < 9.6 + radius
-					and (not window or p.Y > 9.02 - radius)) then
+				local window = p.Z > -2.42 * pickup.ratio + radius and p.Z < -0.02 - radius
+				local cabin = p.Z > -3.56 * pickup.ratio - radius and p.Z < 1.08 * pickup.ratio + radius
+				if p.Y < pickup.height(6.82) + radius or (cabin and p.Y < pickup.height(9.6) + radius
+					and (not window or p.Y > pickup.height(9.02) - radius)) then
 					return false
 				end
 			end

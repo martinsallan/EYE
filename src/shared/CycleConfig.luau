@@ -62,7 +62,7 @@ chapter.FuelSystem = table.freeze({
 	PrimeSeconds = 2.4,
 	SetupSeconds = 0.45,
 	-- Pivôs no referencial do chassi. Berços na face externa da tampa traseira.
-	Slots = { CFrame.new(-2.7, 4.98, 13.02), CFrame.new(-1.36, 4.98, 13.02) },
+	Slots = require(script.Parent.PickupGeometry).slots,
 	Road = { ExitFuel = 4, VillageFuel = 0, CacheFuel = 16, AscentFuel = 6 },
 	Stations = {
 		{

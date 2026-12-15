@@ -1,7 +1,8 @@
+local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 local GROUND_CLEARANCE = 0.55
-local WHEEL_RADIUS = 2.205
-local HULL_SIZE = Vector3.new(11.1, 9.56, 26)
-local HULL_OFFSET = CFrame.new(0, 5.08, 0.6)
+local WHEEL_RADIUS = 2.205 * pickup.ratio
+local HULL_SIZE = Vector3.new(11.1, 9.56, 26.3) * pickup.ratio
+local HULL_OFFSET = pickup.pose(CFrame.new(0, 5.08, 0.72))
 
 return function(vehicle, config)
 	local cast = RaycastParams.new()

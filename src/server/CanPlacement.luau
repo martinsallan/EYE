@@ -1,3 +1,4 @@
+local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 -- Mesmo volume da lata em WorkshopParts, com folga para a costura e a tampa.
 local V, up = Vector3.new, Vector3.yAxis
 local function static(hit)
@@ -28,7 +29,7 @@ return function(vehicle, scale, cans)
 		local base = CFrame.lookAlong(pos, forward - n * forward:Dot(n), n)
 		local center = pos + n * (size.Y / 2 + 0.035)
 		local offset = vehicle:GetPivot():PointToObjectSpace(center)
-		if math.abs(offset.X) < 6.25 and math.abs(offset.Z - 0.6) < 13.75 and math.abs(offset.Y - 1.5) < 3.2 then
+		if math.abs(offset.X) < 5.55 * pickup.ratio + 0.7 and math.abs(offset.Z - 0.6) < 13 * pickup.ratio + 0.85 and math.abs(offset.Y - 1.5) < 3.2 then
 			return
 		end
 		for _, can in cans do

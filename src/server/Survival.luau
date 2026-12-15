@@ -68,8 +68,8 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		local box = OverlapParams.new()
 		box.RespectCanCollide = true
 		local frame = vehicle:GetPivot()
-		for _, offset in {Vector3.new(side*8,0,-0.82), Vector3.new(side*8,0,4),
-			Vector3.new(-side*8,0,0), Vector3.new(0,0,16), Vector3.new(0,0,-16)} do
+		for _, offset in {Vector3.new(side*7,0,-0.7), Vector3.new(side*7,0,4),
+			Vector3.new(-side*7,0,0), Vector3.new(0,0,14), Vector3.new(0,0,-14)} do
 			local hit = workspace:Raycast(frame * offset + Vector3.yAxis*3, -Vector3.yAxis*9, cast)
 			if hit and hit.Normal.Y > 0.65 then
 				local pos = hit.Position + Vector3.yAxis*3
@@ -79,7 +79,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 				end
 			end
 		end
-		return frame * CFrame.new(side*8, 3, 0)
+		return frame * CFrame.new(side*7, 3, 0)
 	end
 
 	function api.disembark(seat, humanoid)

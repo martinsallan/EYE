@@ -6,7 +6,7 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 **Primeiro bloco · seis etapas implementadas, validação em Play pendente.** Chegue à loja, sobreviva à abertura, resgate o grupo e [reabasteça](docs/GAME_DESIGN.md#reabastecer-e-partir) para seguir sob o viaduto. A bomba depende da alavanca atrás do balcão. A sucata no pátio oferece uma reserva independente.
 
-**Caminhonete vermelha v01 integrada.** Ao restaurar a cena da Escultura, siga a [montagem do veículo](docs/ARCHITECTURE.md#backup-e-restauração). Em Play, confira as duas portas, a folga dos R6 no teto, o desembarque e a visão da estrada e do Olho. Teste os dois suportes à esquerda e o bocal de latão à direita na tampa traseira. A cabine continua exposta.
+**Caminhonete vermelha v01 em validação a 85% da escala inicial.** Ao restaurar a cena da Escultura, siga a [montagem do veículo](docs/ARCHITECTURE.md#backup-e-restauração). Em Play, confira as duas portas, a folga dos R6 no teto, o desembarque e a visão da estrada e do Olho. Teste os dois suportes à esquerda e o bocal de latão à direita na tampa traseira. A cabine continua exposta.
 
 **Validação da etapa 6 e do bloco.** Siga o [roteiro solo e cooperativo](docs/GAME_DESIGN.md#roteiro-de-playtest). Observe o alcance dos braços R6, os dois encaixes durante o agarrão, as interrupções por movimento e captura, a leitura no toque e a margem de combustível nas duas chegadas. Não expandir antes do playtest.
 
