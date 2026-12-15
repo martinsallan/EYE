@@ -25,20 +25,21 @@ chapter.SoloSeconds = 5
 chapter.PushRange = 6
 chapter.EscapePresses = 6
 chapter.VehicleSpeed = 32
-chapter.ReverseSpeedRatio = 10 / chapter.VehicleSpeed
-chapter.DriveAcceleration = 16
+chapter.ReverseSpeedRatio = 14 / chapter.VehicleSpeed
+chapter.DriveAcceleration = 27
 chapter.DriveBraking = 32
 chapter.DriveTurnPerStud = math.rad(2.75)
 chapter.Ride = table.freeze({
 	SteerRate = 19, CenterRate = 23, ReversalRate = 26,
 	CenterGain = 0.49, LowLock = 1.14, HighLock = 0.91, GripRate = 24, LooseLoss = 0.085,
 	StickDeadzone = 0.13, TireAngle = math.rad(24), RimAngle = math.rad(34),
-	LaunchRate = 10, LaunchPower = 0.22, PowerFalloff = 0.19, Coast = 9, RollingDrag = 0.17, ShiftDelay = 0.12,
+	LaunchRate = 18, LaunchPower = 0.55, PowerFalloff = 0.15,
+	Coast = 11, RollingDrag = 0.17, ShiftDelay = 0.025, ManeuverBrake = 56, ManeuverSpeed = 16,
 	Compression = 0.25, Extension = 0.40,
 	SpringRate = 16, Damping = 0.74,
 	Pitch = math.rad(1.95), Roll = math.rad(3.35),
 	LateralLoad = 43, GripSag = 0.024,
-	SteerBlend = 32, WheelBlend = 44, CameraBlend = 10,
+	SteerBlend = 32, WheelBlend = 44, CameraBlend = 13, RenderDelay = 0.055,
 })
 chapter.Chase = table.freeze({
 	FirstGap = 50,

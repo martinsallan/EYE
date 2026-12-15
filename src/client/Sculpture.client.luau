@@ -131,7 +131,7 @@ remote.OnClientEvent:Connect(function(pose, moving)
 	audio(pose, previous, awake, distance(pose))
 end)
 remote:FireServer()
-run.PreSimulation:Connect(function(dt)
+run:BindToRenderStep("EyeRideGrip", Enum.RenderPriority.Camera.Value+3, function(dt)
 	if not awake or not current then
 		return
 	end

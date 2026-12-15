@@ -143,7 +143,7 @@ return function(vehicle, config, nav)
 		local distance = flat(delta).Magnitude
 		local lead = math.clamp((distance - c.Follow) / c.Sprint, 0, c.Lead)
 		local ahead = CFrame.Angles(0, -yaw * lead * 0.48, 0):VectorToWorldSpace(forward)
-		local advance = math.clamp(v + acceleration * lead * 0.35, -10, config.VehicleSpeed)
+		local advance = math.clamp(v + acceleration * lead * 0.35, -config.VehicleSpeed * config.ReverseSpeedRatio, config.VehicleSpeed)
 		local rear = car.Position - forward * c.Follow
 		local goal = rear + ahead * (advance * lead)
 		local aligned = frame.LookVector:Dot(forward)

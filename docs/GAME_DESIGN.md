@@ -157,7 +157,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 
 | Medida | Valor da etapa 6 |
 | --- | --- |
-| Oficina até a altura da loja | Cerca de 2.014 studs. Com arrancada progressiva e máxima de 32 studs/s, são cerca de 64 s em linha reta. A frenagem de emergência a partir da máxima ocupa 16 studs em piso plano. |
+| Oficina até a altura da loja | Cerca de 2.014 studs. Com arrancada progressiva e máxima de 32 studs/s, são cerca de 64 s em linha reta. A máxima em ré é 14 studs/s. A frenagem a partir de 32 ocupa cerca de 14,6 studs em piso plano. Durante o agarrão, o freio mantém a desaceleração de 32 studs/s² até parar. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
 | Ciclo desde a partida | 58 s adormecido, 14 s de aviso e 28 s acordado. Exposição dos 72 aos 100 s. |
 | Combustível | 66,56 de 110 unidades na saída. A 0,032 por stud, são 2.080 studs iniciais e 3.437,5 por tanque cheio. Após 2.014,4 sobram 2,10 unidades, cerca de 66 studs para manobrar diante de uma saída asfaltada de 96. Cada unidade recuperada dá 31,25 studs. Os 15 km continuam como referência da viagem futura. |
@@ -165,7 +165,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 | Janela após o fechamento | Resgate de 5 s, alavanca de 2,4 s, enchimento de 5,45 s e despejo de 4,45 s somam 17,3 s. Um segundo enchimento eleva o total a 22,75 s. Sobram cerca de 35 s até o aviso para deslocamentos, busca e organização. |
 | Petrificação | +6 pontos percentuais/s sob exposição, queda em 16,67 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
-Em linha reta, sem limites de mapa ou combustível, o carro faria cerca de 2.269 studs até a abertura e mais 896 nos 28 s seguintes. Com frenagem firme, 18 s parado e retomada, chega à abertura com cerca de 1.641 studs percorridos. Faltam 373 até a loja, cerca de 11,7 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 5 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
+Em linha reta, sem limites de mapa ou combustível, o carro faria cerca de 2.284 studs até a abertura e mais 896 nos 28 s seguintes. Com frenagem firme, 18 s parado e retomada, chega à abertura com cerca de 1.676 studs percorridos. Faltam 338 até a loja, cerca de 10,6 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 6 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
 
 A arrancada de 38 studs/s recupera 6 studs/s contra o carro a 32. Com aceleração de 82 studs/s² e cerca de 9 s de arrancada, o ganho teórico é de 45 studs, suficiente para fechar os cerca de 35 até o apoio. Se não alcançar, a Escultura reduz o ritmo por 1,2 s. Os valores são provisórios.
 

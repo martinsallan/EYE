@@ -27,6 +27,11 @@ function dynamics.drive(state: typeof(dynamics.new()), config, dt: number, pedal
 		local limit = config.DriveBraking
 		if braking then
 			target = 0
+			-- Nas manobras, passe pelo zero logo. Preserve o freio original durante o agarrão.
+			if drag == 0 then
+				local low = clamp((tune.ManeuverSpeed-abs(v))/4, 0, 1)
+				limit += (tune.ManeuverBrake-limit)*low
+			end
 		elseif pedal == 0 then
 			limit = tune.Coast + tune.RollingDrag * abs(v)
 		elseif state.shift > 0 then

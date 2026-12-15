@@ -110,7 +110,9 @@ Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 
 Ajuste `Chapter.Ride` em [CycleConfig](../src/shared/CycleConfig.luau). `CenterGain` regula as correções curtas, `LowLock` e `HighLock` definem a curva por velocidade e `LooseLoss` reduz a aderência em piso solto. `Coast` e `RollingDrag` controlam a desaceleração livre. `SpringRate` e `Damping` regulam a resposta aos impactos. As referências de carga são 1,95° de inclinação longitudinal e 3,35° lateral, limitadas pelo curso disponível. A v01 admite 0,25 stud de compressão e 0,40 de extensão. Eixos e feixes continuam na malha fixa. Preserve a folga dos arcos externos ao ajustar curso e esterçamento.
 
-O cliente interpola `Steer`, o curso esquerdo e direito em X/Y de `FrontTravel` e `RearTravel` e o percurso assinado em `WheelPath` (X central, Y diferencial de curva). O Z dianteiro indica piso solto e o traseiro, impacto. `DriveLoad` transmite velocidade assinada e cargas longitudinal e lateral. A rotação de cada pneu parte de `HubOffset` e do percurso absoluto. O reinício limpa as molas, a direção e os percursos.
+O cliente interpola `Steer`, o curso esquerdo e direito em X/Y de `FrontTravel` e `RearTravel` e o percurso assinado em `WheelPath` (X central, Y diferencial de curva, Z tempo acumulado da simulação). O Z dianteiro indica piso solto e o traseiro, impacto. `DriveLoad` transmite velocidade assinada e cargas longitudinal e lateral. A rotação de cada pneu parte de `HubOffset` e do percurso absoluto. O reinício limpa as molas, a direção e os percursos.
+
+[RidePlayback](../src/client/RidePlayback.luau) interpola o pivô e o giro dos pneus entre amostras aceitas pelo servidor. A janela de referência é de 55 ms em `Ride.RenderDelay`. Sem amostra nova, o movimento para no último ponto conhecido. `ChapterWalk` aplica a pose antes da câmera e restaura o pivô replicado em `PreAnimation`. Portas, galões e apoio visual da Escultura usam a pose de renderização. A câmera mantém o afastamento até o fechamento na saída. Se a lente se aproximar demais da folha, o cliente reduz a opacidade da porta e da moldura juntas.
 
 ### Cabine articulada
 

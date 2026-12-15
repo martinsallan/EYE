@@ -283,5 +283,28 @@ RunService.PreSimulation:Connect(function(simulationDelta)
 			handleFuel(player, rig, dt)
 		end
 	end
-	finishCabin()
+end)
+
+-- A interpolação dura somente durante a renderização. A simulação local
+-- volta ao pivô replicado antes de avaliar os motores e as colisões.
+local playback = require(script.Parent.RidePlayback)(ride.RenderDelay)
+local restore
+RunService:BindToRenderStep("EyeRide", Enum.RenderPriority.Camera.Value-2, function(dt)
+	local pose = vehicle:GetPivot()
+	local path = vehicle:GetAttribute("WheelPath") or Vector3.zero
+	local camera = workspace.CurrentCamera
+	local near = camera and (camera.CFrame.Position-pose.Position).Magnitude < 160
+	local active = near and vehicle:GetAttribute("MatchState") == "Active"
+	local renderPose, renderPath = playback(dt, pose, path, vehicle:GetAttribute("Round"), active)
+	if renderPose ~= pose then
+		restore = pose
+		vehicle:PivotTo(renderPose)
+	end
+	finishCabin(renderPose, renderPath)
+end)
+RunService.PreAnimation:Connect(function()
+	if restore then
+		vehicle:PivotTo(restore)
+		restore = nil
+	end
 end)

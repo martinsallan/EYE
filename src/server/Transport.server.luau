@@ -457,7 +457,8 @@ else
 			return
 		end
 		local now = workspace:GetServerTimeNow()
-		if now - inputAt < 0.025 then
+		-- Não perder a troca de marcha quando dois pacotes chegam no mesmo quadro.
+		if requestedThrottle == throttle and now - inputAt < 0.025 then
 			return
 		end
 		inputAt = now

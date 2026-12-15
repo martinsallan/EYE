@@ -88,27 +88,30 @@ end
 
 -- Mantém a órbita livre e devolve a distância anterior ao desembarcar.
 local function drivingCamera(player, vehicle)
-	local current, offset, minimum, distance, focus
+	local current, offset, minimum, maximum, distance, focus
 	local blend = 0
 	return function(character, dt)
 		local h = character and character:FindFirstChildOfClass("Humanoid")
 		local seat = h and h.SeatPart
 		local start = character and character:GetAttribute("CabinStart")
 		local active = start or seat == vehicle.DriverSeat or seat == vehicle.PassengerSeat
+			or (character and character:GetAttribute("CabinSeat"))
 		local camera = workspace.CurrentCamera
 		if current and (h ~= current or not active and blend < 0.005) then
 			current.CameraOffset = offset
 			player.CameraMinZoomDistance = minimum
+			player.CameraMaxZoomDistance = maximum
 			current, blend = nil, 0
 		end
 		if active and not current and camera then
 			current, offset, minimum = h, h.CameraOffset, player.CameraMinZoomDistance
+			maximum = player.CameraMaxZoomDistance
 			distance = math.clamp((camera.Focus.Position-camera.CFrame.Position).Magnitude, minimum, player.CameraMaxZoomDistance)
 			focus = h.RootPart and h.RootPart.CFrame*offset
 		end
 		if not current or not h.RootPart then return end
 		local exiting = start and character:GetAttribute("CabinExit")
-		local hold = exiting and workspace:GetServerTimeNow()-start < 0.55
+		local hold = exiting and workspace:GetServerTimeNow()-start < 1.14
 		local target = if active and (not exiting or hold) then 1 else 0
 		local k = 1-math.exp(-dt*6)
 		blend += (target-blend)*k
@@ -123,12 +126,13 @@ local function drivingCamera(player, vehicle)
 		local wanted = (root*offset):Lerp(aim,blend)
 		focus = (focus or root.Position):Lerp(wanted,1-math.exp(-dt*config.Ride.CameraBlend))
 		h.CameraOffset = root:PointToObjectSpace(focus)
-		local maximum = player.CameraMaxZoomDistance
 		local far = math.min(26*pickup.ratio, maximum)
+		if target == 1 and player.CameraMaxZoomDistance ~= maximum then
+			player.CameraMaxZoomDistance = maximum
+		end
 		player.CameraMinZoomDistance = minimum+(far-minimum)*blend
 		if target == 0 and distance < far then
 			player.CameraMaxZoomDistance = distance+(far-distance)*blend
-			player.CameraMaxZoomDistance = maximum
 		end
 	end
 end
@@ -142,7 +146,7 @@ return function(vehicle)
 	local player = Players.LocalPlayer
 	local camera = drivingCamera(player, vehicle)
 	local exposure, active
-	RunService.PreRender:Connect(function(dt)
+	RunService:BindToRenderStep("EyeRideCamera", Enum.RenderPriority.Camera.Value-1, function(dt)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
 		local character = player.Character
@@ -167,5 +171,40 @@ return function(vehicle)
 		end
 		previous, exposure, active = pose, state, playing
 		trim(pose, phase, turn, transfer)
+	end)
+
+	-- A órbita pode ser encurtada por uma parede ou pela troca do SeatWeld.
+	-- Dissolve apenas a folha e sua moldura quando a lente entra no arco.
+	local faded = {}
+	RunService:BindToRenderStep("EyeDoorClearance", Enum.RenderPriority.Camera.Value+1, function()
+		local view = workspace.CurrentCamera
+		local char = player.Character
+		local cabin = vehicle.Bodywork:FindFirstChild("Cabin")
+		local boarding = char and (char:GetAttribute("CabinStart") or char:GetAttribute("CabinSeat"))
+		if view and boarding and cabin then
+			for _, name in {"DoorL","DoorR"} do
+				local door = cabin:FindFirstChild(name)
+				local rail = cabin:FindFirstChild(name.."Rail")
+				if not door or not rail then continue end
+				local point = door.CFrame:PointToObjectSpace(view.CFrame.Position)
+				local half = door.Size*0.5
+				local gap = (point-point:Max(-half):Min(half)).Magnitude
+				local fade = math.clamp((2-gap)/1.15,0,1)
+				for _, part in {door, rail} do
+					if fade > 0 then
+						faded[part] = faded[part] or part.LocalTransparencyModifier
+						part.LocalTransparencyModifier = math.max(faded[part],fade)
+					elseif faded[part] then
+						part.LocalTransparencyModifier = faded[part]
+						faded[part] = nil
+					end
+				end
+			end
+		else
+			for part, original in faded do
+				if part.Parent then part.LocalTransparencyModifier = original end
+			end
+			table.clear(faded)
+		end
 	end)
 end

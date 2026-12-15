@@ -78,7 +78,7 @@ return function(vehicle, config)
 	local track = vehicle:GetPivot()
 	local state = dynamics.new()
 	local ground = table.create(4, 0)
-	local loose, mileage, arc = 0, 0, 0
+	local loose, mileage, arc, sampleTime = 0, 0, 0, 0
 	local settled, lastHands = true, 0
 
 	local function resetGround()
@@ -182,7 +182,9 @@ return function(vehicle, config)
 			local t = state.travel
 			publish("FrontTravel", Vector3.new(t[1],t[2],loose))
 			publish("RearTravel", Vector3.new(t[3],t[4],impact))
-			publish("WheelPath", Vector3.new(mileage,arc,0))
+			-- Tempo da pose aceita, inclusive durante a acomodação parada.
+			sampleTime += seconds
+			publish("WheelPath", Vector3.new(mileage,arc,sampleTime))
 		end
 		publish("Steer", state.steer)
 		publish("DriveLoad", Vector3.new(state.speed,load,math.clamp(lateral/tune.LateralLoad,-1,1)))
@@ -196,6 +198,7 @@ return function(vehicle, config)
 		publish("DriveLoad", Vector3.zero)
 		if reset then
 			track, state = vehicle:GetPivot(), dynamics.new()
+			sampleTime = 0
 			mileage, arc, loose, lastHands, settled = 0, 0, 0, 0, true
 			resetGround()
 			publish("WheelPath", Vector3.zero)

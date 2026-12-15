@@ -149,7 +149,6 @@ return function(vehicle, original, tune)
 		local hub = cabin.point(side,0.951,0.5,if front then 1.64 else -1.48)
 		table.insert(wheels,{mesh=mesh,hub=F(hub),side=side,front=front,travel=0})
 	end
-	local path = vehicle:GetAttribute("WheelPath") or Vector3.zero
 	local round = vehicle:GetAttribute("Round")
 	local frame = vehicle:GetPivot()
 	local now, near
@@ -169,7 +168,6 @@ return function(vehicle, original, tune)
 		local rear = vehicle:GetAttribute("RearTravel") or Vector3.zero
 		shock = if reset then 0 else math.max(shock*math.exp(-dt*14), math.min(0.045,rear.Z*0.065))
 		local blend = if reset or not near then 1 else 1-math.exp(-dt*tune.WheelBlend)
-		path = path:Lerp(vehicle:GetAttribute("WheelPath") or Vector3.zero,blend)
 		for _, wheel in wheels do
 			local axle = if wheel.front then front else rear
 			local rise = if wheel.side < 0 then axle.X else axle.Y
@@ -210,7 +208,9 @@ return function(vehicle, original, tune)
 		animate(rig, side, t, now, frame, steering, rim, load, shock, original, exiting, seats[side])
 		return true
 	end
-	local function finish()
+	local function finish(renderPose, renderPath)
+		frame = renderPose or vehicle:GetPivot()
+		local path = renderPath or vehicle:GetAttribute("WheelPath") or Vector3.zero
 		-- Reconstitui a pose absoluta, inclusive ao entrar no alcance ou após perda de quadros.
 		for _, tire in wheels do
 			local offset = tire.mesh:GetAttribute("HubOffset")
@@ -225,7 +225,7 @@ return function(vehicle, original, tune)
 		local base = R(0,-math.pi/2,0)
 		for side, door in doors do
 			local part, rail = model:FindFirstChild(door.name), model:FindFirstChild(door.name.."Rail")
-			if part and rail and (door.t ~= 0 or door.open) then
+			if part and rail and (near or door.open) then
 				local hinge = frame*cabin.door(side,door.t)
 				part.CFrame = hinge*F(point(side,1.0195,1.49953747,0.35))*base
 				rail.CFrame = hinge*F(point(side,1.068,2.197,0.33))

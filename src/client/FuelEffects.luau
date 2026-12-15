@@ -208,7 +208,7 @@ return function(vehicle, network, cfg)
 			end
 		end
 	end
-	game:GetService("RunService").PreRender:Connect(function(dt)
+	game:GetService("RunService"):BindToRenderStep("EyeRideFuel", Enum.RenderPriority.Camera.Value+2, function(dt)
 		clock += dt
 		local tickNow = clock >= due
 		if tickNow then
