@@ -206,6 +206,12 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 		if action == "Restart" and vehicle:GetAttribute("MatchState") == "Defeat" then
 			restart()
+		elseif action == "LeaveSeat" and not data.cause and player.Character then
+			local h = player.Character:FindFirstChildOfClass("Humanoid")
+			if h and (vehicle.DriverSeat.Occupant == h or vehicle.PassengerSeat.Occupant == h) then
+				h.Jump = false
+				detach(player.Character)
+			end
 		elseif action == "Pry" and active and api.canAct(player) then
 			sculpture.pry(player, target)
 		elseif action == "Defend" and active and not data.cause then

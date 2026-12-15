@@ -92,33 +92,42 @@ local function setDriving(active)
 	end
 end
 
--- O salto que solta a solda pode ficar pendente enquanto a raiz está
--- ancorada. Ao devolver o controle ao jogador, descarte esse impulso.
-local exiting
-RunService.PreSimulation:Connect(function()
+-- Consumir o comando antes da física. O servidor solta a solda e conduz a saída.
+local action = vehicle:WaitForChild("SurvivalAction")
+local passenger = vehicle:WaitForChild("PassengerSeat")
+local lastRequest = -math.huge
+local function leave()
 	local character = player.Character
-	if not character then
-		exiting = nil
-		return
-	end
-	if character:GetAttribute("CabinExit") then
-		exiting = character
-	elseif exiting ~= character then
-		return
-	end
-	local h = character:FindFirstChildOfClass("Humanoid")
-	local root = h and h.RootPart
-	if not root or h.Health <= 0 or h.SeatPart or player:GetAttribute("DownCause")
-		or player:GetAttribute("Struggle") then
-		exiting = nil
-		return
+	local h = character and character:FindFirstChildOfClass("Humanoid")
+	if not h then return false end
+	local seated = h.SeatPart == seat or h.SeatPart == passenger
+	if not seated and not character:GetAttribute("CabinStart") and not character:GetAttribute("CabinSeat") then
+		return false
 	end
 	h.Jump = false
-	if root.Anchored then return end
-	exiting = nil
-	h:ChangeState(Enum.HumanoidStateType.Landed)
-	root.AssemblyLinearVelocity = Vector3.zero
-	root.AssemblyAngularVelocity = Vector3.zero
+	if seated and os.clock()-lastRequest > 0.35 then
+		lastRequest = os.clock()
+		action:FireServer("LeaveSeat")
+	end
+	return true
+end
+local held = false
+ContextActionService:BindActionAtPriority("ChapterLeave", function(_, state)
+	if state == Enum.UserInputState.Begin then
+		held = leave()
+	elseif held and (state == Enum.UserInputState.End or state == Enum.UserInputState.Cancel) then
+		held = false
+		return Enum.ContextActionResult.Sink
+	end
+	return if held then Enum.ContextActionResult.Sink else Enum.ContextActionResult.Pass
+end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.Space, Enum.KeyCode.ButtonA)
+UserInputService.JumpRequest:Connect(leave)
+RunService.PreSimulation:Connect(function()
+	local char = player.Character
+	local h = char and char:FindFirstChildOfClass("Humanoid")
+	if h and h.Jump then
+		if held then h.Jump = false else leave() end
+	end
 end)
 
 local function attach(character)

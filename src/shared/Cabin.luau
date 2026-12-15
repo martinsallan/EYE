@@ -17,6 +17,9 @@ local function door(side, t)
 end
 
 return table.freeze({
+	outside = function(frame, position, side)
+		return frame:PointToObjectSpace(position).X*side >= 3.8
+	end,
 	unit = unit, point = point, ease = ease, door = door,
 	wheel = F(point(-1, 0.46, 1.582, 0.598)),
 	radius = 0.19*unit,

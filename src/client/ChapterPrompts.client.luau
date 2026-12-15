@@ -41,6 +41,7 @@ prompts.PromptShown:Connect(function(prompt, input)
 	button.BackgroundColor3 = ui.ink
 	button.Size = UDim2.fromOffset(216, 52)
 	button.LayoutOrder = 2
+	button.Visible = prompt.Name ~= "Board"
 	buttons[prompt] = button
 	local badge = ui.label(button, "Key", 6, 5, 48, 42, 23)
 	badge.Text = key
@@ -71,6 +72,7 @@ if workspace:GetAttribute("JourneyScene") ~= "TheEyeChapter01" then
 	return
 end
 local vehicle = workspace:WaitForChild("TheEyeChapter01"):WaitForChild("Vehicle")
+local cabin = require(game.ReplicatedStorage.TheEyeShared.Cabin)
 local configs = require(game.ReplicatedStorage.TheEyeShared.CycleConfig)
 local fuel = require(script.Parent.FuelControls)(stack, vehicle, configs.Chapter)
 local function refresh()
@@ -86,7 +88,9 @@ local function refresh()
 		if not prompt.Parent then
 			remove(prompt)
 		elseif prompt.Name == "Board" then
-			button.Visible = not player:GetAttribute("CarryingFuel")
+			local side = if prompt.Parent.Parent == vehicle.DriverSeat then -1 else 1
+			button.Visible = humanoid ~= nil and humanoid.RootPart ~= nil and not player:GetAttribute("CarryingFuel")
+				and cabin.outside(vehicle:GetPivot(), humanoid.RootPart.Position, side)
 		end
 	end
 end

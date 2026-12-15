@@ -58,7 +58,7 @@ return function(vehicle, survival, refresh)
 			local cast = RaycastParams.new()
 			cast.RespectCanCollide = true
 			cast.FilterDescendantsInstances = {character,vehicle}
-			if frame:PointToObjectSpace(root.Position).X*side < 3.8 or math.abs(delta.Y) > 2
+			if not cabin.outside(frame, root.Position, side) or math.abs(delta.Y) > 2
 				or (delta.Magnitude > 0.1 and workspace:Blockcast(root.CFrame, V(1.6,3.6,1.4),delta,cast)) then
 				return false
 			end

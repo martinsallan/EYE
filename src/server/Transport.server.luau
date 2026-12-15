@@ -36,6 +36,7 @@ if chapter then
 			item.Style = Enum.ProximityPromptStyle.Custom
 		end
 	end
+	identity.mountPanels(vehicle)
 	freeStep, stopFreeDrive = require(script.Parent.FreeDrive)(vehicle, config)
 	vehicle:SetAttribute("ViaductZ", scene.Route.Arrival.Position.Z)
 	-- As âncoras distantes podem estar fora do streaming do piloto.

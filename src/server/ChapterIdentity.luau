@@ -106,4 +106,25 @@ local function mountPickup(vehicle)
 	vehicle:SetAttribute("PickupScale", ratio)
 end
 
-return { mountPickup = mountPickup }
+-- Superfícies externas da v01, em unidades do modelo. O interior fica livre para os R6.
+local function mountPanels(vehicle)
+	local cabin = require(game.ReplicatedStorage.TheEyeShared.Cabin)
+	local function panel(name, x, y, forward, width, height, depth, pitch)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Anchored, part.CanTouch, part.CastShadow = true, false, false
+		part.Transparency = 1
+		part.Size = V(width,height,depth)*cabin.unit
+		part.CFrame = vehicle:GetPivot()*F(cabin.point(1,x,y,forward))*R(pitch or 0,0,0)
+		part.Parent = vehicle
+	end
+	panel("Roof",0,2.238,0.261,2.107,0.12,0.748)
+	panel("Hood",0,1.34,1.665,2.12,0.74,1.57)
+	panel("Windshield",0,1.935,0.724,2.02,0.65,0.06,math.rad(29))
+	panel("CabBack",0,1.56,-0.118,1.98,1.29,0.08)
+	for _, side in {-1,1} do
+		panel("CabSide",side*1.04,1.29,0.35,0.1,0.78,1.04)
+	end
+end
+
+return { mountPickup = mountPickup, mountPanels = mountPanels }
