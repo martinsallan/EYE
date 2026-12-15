@@ -6,7 +6,9 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 **Primeiro bloco · etapa 3 implementada.** A loja do Posto do Viaduto protege da exposição. A cada abertura, parte dos habitantes desperta e tenta arrastar os sobreviventes para fora. Use G, RB ou o botão de defesa. Veja [como jogar](docs/GAME_DESIGN.md#como-jogar) e o [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest).
 
-**Próximo passo · validar a etapa 3.** Conferir antecipação e peso da investida, curvas do arrasto pelas duas portas, fuga solo, libertação em dupla e reinício. A HUD e o ritmo são provisórios.
+**Etapa 4 em andamento · modelo aprovado.** A [Escultura v02](assets/CATALOG.md#escultura) tem 21 studs de altura e ainda está fora do place. Partir do Blender aprovado para preparar o rig e integrar locomoção procedural, perseguição a pé, ataques pelas aberturas, captura, resgate e áudio.
+
+**Validação pendente da etapa 3.** Conferir antecipação e peso da investida, curvas do arrasto pelas duas portas, fuga solo, libertação em dupla e reinício. A HUD e o ritmo são provisórios.
 
 ## Primeiro bloco
 
