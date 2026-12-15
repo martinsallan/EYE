@@ -344,7 +344,7 @@ if chapter then
 		refreshControls()
 		vehicle:SetAttribute("MatchState", matchState)
 	end
-	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart)
+	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart, insideShelter)
 end
 
 local function trackPlayer(player)
@@ -485,12 +485,15 @@ local function advancePhase()
 	publishPhase()
 end
 
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt)
 	local now = workspace:GetServerTimeNow()
 	if survival then
 		survival.step(now)
 	end
 	if matchState ~= "Active" then
+		if survival then
+			survival.defend(now, dt, false)
+		end
 		return
 	end
 	while now >= phaseEnd do
@@ -499,5 +502,8 @@ RunService.Heartbeat:Connect(function()
 		advancePhase()
 	end
 	simulate(now - lastUpdate)
+	if survival then
+		survival.defend(now, dt, state == "Acordado")
+	end
 	lastUpdate = now
 end)

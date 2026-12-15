@@ -66,6 +66,14 @@ Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as d
 
 ## Contratos da cena
 
+### Petrificados
+
+[StoneRoutes](../src/server/StoneRoutes.luau) descreve cada estabelecimento de piso plano em coordenadas locais do interior. Registre centro, saídas além da proteção com folga para dois corpos, pontos de passagem nos dois lados das portas e quinas, habitantes com direção e pose e limite por abertura. O ponto do sentado corresponde ao espaço de levantar, 2,05 studs atrás do assento. Confira os corredores com uma caixa de 2,35 × 4,45 × 2,35 studs.
+
+[Petrified](../src/server/Petrified.luau) escolhe alvos e traça o caminho mais curto entre trechos livres. Revalida o chão e a passagem em movimento. O segundo corpo segue o rastro do primeiro. O servidor replica os centros com a tag `StoneResident`. [StoneResidents](../src/client/StoneResidents.client.luau) articula os corpos e toca os sons locais. Tudo é criado em execução. `SurvivalAction` recebe `Defend` sem alvo escolhido pelo cliente. `Struggle` conta a fuga desde zero, e sua ausência indica que o jogador está solto. `DownCause` continua reservado à incapacitação.
+
+### Elementos do capítulo
+
 Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 
 - **Percurso** — `WorkshopSpawn` marca o nascimento. `Route.Waypoints` define o traçado. `Route.Arrival` é a referência de posição do viaduto para a montagem e as dicas. `ViaductAscent.Saída do posto` prolonga o asfalto por 96 studs. A partida permanece ativa após a passagem.

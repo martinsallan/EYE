@@ -16,7 +16,7 @@ local function place(root, pose)
 	root.AssemblyAngularVelocity = Vector3.zero
 end
 
-return function(vehicle, config, setStone, release, defeat, restart)
+return function(vehicle, config, setStone, release, defeat, restart, insideShelter)
 	local origin = vehicle:GetPivot()
 	local records, online, holds, watching = {}, {}, {}, {}
 	local solo, active, round = nil, false, 1
@@ -42,6 +42,9 @@ return function(vehicle, config, setStone, release, defeat, restart)
 			end
 		end
 	end
+
+	local defense = require(script.Parent.Petrified)(vehicle, config, body, interrupt, release, insideShelter)
+	api.defend = defense.step
 
 	local function watch(player, target)
 		local root = target and body(target)
@@ -133,6 +136,7 @@ return function(vehicle, config, setStone, release, defeat, restart)
 		if not active or not data or data.cause then
 			return
 		end
+		defense.release(player)
 		local character = player.Character or data.avatar
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		interrupt(player)
@@ -156,7 +160,7 @@ return function(vehicle, config, setStone, release, defeat, restart)
 
 	function api.canAct(player)
 		local data = online[player]
-		return data and not data.cause and not holds[player] and data.avatar == player.Character
+		return data and not data.cause and not holds[player] and not player:GetAttribute("Struggle") and data.avatar == player.Character
 			and body(player) ~= nil and vehicle:GetAttribute("MatchState") ~= "Defeat"
 	end
 
@@ -178,6 +182,8 @@ return function(vehicle, config, setStone, release, defeat, restart)
 		end
 		if action == "Restart" and vehicle:GetAttribute("MatchState") == "Defeat" then
 			restart()
+		elseif action == "Defend" and active and not data.cause then
+			defense.action(player, api.canAct(player))
 		elseif action == "Cancel" then
 			cancel(player)
 		elseif action == "Begin" and typeof(target) == "Instance" and online[target]
@@ -246,6 +252,7 @@ return function(vehicle, config, setStone, release, defeat, restart)
 		if not data then
 			return
 		end
+		defense.release(player)
 		interrupt(player)
 		watch(player, nil)
 		local seat = detach(player.Character)
@@ -271,6 +278,7 @@ return function(vehicle, config, setStone, release, defeat, restart)
 	end
 
 	function api.reset()
+		defense.reset()
 		active, solo = false, nil
 		round += 1
 		vehicle:SetAttribute("Round", round)
@@ -285,7 +293,7 @@ return function(vehicle, config, setStone, release, defeat, restart)
 			end
 			table.clear(data)
 			records[player.UserId] = data
-			for _, key in {"DownCause", "DownPosition", "RescueLocked", "GraceEnd", "AutoEnd"} do
+			for _, key in {"DownCause", "DownPosition", "RescueLocked", "GraceEnd", "AutoEnd", "PushEnd", "GrabGrace"} do
 				player:SetAttribute(key, nil)
 			end
 			data.pose = origin * CFrame.new(if index % 2 == 0 then -7 else 7, 3, 4 * (math.floor(index/2)%3))

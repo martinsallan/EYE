@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Regras aprovadas](#regras-da-viagem) · [Criaturas](#criaturas) · [Ritmo](#ritmo-e-progressão) · [Versão jogável](#como-jogar)
 
-**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 2.
+**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 3.
 
 ## Regras da viagem
 
@@ -95,7 +95,7 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 ## Como jogar
 
-**Primeiro bloco · etapa 2.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
+**Primeiro bloco · etapa 3.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
 
 | Ação | Controle |
 | --- | --- |
@@ -112,6 +112,13 @@ Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. 
 
 Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viaduto, entre na loja pela frente ou pela lateral. A HUD indica **Em abrigo** quando o centro do personagem cruza a soleira. A rua, a marquise, as paradas anteriores e o telhado ficam expostos. O fechamento interrompe a exposição. Depois da abertura, volte ao carro e passe sob o viaduto. O asfalto continua por 96 studs a partir do marco do posto.
 
+### Defesa no posto
+
+- **Despertar.** Entre seis habitantes em pé, sentados, ajoelhados ou agachados, desperta um em solo ou dois em grupo. O sorteio ocorre a cada abertura. Cada um reserva um alvo a pé a até 42 studs do centro do posto. O fechamento solta todos e congela os corpos no lugar. Só o reinício recompõe a cena inicial.
+- **Investida.** Após 1,3 s para despertar, caminham a 4,6 studs/s. Com passagem livre a até 12 studs, travam a direção por 1,05 s. Observe o ombro recuar, as fendas clarearem e o estalo. Desvie de lado. A arrancada chega a 32 studs/s por 0,44 s. Ao errar, param por 1,55 s.
+- **Defesa.** Use **G**, **RB** ou o botão na tela a até 6 studs. O comando prioriza soltar um aliado imediatamente, inclusive durante a recarga. Empurrar interrompe por 2,4 s e exige 3,5 s entre usos. A defesa não mata.
+- **Agarrão.** A investida captura a até 2,7 studs. O galão volta à origem e o resgate em curso é cancelado. Pressione a defesa seis vezes para escapar. O servidor aceita uma pressão a cada 0,14 s. O arrasto anda a 6 studs/s e busca uma saída livre. A exposição começa ao cruzar a soleira. A vítima é solta no exterior, ao perder a rota sem alternativa ou após 9 s no máximo. A soltura impede nova captura por 3 s e mantém a exposição normal. Chegar a 100% encerra o agarrão e aplica as regras de queda.
+
 ### Decisões de sobrevivência da etapa 2
 
 - **Queda.** A 100%, a pedra deixa o personagem imóvel até a recuperação. Fechar o Olho ou estar na loja só desfaz pedra parcial. A câmera acompanha um aliado disponível. O ocupante cai fora do carro e libera o assento. Se era o piloto, o carro para. Um galão em mãos volta à origem ao cair ou sair.
@@ -121,7 +128,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 
 ### Ritmo provisório do trecho
 
-| Medida | Valor da etapa 2 |
+| Medida | Valor da etapa 3 |
 | --- | --- |
 | Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
@@ -129,7 +136,7 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 | Combustível | 90 de 110 unidades na saída. Consumo de 0,032 por stud. Restam cerca de 25,5 unidades no posto em linha reta, sem coleta. |
 | Petrificação | +8 pontos percentuais/s sob exposição, queda em 12,5 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
-Sem abrigo desde a primeira abertura, a queda ocorre aos 84,5 s e a recuperação solo aos 89,5 s. Restam 4,5 s de exposição após a proteção, suficientes para acumular 36%. A próxima abertura permite testar a derrota. A bomba é cenográfica. Criaturas e galões reutilizáveis ficam para as etapas seguintes.
+Sem abrigo desde a primeira abertura, a queda ocorre aos 84,5 s e a recuperação solo aos 89,5 s. Restam 4,5 s de exposição após a proteção, suficientes para acumular 36%. A próxima abertura permite testar a derrota. A bomba é cenográfica. A Escultura e os galões reutilizáveis ficam para as etapas seguintes.
 
 ## Roteiro de playtest
 
@@ -137,11 +144,15 @@ Use o ciclo real. O botão de teste visual do Studio muda somente a apresentaç�
 
 **Solo**
 
+- Teste a esquiva lateral, o empurrão e a fuga. Deixe o arrasto terminar pelas duas portas. Observe a exposição e o congelamento no fechamento. Repita com o carro bloqueando uma saída.
+
 1. Compare a chegada direta com uma parada de 10 s. Cruze as duas portas e confira a recuperação parcial e a velocidade.
 2. Fique ao volante durante a abertura inteira. Confira parada, saída, segunda chance e proteção. Volte a dirigir. Na próxima abertura, caia com um galão e confira a derrota.
 3. Recomece. Confira câmera, tanque, galões, distância e ciclo parado até acelerar. Reinicie o personagem durante a viagem para testar o consumo da chance.
 
 **Cooperativo**
+
+- Separem os alvos. Libertem um aliado durante a recarga. Tentem ajudar ao mesmo tempo e testem desconexão e reinicialização durante o arrasto.
 
 1. Deixe um aliado na loja e o outro no carro. Alterne os assentos entre tentativas. Assuma a direção, confira a câmera do incapacitado e resgate antes ou depois do fechamento.
 2. Solte no quarto segundo, afaste-se, cruze uma parede e reinicie o personagem durante a ajuda. Cada nova tentativa exige os 5 s completos. Teste a queda de quem leva combustível.

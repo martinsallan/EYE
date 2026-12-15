@@ -29,6 +29,7 @@ local function jointAt(part, name)
 			endFrame = motor.C0.Rotation * motor.C1:Inverse(),
 		}
 	end
+	return nil
 end
 
 local function lowestY(frame, halfSize)
@@ -113,6 +114,18 @@ local function updateWalk(rig, dt)
 		return
 	end
 	local state = humanoid:GetState()
+	local player = Players:GetPlayerFromCharacter(rig.character)
+	local struggle = player and player:GetAttribute("Struggle")
+	if struggle then
+		local twist = math.sin(workspace:GetServerTimeNow() * 9 + struggle) * 0.21
+		pose(rig.waist, CFrame.Angles(-0.12, twist, 0), 1)
+		pose(rig.neck, CFrame.Angles(0.3, -twist, 0), 1)
+		pose(rig.leftArm, CFrame.Angles(1.4 + twist, 0, -0.48), 1)
+		pose(rig.rightArm, CFrame.Angles(1.4 - twist, 0, 0.48), 1)
+		pose(rig.leftLeg, CFrame.Angles(-0.4 + twist, 0, 0), 1)
+		pose(rig.rightLeg, CFrame.Angles(-0.4 - twist, 0, 0), 1)
+		return
+	end
 	if humanoid.Health <= 0 or humanoid.Sit or humanoid.SeatPart or humanoid.PlatformStand
 		or (state ~= Enum.HumanoidStateType.Running and state ~= Enum.HumanoidStateType.Landed)
 		or (rig.isLocal and humanoid.FloorMaterial == Enum.Material.Air) then

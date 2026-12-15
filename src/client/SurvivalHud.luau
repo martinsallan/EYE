@@ -12,13 +12,66 @@ end
 
 return function(gui, hud, vehicle, config, records)
 	local remote = vehicle:WaitForChild("SurvivalAction")
+	local candidate, holding, pressed, started, acknowledged, finished
+	local defend = ui.button(gui, "Defend", "")
+	defend.AnchorPoint = Vector2.new(1, 0.5)
+	defend.Position = UDim2.new(1, -16, 0.46, 0)
+	defend.Size = UDim2.fromOffset(184, 50)
+	defend.Visible = false
+	local function press()
+		if defend.Visible then
+			remote:FireServer("Defend")
+		end
+	end
+	defend.Activated:Connect(press)
+	input.InputBegan:Connect(function(key, processed)
+		if not processed and (key.KeyCode == Enum.KeyCode.G or key.KeyCode == Enum.KeyCode.ButtonR1) then
+			press()
+		end
+	end)
+
+	local function defense(root, now)
+		local prefix = if input.PreferredInput == Enum.PreferredInput.Gamepad then "RB · "
+			elseif input.PreferredInput == Enum.PreferredInput.Touch then "" else "G · "
+		local count = player:GetAttribute("Struggle")
+		if count then
+			defend.Visible = true
+			defend.Text = prefix .. ("Escapar  %d/%d"):format(count, config.EscapePresses)
+			hud.cue.Text = "AGARRADO · Pressione várias vezes"
+			hud.cue.TextColor3 = ui.danger
+			return true
+		end
+		if player:GetAttribute("RescueEnd") or holding then return false end
+		for _, other in Players:GetPlayers() do
+			local part = rootOf(other)
+			if other:GetAttribute("Struggle") and part and reachable(root, part, config.PushRange) then
+				defend.Visible = true
+				defend.Text = prefix .. "Libertar aliado"
+				return false
+			end
+		end
+		for _, part in game.CollectionService:GetTagged("StoneResident") do
+			local mode = part:GetAttribute("Mode")
+			if mode ~= "Frozen" and mode ~= "Drag" and (root.Position-part.Position).Magnitude < 16 then
+				local delayLeft = (player:GetAttribute("PushEnd") or 0) - now
+				defend.Visible = true
+				defend.Text = prefix .. (if delayLeft > 0 then ("Pausa %.1f s"):format(delayLeft)
+					elseif (root.Position-part.Position).Magnitude > config.PushRange then "Empurrar · perto" else "Empurrar")
+				if mode == "Windup" then
+					hud.cue.Text = "INVESTIDA · Desvie para o lado"
+					hud.cue.TextColor3 = ui.danger
+					break
+				end
+			end
+		end
+		return false
+	end
 	local action = ui.button(gui, "Rescue", "")
 	action.AnchorPoint = Vector2.new(0.5, 0.5)
 	action.Position = UDim2.fromScale(0.5, 0.47)
 	action.Size = UDim2.fromOffset(246, 48)
 	action.Visible = false
 	local bar = ui.block(action, "Progress", UDim2.new(0, 5, 1, -6), UDim2.fromOffset(0, 3), ui.amber)
-	local candidate, holding, pressed, started, acknowledged, finished
 	local following
 
 	local function cancel()
@@ -94,6 +147,7 @@ return function(gui, hud, vehicle, config, records)
 	end
 
 	return function(match, now, seat)
+		defend.Visible = false
 		local down = player:GetAttribute("DownCause")
 		local watchId = player:GetAttribute("Watching")
 		local other = watchId and Players:GetPlayerByUserId(watchId)
@@ -140,6 +194,11 @@ return function(gui, hud, vehicle, config, records)
 			hud.exposure.Text = "PROTEGIDO"
 		end
 		if not root or records.Enabled then
+			action.Visible = false
+			return
+		end
+		if not seat and defense(root, now) then
+			cancel()
 			action.Visible = false
 			return
 		end
