@@ -6,7 +6,7 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 **Primeiro bloco · seis etapas implementadas, validação em Play pendente.** Chegue à loja, sobreviva à abertura, resgate o grupo e [reabasteça](docs/GAME_DESIGN.md#reabastecer-e-partir) para seguir sob o viaduto. A bomba depende da alavanca atrás do balcão. A sucata no pátio oferece uma reserva independente.
 
-**Caminhonete v01 a 85% com [direção progressiva e suspensão](docs/ARCHITECTURE.md#direção-e-suspensão).** Em Play, compare correções curtas, curvas sustentadas e frenagem com o comando oposto. Cruze a borda do asfalto em diagonal e confira o contato dos pneus, a acomodação e a visão da estrada e do Olho. Compare teclado, analógico e toque.
+**Caminhonete v01 a 85% com [direção progressiva e suspensão](docs/ARCHITECTURE.md#direção-e-suspensão).** A colisão distingue a altura dos para-choques da proteção dos eixos. Em Play, suba e desça os barrancos suaves de frente, em diagonal e de ré. Observe o contato dos pneus na crista e a visão da estrada e do Olho. Compare correções curtas, curvas sustentadas e frenagem com o comando oposto no teclado, analógico e toque.
 
 **[Cabine articulada](docs/ARCHITECTURE.md#cabine-articulada) em dupla.** Entre pelos dois lados ao mesmo tempo, confira as mãos em curva e em ré e teste a defesa do passageiro. Compare a saída normal em rampa com a saída imediata em movimento. Observe os dois suportes e o bocal traseiro durante o balanço. A cabine continua exposta.
 

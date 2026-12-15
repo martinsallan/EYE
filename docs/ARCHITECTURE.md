@@ -104,7 +104,7 @@ Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 
 ### Direção e suspensão
 
-[FreeDrive](../src/server/FreeDrive.luau) mantém a trajetória no servidor. A cada proposta de deslocamento, lê o piso e o material sob os quatro cubos, verifica as normais e testa o volume do carro com varredura e sobreposição. Só o percurso aceito consome combustível. A Escultura mede a curva e a frenagem nessa trajetória e usa a pose suspensa para alcançar a caçamba e os ocupantes.
+[FreeDrive](../src/server/FreeDrive.luau) mantém a trajetória no servidor. A cada proposta de deslocamento, lê o piso e o material sob os quatro cubos, verifica as normais e testa dois volumes com varredura e sobreposição. Na escala de 85%, a proteção da carroceria começa a 2,55 studs do chão e cobre os para-choques. A proteção inferior começa a 1,15 stud e termina 0,85 stud além de cada eixo, deixando espaço para entrar e sair de aclives. Só o percurso aceito consome combustível. A Escultura mede a curva e a frenagem nessa trajetória e usa a pose suspensa para alcançar a caçamba e os ocupantes.
 
 [DriveDynamics](../src/server/DriveDynamics.luau) integra direção, velocidade e quatro molas em intervalos de até 1/120 s, sem repetir as sondas nos subpassos. A média das alturas move a carroceria, as diferenças entre eixos e lados a inclinam e a diferença diagonal fica nas rodas. O pivô do veículo carrega bancos, cabine, bocal e encaixes. O retorno ao repouso continua após a parada, inclusive com tanque vazio.
 

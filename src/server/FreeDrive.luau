@@ -6,8 +6,12 @@ local surfaces = {
 	[Enum.Material.Sand] = 0.7, [Enum.Material.Pebble] = 0.45,
 	[Enum.Material.Grass] = 1, [Enum.Material.LeafyGrass] = 1,
 }
-local HULL_SIZE = Vector3.new(11.1, 9.56, 26.3) * pickup.ratio
-local HULL_OFFSET = pickup.pose(CFrame.new(0, 5.08, 0.72))
+-- Alturas medidas a partir do chão na v01. As extremidades sobem até
+-- os para-choques, enquanto os diferenciais ficam perto dos eixos.
+local WIDTH = 11.1 * pickup.ratio
+local BUMPER = 3 * pickup.ratio
+local ROOF = (5.08 + 9.56/2 + GROUND_CLEARANCE) * pickup.ratio
+local UNDERBODY = 1.35 * pickup.ratio
 
 return function(vehicle, config)
 	local cast = RaycastParams.new()
@@ -28,16 +32,29 @@ return function(vehicle, config)
 	vehicle.PassengerSeat:GetPropertyChangedSignal("Occupant"):Connect(filterOccupants)
 	filterOccupants()
 
-	local hull = Instance.new("Part")
-	hull.Name = "DriveClearance"
-	hull.Size = HULL_SIZE
-	hull.CFrame = vehicle:GetPivot() * HULL_OFFSET
-	hull.Transparency = 1
-	hull.Anchored = true
-	hull.CanCollide = false
-	hull.CanTouch = false
-	hull.CanQuery = false
-	hull.Parent = vehicle
+	local function clearance(name, length, centerZ, bottom, top)
+		local offset = CFrame.new(0, (top+bottom)/2 - GROUND_CLEARANCE, centerZ)
+		local hull = Instance.new("Part")
+		hull.Name = name
+		hull.Size = Vector3.new(WIDTH, top-bottom, length)
+		hull.CFrame = vehicle:GetPivot() * offset
+		hull.Transparency = 1
+		hull.Anchored = true
+		hull.CanCollide = false
+		hull.CanTouch = false
+		hull.CanQuery = false
+		hull.Parent = vehicle
+		return function(from, to, delta)
+			if delta.Magnitude > 0 and workspace:Blockcast(from * offset, hull.Size, delta, cast) then
+				return false
+			end
+			local previous = hull.CFrame
+			hull.CFrame = to * offset
+			local clear = #workspace:GetPartsInPart(hull, overlap) == 0
+			hull.CFrame = previous
+			return clear
+		end
+	end
 
 	local contactsAtRest = {}
 	local body = vehicle:FindFirstChild("Bodywork")
@@ -56,6 +73,8 @@ return function(vehicle, config)
 	local tune = config.Ride
 	local halfTrack, halfBase = contactsAtRest[4].X, contactsAtRest[4].Z
 	local hub = contactsAtRest[4].Y
+	local bodyClear = clearance("DriveClearance", 26.3 * pickup.ratio, 0.72 * pickup.ratio, BUMPER, ROOF)
+	local axleClear = clearance("AxleClearance", 2*halfBase + 1.7, 0, UNDERBODY, BUMPER)
 	local track = vehicle:GetPivot()
 	local state = dynamics.new()
 	local ground = table.create(4, 0)
@@ -108,11 +127,9 @@ return function(vehicle, config)
 			pose = track:Lerp(pose, fraction)
 			delta = pose.Position - track.Position
 		end
-		hull.CFrame = pose * HULL_OFFSET
-		local hit = delta.Magnitude > 0 and workspace:Blockcast(track * HULL_OFFSET, HULL_SIZE, delta, cast)
-		local clear = not hit and #workspace:GetPartsInPart(hull, overlap) == 0
-		hull.CFrame = vehicle:GetPivot() * HULL_OFFSET
-		if not clear then return nil end
+		if not bodyClear(track, pose, delta) or not axleClear(track, pose, delta) then
+			return nil
+		end
 
 		local distance = if fraction < 1 or math.abs(travel) >= maxDistance then maxDistance
 			else math.min(delta.Magnitude, maxDistance)
