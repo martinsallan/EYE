@@ -15,6 +15,8 @@ local chapter = sceneName == "TheEyeChapter01"
 local config = if chapter then configs.Chapter else configs.Reference
 local scene = workspace:WaitForChild(sceneName)
 local vehicle = scene:WaitForChild("Vehicle")
+local fuelNetwork = if chapter then vehicle:WaitForChild("FuelNetwork") else nil
+local stationPump = fuelNetwork and fuelNetwork:FindFirstChild("Viaduct")
 local palette = {
 	Adormecido = Color3.fromRGB(133, 194, 255),
 	Despertando = Color3.fromRGB(255, 207, 110),
@@ -142,7 +144,7 @@ local function roadHint()
 	if z > exit + 95 then
 		return "Siga a avenida. Solte o acelerador para frear."
 	elseif z > exit - 30 then
-		return "Posto da saída. Desça para buscar combustível."
+		return "Galão na saída, à direita."
 	elseif z > village + 100 then
 		return "Procure a caixa d’água do povoado."
 	elseif z > cache - 35 then
@@ -186,8 +188,11 @@ local function render()
 	local passenger = chapter and seat and seat == vehicle:FindFirstChild("PassengerSeat")
 	local driveHint = if touch then "Use as setas na tela para dirigir."
 		elseif gamepad then "Dirija com o direcional." else "Dirija com WASD ou setas. Espaço para sair."
-	local refuel = if seat then "Desça e leve o galão à tampa dourada."
+	local canAmount = player:GetAttribute("CanAmount") or 0
+	local refuel = if chapter and canAmount == 0 then "Encha na bomba ou extraia da sucata."
+		elseif seat then "Desça e leve o galão à tampa dourada."
 		elseif touch or gamepad then "Abasteça na tampa dourada atrás do carro."
+		elseif chapter then "Segure R na tampa dourada atrás do carro."
 		else "Use R na tampa dourada atrás do carro."
 	local nearby = root and (root.Position - vehicle:GetPivot().Position).Magnitude <= 15
 	hud.layout(match, touch, active or nearby or not chapter, records.Enabled, carrying)
@@ -211,6 +216,8 @@ local function render()
 	if sheltered then
 		cue.Text = if awake or warning then "Fique na loja até o Olho fechar."
 			elseif petrification > 0 then "A pedra está recuando."
+			elseif stationPump and not stationPump:GetAttribute("Online") then "Religue a bomba atrás do balcão."
+			elseif stationPump and stationPump:GetAttribute("Amount") > 0 then "Leve um galão até a bomba no pátio."
 			else "Volte ao carro para seguir viagem."
 	elseif awake then
 		cue.Text = if seat then "O carro não protege. Entre na loja!"
@@ -254,7 +261,8 @@ local function render()
 		elseif warning and not sheltered then ui.amber else light
 	hud.stone.Text = ("PETRIFICAÇÃO   %d%%"):format(math.floor(petrification*100))
 	hud.crust(petrification, if exposureState == "Open" then ui.danger else light)
-	hud.cargo.Text = if carrying then "GALÃO EM MÃOS   /   TAMPA TRASEIRA"
+	hud.cargo.Text = if chapter and carrying then ("GALÃO  %.1f / %d   ·   LIVRE  %.1f"):format(canAmount,config.FuelSystem.Capacity,config.FuelSystem.Capacity-canAmount)
+		elseif carrying then "GALÃO EM MÃOS   /   TAMPA TRASEIRA"
 		elseif not active then "OFICINA DA NINA"
 		elseif piloting then "PILOTO   /   TORRE DO ECLIPSE"
 		elseif passenger then "PASSAGEIRO   /   TORRE DO ECLIPSE" else "TORRE DO ECLIPSE"

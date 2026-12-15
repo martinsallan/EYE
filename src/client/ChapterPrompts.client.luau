@@ -40,7 +40,7 @@ prompts.PromptShown:Connect(function(prompt, input)
 	local button = ui.button(stack, prompt.Name, "")
 	button.BackgroundColor3 = ui.ink
 	button.Size = UDim2.fromOffset(216, 52)
-	button.LayoutOrder = if prompt.Name == "Refuel" then 1 else 2
+	button.LayoutOrder = 2
 	buttons[prompt] = button
 	local badge = ui.label(button, "Key", 6, 5, 48, 42, 23)
 	badge.Text = key
@@ -61,7 +61,6 @@ prompts.PromptShown:Connect(function(prompt, input)
 	ui.reveal(button)
 end)
 
--- O servidor habilita o bocal para a dupla. Só o portador pode usá-lo.
 local records = screens:WaitForChild("CityRecords")
 local hud = screens:WaitForChild("EyeCycle"):WaitForChild("Instruments")
 while not workspace:GetAttribute("JourneyScene") do
@@ -73,6 +72,7 @@ if workspace:GetAttribute("JourneyScene") ~= "TheEyeChapter01" then
 end
 local vehicle = workspace:WaitForChild("TheEyeChapter01"):WaitForChild("Vehicle")
 local configs = require(game.ReplicatedStorage.TheEyeShared.CycleConfig)
+local fuel = require(script.Parent.FuelControls)(stack, vehicle, configs.Chapter)
 local function refresh()
 	stack.Position = UDim2.fromScale(0.5, if gui.AbsoluteSize.Y < 420 then 0.71 else 0.65)
 	local avatar = player.Character
@@ -81,13 +81,11 @@ local function refresh()
 	gui.Enabled = hud.Visible and not records.Enabled and humanoid ~= nil and not humanoid.SeatPart
 		and not player:GetAttribute("DownCause") and not player:GetAttribute("RescueEnd") and not player:GetAttribute("Struggle")
 		and (match == "Ready" or match == "Active")
+	fuel(gui.Enabled and humanoid and humanoid.RootPart)
 	for prompt, button in buttons do
 		if not prompt.Parent then
 			remove(prompt)
-		elseif prompt.Name == "Refuel" then
-			button.Visible = player:GetAttribute("CarryingFuel") == true
-				and (vehicle:GetAttribute("Fuel") or 0) < configs.Chapter.TankCapacity
-		elseif prompt.Name == "Collect" then
+		elseif prompt.Name == "Board" then
 			button.Visible = not player:GetAttribute("CarryingFuel")
 		end
 	end

@@ -16,7 +16,7 @@ local function place(root, pose)
 	root.AssemblyAngularVelocity = Vector3.zero
 end
 
-return function(vehicle, config, setStone, release, defeat, restart, insideShelter)
+return function(vehicle, config, setStone, release, defeat, restart, insideShelter, interruptFuel)
 	local origin = vehicle:GetPivot()
 	local records, online, holds, watching = {}, {}, {}, {}
 	local solo, active, round = nil, false, 1
@@ -190,11 +190,13 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		elseif action == "Pry" and active and api.canAct(player) then
 			sculpture.pry(player, target)
 		elseif action == "Defend" and active and not data.cause then
+			interruptFuel(player)
 			defense.action(player, api.canAct(player))
 		elseif action == "Cancel" then
 			cancel(player)
 		elseif action == "Begin" and typeof(target) == "Instance" and online[target]
 			and api.canAct(player) and not target:GetAttribute("HelpEnd") and valid(player, target) then
+			interruptFuel(player)
 			local deadline = workspace:GetServerTimeNow() + config.RescueSeconds
 			holds[player] = {target = target, deadline = deadline}
 			player:SetAttribute("RescueEnd", deadline)

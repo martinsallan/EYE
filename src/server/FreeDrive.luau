@@ -95,7 +95,7 @@ return function(vehicle, config)
 		local rate = if accelerating then config.DriveAcceleration else config.DriveBraking
 		speed += math.clamp(target - speed, -rate * seconds, rate * seconds)
 		local travel = math.min(math.abs(speed) * seconds, maxDistance)
-		if travel <= 1e-5 then
+		if travel <= 1e-5 and travel < maxDistance then
 			return 0, speed
 		end
 
@@ -112,14 +112,16 @@ return function(vehicle, config)
 				delta = targetPose.Position - current.Position
 			end
 			hull.CFrame = targetPose * HULL_OFFSET
-			local hit = workspace:Blockcast(current * HULL_OFFSET, HULL_SIZE, delta, cast)
+			local hit = delta.Magnitude > 0 and workspace:Blockcast(current * HULL_OFFSET, HULL_SIZE, delta, cast)
 			local clear = not hit and #workspace:GetPartsInPart(hull, overlap) == 0
 			hull.CFrame = current * HULL_OFFSET
 			if clear then
 				vehicle:PivotTo(targetPose)
 				roll = (roll - math.sign(speed) * delta.Magnitude / WHEEL_RADIUS) % (2 * math.pi)
 				poseWheels(steering)
-				return delta.Magnitude, speed
+				-- O último passo pode arredondar para a posição atual na precisão do mundo.
+				if travel == maxDistance then return maxDistance, speed end
+				return math.min(delta.Magnitude, maxDistance), speed
 			end
 		end
 

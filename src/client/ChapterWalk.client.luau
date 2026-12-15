@@ -190,6 +190,72 @@ RunService.PreAnimation:Connect(function()
 	table.clear(original)
 end)
 
+local chapter = workspace:WaitForChild("TheEyeChapter01")
+local vehicle = chapter:WaitForChild("Vehicle")
+local points = require(game.ReplicatedStorage.TheEyeShared.FuelPoints)
+
+-- Um segmento rígido por braço no R6. A alça acompanha a mão após a pose.
+local function handleFuel(player, rig, dt)
+	local id = player:GetAttribute("FuelAction")
+	local network = vehicle:FindFirstChild("FuelNetwork")
+	local node = id and network and network:FindFirstChild(id)
+	local holding = player:GetAttribute("CarryingFuel")
+	local active = node or holding
+	local weight = rig.load or 0
+	if holding ~= rig.carrying then
+		if holding or rig.carrying then rig.lift = 0.36 end
+		rig.carrying = holding
+		rig.reach = nil
+	end
+	if not active and weight < 0.01 and not rig.lift then return end
+	if player:GetAttribute("Struggle") or player:GetAttribute("DownCause") or rig.humanoid.Sit then
+		rig.load, rig.use, rig.lift, rig.reach = 0, 0, nil, nil
+		return
+	end
+	weight += ((if active then 1 else 0)-weight)*(1-math.exp(-dt*14))
+	rig.load = weight
+	local time = workspace:GetServerTimeNow()
+	local swing = math.cos(rig.phase*TAU)*rig.weight
+	local right = CFrame.Angles(0.29+0.105*swing,0,0.16)
+	local left = CFrame.identity
+	local use = rig.use or 0
+	use += ((if node then 1 else 0)-use)*(1-math.exp(-dt*10))
+	rig.use = use
+	if node then
+		local point = points.frame(node, vehicle)
+		local delta = rig.root.CFrame:PointToObjectSpace(point.Position)
+		local yaw = math.clamp(math.atan2(-delta.X, math.max(0.2,-delta.Z)), -0.85, 0.85)
+		local kind = node:GetAttribute("Kind")
+		local height = math.atan2(delta.Y, math.max(1,delta.Magnitude))
+		local lift = if kind == "Tank" then 1.99 elseif kind == "Switch" then 1.41 else 0.94
+		local reach = CFrame.Angles(0,yaw,0)*CFrame.Angles(lift+height+0.036*math.sin(time*7),0,-0.24)
+		if kind == "Switch" and holding then
+			rig.reach = nil
+			left = reach
+		else
+			rig.reach = reach
+			left = CFrame.Angles(0,yaw*0.55,0)*CFrame.Angles(lift-0.25+height,0,0.49)
+		end
+	end
+	if rig.reach then right = right:Lerp(rig.reach,use) end
+	local function layer(joint, rotation, strength)
+		local base = original[joint.motor]
+		pose(joint, rotation, strength)
+		if base then original[joint.motor] = base end
+	end
+	layer(rig.rightArm, right, weight)
+	if rig.lift then
+		rig.lift = math.max(0,rig.lift-dt)
+		local bend = math.sin(math.pi*rig.lift/0.36)
+		layer(rig.waist,CFrame.Angles(-0.38,0.1,-0.08),bend)
+		layer(rig.rightArm,CFrame.Angles(0.87,0,-0.08),bend)
+		if rig.lift == 0 then rig.lift = nil end
+	elseif node then
+		layer(rig.leftArm, left, use)
+		layer(rig.waist, CFrame.Angles(-0.15,0.09,0),use)
+	end
+end
+
 local nextScan = 0
 RunService.PreSimulation:Connect(function(simulationDelta)
 	local dt = math.min(simulationDelta, 0.10)
@@ -211,6 +277,7 @@ RunService.PreSimulation:Connect(function(simulationDelta)
 			rigs[player] = nil
 		else
 			updateWalk(rig, dt)
+			handleFuel(player, rig, dt)
 		end
 	end
 end)

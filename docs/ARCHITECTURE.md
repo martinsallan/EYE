@@ -37,7 +37,7 @@ Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode 
 
 **Cena de referência** · [Escultura v03](../assets/places/escultura-v03.rbxl) · etapa 4, com o código da revisão `2352194`.
 
-A etapa 5 usa a mesma cena. Se faltar `ReplicatedStorage.Escultura`, importe o [GLB v03](../assets/escultura/escultura-v03.glb) com rig personalizado, escala Stud e textura. Mova o modelo inteiro para esse caminho fora das pastas Rojo. Confira `RootPart.Origin`, 21 ossos, nove malhas articuladas e a [altura visível](../assets/CATALOG.md#escultura). Não deixe outra instância no Workspace.
+As etapas 5 e 6 usam a mesma cena. Se faltar `ReplicatedStorage.Escultura`, importe o [GLB v03](../assets/escultura/escultura-v03.glb) com rig personalizado, escala Stud e textura. Mova o modelo inteiro para esse caminho fora das pastas Rojo. Confira `RootPart.Origin`, 21 ossos, nove malhas articuladas e a [altura visível](../assets/CATALOG.md#escultura). Não deixe outra instância no Workspace.
 
 1. Abra uma **cópia** do RBXL. Ela já inclui oficina, cidade, estrada, povoado, loja do posto, saída sob o viaduto, terreno e iluminação. Evite repetir as montagens de `src/studio/` ou sobrepor os modelos do catálogo.
 2. Siga a [sincronização](#sincronização) com o código da revisão desejada. Para obter o jogo atual, use o código atual do Git. O acabamento do veículo, os efeitos, a interface e o áudio são montados em execução.
@@ -72,9 +72,9 @@ Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as d
 
 | Assunto | Onde começar | Regra a preservar |
 | --- | --- | --- |
-| Partida | [Transport](../src/server/Transport.server.luau) e [CycleConfig](../src/shared/CycleConfig.luau) | O servidor coordena ciclo, combustível, coleta, exposição e recuperação individual. Valida estado, proximidade e frequência. Cada coleta tem efeito uma única vez. |
+| Partida | [Transport](../src/server/Transport.server.luau) e [CycleConfig](../src/shared/CycleConfig.luau) | O servidor coordena ciclo, combustível, coleta, exposição e recuperação individual. Valida estado, proximidade e frequência. O capítulo usa galões reutilizáveis. A pista técnica mantém a coleta original. |
 | Direção | [ChapterDrive](../src/client/ChapterDrive.client.luau) e [FreeDrive](../src/server/FreeDrive.luau) | O cliente envia comandos. O servidor valida o piloto, controla aceleração, frenagem e ré, ajusta o chassi com quatro sondas e cobra pela distância real. |
-| Veículo e recursos | [ChapterIdentity](../src/server/ChapterIdentity.luau), [RouteProps](../src/server/RouteProps.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) | Separe a malha visual dos assentos, colisões, volumes e pontos de interação. |
+| Veículo e recursos | [ChapterIdentity](../src/server/ChapterIdentity.luau), [FuelService](../src/server/FuelService.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) | Separe a malha visual dos assentos, colisões, volumes e pontos de interação. |
 | Abertura e leitura | [CityOpening](../src/client/CityOpening.luau) e [CityRecords](../src/client/CityRecords.client.luau) | Preserve o trajeto da câmera, a visão do Olho e os recados do bairro. |
 | Alertas e interface | [CycleHud](../src/client/CycleHud.client.luau), [Instruments](../src/client/Instruments.luau) e [RoadAudio](../src/client/RoadAudio.luau) | Use o estado replicado, emita um sinal por evento e preserve o áudio de direção durante a abertura. |
 | Proteção e pedra | [Transport](../src/server/Transport.server.luau) e [Petrification](../src/client/Petrification.client.luau) | A apresentação acompanha os limites e valores calculados pelo servidor. |
@@ -94,13 +94,22 @@ Preserve as fontes e exporte modelos reutilizáveis separadamente. Registre as d
 Em `Workspace.TheEyeChapter01`, preserve as seguintes referências.
 
 - **Percurso** — `WorkshopSpawn` marca o nascimento. `Route.Waypoints` define o traçado. `Route.Arrival` é a referência de posição do viaduto para a montagem e as dicas. `ViaductAscent.Saída do posto` prolonga o asfalto por 96 studs. A partida permanece ativa após a passagem.
-- **Recursos** — `Route.Resources.Fuel` contém os galões com `FuelAmount` e `Label`. O servidor valida coleta e transferência, consome o galão uma vez e devolve à origem o item carregado se o portador sair.
+- **Recursos** — `Route.Resources.Fuel` contém marcadores estáticos. O capítulo usa o nome e a pose para [iniciar galões](#combustível-do-capítulo). `FuelAmount` e `Label` pertencem ao sistema anterior.
 - **Abrigos** — marque cada volume interno com a tag `EyeShelter`. Use partes ancoradas e invisíveis, sem colisão, toque, consulta ou sombra, sob a cena ativa. O servidor reúne os volumes no início e testa a posição de `HumanoidRootPart` nos eixos locais de cada um. Para plantas irregulares, combine volumes. Alinhe os limites às soleiras e exclua pátios e telhados. A loja usa `ViaductAscent.ArrivalStation.Interior`.
 - **Estado individual** — `Exposure` no personagem vale `Shelter` no interior, `Open` durante a exposição, `Down` na incapacitação e `Safe` no restante. `Petrification` varia de 0 a 1. A recuperação restaura a velocidade original. `Player.DownCause` identifica a queda. O servidor chama `survival.incapacitate(player, cause)` com `Stone` ou `Reset`. A causa `Sculpture` bloqueia a recuperação até o primeiro fechamento quando aplicada durante a abertura.
 - **Partida** — `Vehicle.MatchState` passa de `Ready` a `Active` na primeira aceleração. Em `Defeat`, o evento `SurvivalAction` aceita `Restart`. O servidor passa por `Resetting`, incrementa `Round` e volta a `Ready`. O retorno usa o pivô inicial do carro. `WorkshopSpawn` fica na casa da introdução.
 - **Resgate** — `SurvivalAction` recebe `Begin`, `Cancel` e `Finish`. O servidor publica `RescueEnd` para quem ajuda e `HelpEnd` para a vítima. A conclusão exige a confirmação do cliente e o prazo vencido no servidor. `AutoEnd` e `GraceEnd` usam o mesmo relógio de servidor. A trilha técnica não instala esse sistema.
 - **Veículo** — mantenha o pivô do chassi, os dois assentos e os eixos das rodas. `Vehicle.Bodywork` contém a carroceria. O servidor usa `FuelFiller`, alinhado à tampa dourada, para o prompt e a validação de distância.
 - **Iluminação** — o atributo `Lighting.ChapterDuskAuthored` preserva a luz autoral durante a partida.
+
+### Combustível do capítulo
+
+- [CycleConfig](../src/shared/CycleConfig.luau) centraliza o tanque e `Chapter.FuelSystem`. `Road` associa o nome do marcador ao saldo inicial. Para um marcador novo também vale o atributo numérico `InitialFuel`. Use identificadores únicos na rede, inclusive para os galões de `Stations[].Cans`.
+- [FuelScene](../src/server/FuelScene.luau) resolve `Path` a partir do capítulo. `At` e `Switch` são CFrames locais ao pivô do estabelecimento. Cada bomba aponta por `Model` para um conjunto com peças `Bomba` (frente −Z local) e `Ponteiro`. Cada sucata instancia uma cópia estática da carroceria com volume de colisão, sem bancos funcionais. Posicione o pivô do chassi 0,55 stud acima de piso plano. Configure `Id`, `Reserve` e `Rate` por fonte. Os encaixes usam `Slots` no referencial do veículo. Preserve `Bodywork` e seu attachment `FuelFiller`.
+- `Vehicle.FuelNetwork` replica descritores persistentes. O servidor controla `Ground`, `Owner` ou `Slot` por recipiente e `Amount`, `Capacity` e `Level`. `Stored` aponta para o galão no encaixe. `Busy` e `Started` reservam o ponto durante a ação. `Online` indica reativação. Não use a leitura arredondada do painel para calcular o saldo do tanque.
+- [FuelControls](../src/client/FuelControls.luau) envia `Begin`, `Hold`, `End` e `Drop` por `Action`. O servidor revalida personagem, disponibilidade, movimento e [alcance](../src/shared/FuelPoints.luau) de 4,6 studs com passagem livre. Comando sem renovação por 0,85 s libera o ponto. Cada parcela usa o menor valor entre saldo, espaço e vazão pelo tempo decorrido.
+- [CanPlacement](../src/server/CanPlacement.luau) busca piso livre pela normal, quatro cantos e consulta de volume. Se não houver espaço, a entrega manual mantém o galão na mão. Na perda forçada, o servidor tenta novamente no último apoio próximo. Os galões ancorados não recebem impulsos. [FuelEffects](../src/client/FuelEffects.luau) monta as representações próximas a partir dos descritores, inclusive para quem acaba de entrar. A pose R6 é aplicada depois da caminhada.
+- O fechamento do Olho mantém o estado de combustível. Defesa, resgate, captura, agarrão e saída de jogador interrompem o uso. O reinício limpa as interações e reconstrói os saldos no mesmo conjunto de pontos.
 
 ### Pista técnica opcional
 

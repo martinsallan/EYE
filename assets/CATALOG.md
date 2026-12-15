@@ -89,7 +89,9 @@ No Studio, a textura de cor é `rbxassetid://125808990589338`. A caixa inclui a 
 
 O comando `node assets/vehicles/model-salvage-car.mjs` gera a carroceria de 17 malhas com textura incorporada. Para remontar em uma base sem carroceria, importe em escala Stud com o pivô na origem. A origem coincide com o centro do chassi e a frente aponta para −Z. Bancos, rodas e tampa têm pivôs próprios. O roteiro de encaixe posiciona a tampa e as rodas.
 
-[WorkshopParts](../src/shared/WorkshopParts.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) montam os adereços em execução, sem colisão, toque ou consulta. O galão usa escala 0,68 no braço direito R6.
+[WorkshopParts](../src/shared/WorkshopParts.luau) e [VehicleEffects](../src/client/VehicleEffects.luau) montam os adereços em execução, sem colisão, toque ou consulta. O galão reutilizável usa escala 0,54 na mão direita R6, no chão e nos suportes. Mede aproximadamente 1,12 × 1,35 × 0,69 stud. Chapa óxido, dupla nervura em X, ferragens da alça, gargalo com tampa de latão e quatro marcas de nível nas duas faces.
+
+[FuelHardware](../src/client/FuelHardware.luau) monta os dois berços no vão traseiro esquerdo, com sapata, guias, cintas e trava. O conjunto do posto aproveita a bomba mecânica e substitui o ponteiro em execução. A alavanca esmaltada fica atrás do balcão. [FuelScene](../src/server/FuelScene.luau) deriva a carcaça de `Vehicle.Bodywork` com tonalidade envelhecida, casco ancorado e conexão traseira. [FuelEffects](../src/client/FuelEffects.luau) anima o conjunto e reutiliza sons locais de líquido, trava, motor e conclusão. As peças existem durante a partida. Não há nova importação nem alteração dos originais.
 
 ## Interface e áudio
 

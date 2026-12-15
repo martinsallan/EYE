@@ -50,7 +50,7 @@ else
 	vehicle:SetAttribute("RouteLength", length)
 end
 workspace:SetAttribute("JourneyScene", scene.Name)
-local pickups = require(script.Parent.RouteProps)(scene.Route, config, identity)
+local pickups = if chapter then {} else require(script.Parent.RouteProps)(scene.Route, config)
 local body = vehicle:FindFirstChild("Bodywork")
 if identity and not body then
 	identity.dressVehicle(vehicle)
@@ -78,7 +78,7 @@ local normalWalkSpeeds = {}
 local carrying = {}
 local throttle, steer = 0, 0
 local inputAt = -math.huge
-local survival
+local survival, logistics
 
 local function canAct(player)
 	return not survival or survival.canAct(player)
@@ -91,7 +91,8 @@ end
 
 local function publishFuel()
 	-- Arredonda para cima para que a reserva só mostre zero ao esgotar.
-	vehicle:SetAttribute("Fuel", math.ceil(fuel * 10) / 10)
+	local display = math.ceil(fuel * 10) / 10
+	vehicle:SetAttribute("Fuel", if fuel < config.TankCapacity then math.min(display, config.TankCapacity-0.1) else display)
 end
 
 local function insideShelter(position)
@@ -175,9 +176,6 @@ local function createPrompt(parent, name, objectText, key, distanceLimit)
 	prompt.RequiresLineOfSight = false
 	if chapter then
 		prompt.Style = Enum.ProximityPromptStyle.Custom
-		if name == "Refuel" then
-			prompt.GamepadKeyCode = Enum.KeyCode.ButtonY
-		end
 	end
 	prompt.Parent = parent
 	return prompt
@@ -185,8 +183,8 @@ end
 
 local drive = if chapter then nil
 	else createPrompt(driverSeat, "Drive", "Piloto · Espaço para sair", Enum.KeyCode.F, BOARD_DISTANCE)
-local deposit = createPrompt(refuelPoint, "Refuel", "Tanque compartilhado", Enum.KeyCode.R, INTERACTION_DISTANCE)
-deposit.ActionText = "Abastecer"
+local deposit = if chapter then nil else createPrompt(refuelPoint, "Refuel", "Tanque compartilhado", Enum.KeyCode.R, INTERACTION_DISTANCE)
+if deposit then deposit.ActionText = "Abastecer" end
 for _, pickup in pickups do
 	pickup.prompt = createPrompt(pickup.part, "Collect", "Galão de combustível", Enum.KeyCode.Q, INTERACTION_DISTANCE)
 	pickup.prompt.ActionText = "Coletar"
@@ -212,7 +210,7 @@ local function refreshControls()
 	for seat, prompt in boardPrompts do
 		prompt.Enabled = matchState ~= "Defeat" and not moving and seat.Occupant == nil
 	end
-	deposit.Enabled = matchState == "Active" and not moving and next(carrying) ~= nil
+	if deposit then deposit.Enabled = matchState == "Active" and not moving and next(carrying) ~= nil end
 	for _, pickup in pickups do
 		showResource(pickup, not pickup.used and not pickup.carrier)
 	end
@@ -237,7 +235,7 @@ for _, seat in { driverSeat, passengerSeat } do
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart")
-		if not canAct(player) or moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
+		if not canAct(player) or (chapter and player:GetAttribute("CarryingFuel")) or moving or seat.Occupant or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart
 			or not root or (root.Position - seat.Position).Magnitude > BOARD_DISTANCE then
 			return
 		end
@@ -279,6 +277,10 @@ for _, pickup in pickups do
 end
 
 local function releaseFuel(player)
+	if logistics then
+		logistics.release(player)
+		return
+	end
 	local pickup = carrying[player]
 	if pickup then
 		pickup.carrier = nil
@@ -287,22 +289,18 @@ local function releaseFuel(player)
 	end
 end
 
-deposit.Triggered:Connect(function(player)
-	local pickup = carrying[player]
-	if not pickup or moving or fuel >= config.TankCapacity
-		or (not chapter and fuel + pickup.amount > config.TankCapacity)
-		or not canInteract(player, refuelPoint) then
-		return
-	end
-	pickup.used = true
-	if chapter then
-		vehicle:SetAttribute("Transfers", (vehicle:GetAttribute("Transfers") or 0) + 1)
-	end
-	releaseFuel(player)
-	fuel = math.min(config.TankCapacity, fuel + pickup.amount)
-	publishFuel()
-	refreshControls()
-end)
+if deposit then
+	deposit.Triggered:Connect(function(player)
+		local pickup = carrying[player]
+		if not pickup or moving or fuel + pickup.amount > config.TankCapacity
+			or not canInteract(player, refuelPoint) then return end
+		pickup.used = true
+		releaseFuel(player)
+		fuel += pickup.amount
+		publishFuel()
+		refreshControls()
+	end)
+end
 
 if chapter then
 	local function release(player, seat)
@@ -316,6 +314,7 @@ if chapter then
 
 	local function defeat()
 		matchState = "Defeat"
+		logistics.cancel()
 		stopVehicle()
 		vehicle:SetAttribute("MatchState", matchState)
 		refreshControls()
@@ -325,18 +324,12 @@ if chapter then
 		matchState = "Resetting"
 		vehicle:SetAttribute("MatchState", matchState)
 		survival.reset()
-		for player in carrying do
-			releaseFuel(player)
-		end
-		for _, pickup in pickups do
-			pickup.used = false
-		end
 		moving, distance, fuel = false, 0, config.StartingFuel
 		throttle, steer, inputAt = 0, 0, -math.huge
 		vehicle:PivotTo(origin)
 		stopFreeDrive(true)
+		logistics.reset()
 		vehicle:SetAttribute("Distance", 0)
-		vehicle:SetAttribute("Transfers", 0)
 		state, phaseEnd, lastUpdate = "Adormecido", 0, 0
 		publishPhase()
 		publishFuel()
@@ -344,7 +337,12 @@ if chapter then
 		refreshControls()
 		vehicle:SetAttribute("MatchState", matchState)
 	end
-	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart, insideShelter)
+	logistics = require(script.Parent.FuelService)(scene, vehicle, filler, config, canAct,
+		function() return fuel end, function(delta)
+			fuel += delta
+			publishFuel()
+		end)
+	survival = require(script.Parent.Survival)(vehicle, config, setPlayerStone, release, defeat, restart, insideShelter, logistics.interrupt)
 end
 
 local function trackPlayer(player)
@@ -371,6 +369,7 @@ Players.PlayerAdded:Connect(trackPlayer)
 Players.PlayerRemoving:Connect(function(player)
 	if survival then
 		survival.leave(player)
+		logistics.leave(player)
 	end
 	releaseFuel(player)
 	refreshControls()
@@ -429,7 +428,6 @@ else
 end
 
 vehicle:SetAttribute("Distance", 0)
-vehicle:SetAttribute("Transfers", 0)
 publishPhase()
 publishFuel()
 refreshControls()
@@ -443,12 +441,13 @@ local function simulate(seconds)
 		local step, speed = freeStep(seconds, if freshInput then throttle else 0,
 			if freshInput then steer else 0, fuel / config.FuelPerStud)
 		if step > 0 then
+			if not moving then logistics.moved() end
 			distance += step
-			fuel = math.max(0, fuel - step * config.FuelPerStud)
+			fuel = if step >= fuel/config.FuelPerStud then 0 else fuel - step * config.FuelPerStud
 			vehicle:SetAttribute("Distance", math.floor(distance * 10) / 10)
 			publishFuel()
 		end
-		if fuel <= 1e-5 then
+		if fuel <= 0 then
 			fuel = 0
 			publishFuel()
 			stopVehicle()
@@ -504,6 +503,7 @@ RunService.Heartbeat:Connect(function(dt)
 	simulate(now - lastUpdate)
 	if survival then
 		survival.defend(now, dt, state == "Acordado")
+		logistics.step(now)
 	end
 	lastUpdate = now
 end)

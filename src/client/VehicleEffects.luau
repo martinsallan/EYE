@@ -14,8 +14,7 @@ local function audio()
 	output.Parent = SoundService
 	local tracks = {}
 	for key, file in {
-		lift = "switch.wav", pour = "impact_water.mp3",
-		stone = "bass.wav", slosh = "impact_water.mp3",
+		stone = "bass.wav",
 	} do
 		local track = Instance.new("AudioPlayer")
 		track.Name = key
@@ -96,16 +95,14 @@ return function(vehicle)
 	local sound = audio()
 	local trim = if vehicle:FindFirstChild("Bodywork") then fittings() else nil
 	local previous = vehicle:GetPivot()
-	local phase, turn, transfer, stride = 0, 0, 0, 0
-	local cans = {}
+	local phase, turn, transfer = 0, 0, 0
+	local filler = vehicle:WaitForChild("FuelNetwork"):WaitForChild("Filler")
 	local player = Players.LocalPlayer
 	local exposure, active
 	local load, jolt = 0, 0
-	local transfers = vehicle:GetAttribute("Transfers") or 0
 	RunService.PreRender:Connect(function(dt)
 		local pose = vehicle:GetPivot()
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
-		local count = vehicle:GetAttribute("Transfers") or 0
 		local character = player.Character
 		local state = character and character:GetAttribute("Exposure")
 		local delta = pose.Position - previous.Position
@@ -113,13 +110,7 @@ return function(vehicle)
 			local yaw = previous.LookVector:Cross(pose.LookVector).Y
 			turn += (math.clamp(yaw*24, -1.3, 1.3)-turn)*(1-math.exp(-dt*10))
 			phase = (phase + delta.Magnitude*0.63) % (2*math.pi)
-			transfer = math.max(0, transfer-dt)
-			if count ~= transfers then
-				transfer = 1
-				if workspace.CurrentCamera and (workspace.CurrentCamera.CFrame.Position-pose.Position).Magnitude < 55 then
-					sound("pour", 1.35, 0.28)
-				end
-			end
+			transfer += ((if filler:GetAttribute("Busy") then 1 else 0)-transfer)*(1-math.exp(-dt*11))
 			if state ~= exposure then
 				if state == "Open" then
 					sound("stone", 0.65, 0.33)
@@ -129,58 +120,15 @@ return function(vehicle)
 			end
 		elseif active then
 			sound()
-			phase, turn, transfer, stride = 0, 0, 0, 0
+			phase, turn, transfer = 0, 0, 0
 		end
-		previous, exposure, transfers, active = pose, state, count, playing
+		previous, exposure, active = pose, state, playing
 		if trim then
 			local grip = vehicle:GetAttribute("GripCount") or 0
 			if playing and grip ~= load then jolt = 0.065 * (grip-load) end
 			load = grip
 			jolt = if playing then jolt * math.exp(-dt*9) else 0
-			trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, math.sin(transfer*math.pi))
-		end
-
-		for _, carrier in Players:GetPlayers() do
-			local avatar = carrier.Character
-			local arm = avatar and avatar:FindFirstChild("Right Arm")
-			if playing and arm and carrier:GetAttribute("CarryingFuel") then
-				local can = cans[carrier]
-				if not can then
-					can = parts.can(F())
-					can:ScaleTo(0.68)
-					can.Parent = workspace
-					cans[carrier] = can
-					if carrier == player then
-						stride = 0
-						sound("lift", 0.84, 0.4)
-					end
-				end
-				local humanoid = avatar:FindFirstChildOfClass("Humanoid")
-				if humanoid and humanoid.SeatPart and avatar:FindFirstChild("Torso") then
-					can:PivotTo(avatar.Torso.CFrame*F(0, 0, 0.94))
-				else
-					can:PivotTo(arm.CFrame*F(0.17, -1.52, -0.13)*R(0, math.pi/2, 0))
-					if carrier == player then
-						stride += arm.AssemblyLinearVelocity.Magnitude*dt
-						if stride > 28 then
-							stride = 0
-							sound("slosh", 1.8, 0.07)
-						end
-					end
-				end
-			elseif cans[carrier] then
-				if carrier == player then
-					sound("slosh")
-				end
-				cans[carrier]:Destroy()
-				cans[carrier] = nil
-			end
-		end
-	end)
-	Players.PlayerRemoving:Connect(function(carrier)
-		if cans[carrier] then
-			cans[carrier]:Destroy()
-			cans[carrier] = nil
+			trim(pose * F(0, -jolt, 0) * R(-jolt*0.13, 0, 0), phase, turn, transfer)
 		end
 	end)
 end

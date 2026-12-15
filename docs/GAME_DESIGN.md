@@ -2,7 +2,7 @@
 
 [Início](../README.md) · [Regras aprovadas](#regras-da-viagem) · [Criaturas](#criaturas) · [Ritmo](#ritmo-e-progressão) · [Versão jogável](#como-jogar)
 
-**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 5.
+**Decisões aprovadas para desenvolvimento.** Os valores iniciais orientam os testes. O [primeiro bloco](../README.md#primeiro-bloco) organiza a implementação. A [versão jogável atual](#como-jogar) implementa a etapa 6.
 
 ## Regras da viagem
 
@@ -95,18 +95,30 @@ Há **uma Escultura por partida**. Após a introdução, ela desperta a cada abe
 
 ## Como jogar
 
-**Primeiro bloco · etapa 5.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
+**Primeiro bloco · etapa 6.** Veja ou pule a abertura, atravesse a praça dos Ipês e procure o carro na oficina da Nina. A primeira aceleração inicia o ciclo compartilhado. O Posto do Viaduto é uma parada no caminho da Torre do Eclipse. Os 100 km são a meta da viagem completa.
 
 | Ação | Controle |
 | --- | --- |
 | Embarcar | Aproxime-se do assento e pressione **E** ou use a ação indicada. |
 | Dirigir | Use **WASD**, as setas, o direcional do controle ou os botões de toque. Solte o acelerador para frear e use **S** para dar ré. |
 | Desembarcar | Use o salto (**Espaço** no teclado). |
-| Abastecer | Pegue um galão a pé (**Q**), leve-o à tampa dourada na traseira e abasteça com o carro parado (**R**). No controle e na tela, siga os prompts. |
+| Pegar, guardar ou retirar | **Q**, **Y** ou toque no comando. Use o encaixe indicado, atrás do carro parado. |
+| Colocar no chão | **Z**, **↓ do direcional** a pé ou toque em **Pôr no chão**. |
+| Religar, encher, extrair ou abastecer | Segure **R**, **LT** ou o botão na tela. Solte para interromper. Também é possível clicar e segurar com o mouse. |
 | Resgatar | A pé, a até 7 studs e sem obstáculos, segure **F**, **LB** ou o botão na tela por 5 s. |
 | Recomeçar | Após a derrota, qualquer jogador pode pressionar **F**, **LB** ou tocar em **Recomeçar na oficina** para todo o grupo. |
 
-Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. O tanque paga apenas a distância percorrida, inclusive em ré. Os quatro galões atuais são de uso único. O tanque vazio impede o deslocamento e permite buscar combustível a pé.
+Os dois assentos ficam expostos. O carro continua dirigível em todas as fases. O tanque paga apenas a distância percorrida, inclusive em ré. Guarde ou deposite o galão antes de embarcar. O tanque vazio impede o deslocamento e permite buscar combustível a pé.
+
+### Reabastecer e partir
+
+1. A partir da primeira aceleração, procure os galões de chapa óxido com X estampado. Na estrada há 4 unidades na saída, um vazio no povoado, 16 na reserva da Casa Seca e 6 no corte. Na loja há um vazio do lado do café e outro com 3 no estoque.
+2. Contorne o balcão e segure a alavanca **BOMBA** por 2,4 s contínuos. A posição da alavanca, o piloto, o mostrador e o som indicam o resultado. É possível religar com as mãos livres enquanto outra pessoa busca o recipiente.
+3. Leve um galão à frente da bomba ou procure a conexão de latão na traseira da sucata no pátio. A sucata funciona mesmo com a bomba desligada. Cada fonte atende uma pessoa por vez. Use as duas em paralelo.
+4. Aproxime-se da tampa dourada pela traseira do carro parado. O motorista pode aguardar no banco. Soltar o comando, perder alcance ou passagem, defender-se ou iniciar um resgate interrompe o fluxo. Se o carro partir, o bocal fecha. Só a parcela já transferida muda de lugar.
+5. Guarde o recipiente em um dos dois encaixes à esquerda do tanque ou deixe-o em piso livre para um aliado. Aproxime-se do encaixe desejado e confira o número. A série de marcas na lata indica o nível. A interface mostra a quantidade e a capacidade livre.
+
+Fontes, galões e encaixes persistem entre aberturas. O pátio, o carro e as interações não protegem da exposição. Só o reinício da viagem recompõe as reservas.
 
 ### Primeiro abrigo
 
@@ -125,30 +137,32 @@ Passe pelo posto da saída, pelo povoado e pelo corte de rocha. No pé do viadut
 - **Aproximação.** Sem ocupantes, a primeira abertura procura um ponto livre da estrada a cerca de 126 studs, preferindo o trecho atrás do grupo. O ruído precede a aparição gradual. Depois, a Escultura conserva a posição entre ciclos. A visão alcança 230 studs e a busca próxima usa 44. O interior pode atrair a investigação a até 170. A preferência pelo alvo atual equivale a 18 studs. Perder contato por 2,8 s encerra a reserva e após 5 s a busca volta à estrada.
 - **Movimento.** Busca a 8 studs/s e perseguição a 17. Entre 45 e 94 studs, se houver corredor livre, ela trava a direção e se comprime por 0,94 s. A arrancada chega a 34,56 studs/s por até 0,98 s. Há 1,22 s de recuperação e ao menos 4,6 s até preparar nova arrancada. Desvie de lado. O contato com o corpo durante a corrida não captura.
 - **Golpe.** Na rua ela prepara a mão a até 14 studs. Na fachada, observa o vão, apoia-se na borda ou procura outra abertura. Afaste-se durante os 1,05 s de preparação. O braço avança em 0,32 s para o ponto escolhido. O alvo precisa continuar ao alcance dos dedos (2,65 studs), com passagem livre. Uma abertura permite tentativas até 4,6 studs para dentro, conforme a geometria.
-- **Captura.** Interrompe o resgate, devolve o galão e incapacita no local. Vítimas de agarrão e jogadores sob proteção de recuperação ou soltura ficam fora da seleção. Só após o fechamento um aliado pode iniciar os 5 s de socorro. Em solo, a segunda chance exige os 5 s e o fim do bloqueio. Uma queda por exposição continua permitindo socorro durante a abertura.
+- **Captura.** Interrompe o resgate, solta o galão perto da vítima e incapacita no local. Vítimas de agarrão e jogadores sob proteção de recuperação ou soltura ficam fora da seleção. Só após o fechamento um aliado pode iniciar os 5 s de socorro. Em solo, a segunda chance exige os 5 s e o fim do bloqueio. Uma queda por exposição continua permitindo socorro durante a abertura.
 
 ### Defesa no posto
 
 - **Despertar.** Entre seis habitantes em pé, sentados, ajoelhados ou agachados, desperta um em solo ou dois em grupo. O sorteio ocorre a cada abertura. Cada um reserva um alvo a pé a até 42 studs do centro do posto. O fechamento solta todos e congela os corpos no lugar. Só o reinício recompõe a cena inicial.
 - **Investida.** Após 1,3 s para despertar, caminham a 4,6 studs/s. Com passagem livre a até 12 studs, travam a direção por 1,05 s. Observe o ombro recuar, as fendas clarearem e o estalo. Desvie de lado. A arrancada chega a 32 studs/s por 0,44 s. Ao errar, param por 1,55 s.
 - **Defesa.** Use **G**, **RB** ou o botão na tela a até 6 studs. O comando prioriza soltar um aliado imediatamente, inclusive durante a recarga. Empurrar interrompe por 2,4 s e exige 3,5 s entre usos. A defesa não mata.
-- **Agarrão.** A investida captura a até 2,7 studs. O galão volta à origem e o resgate em curso é cancelado. Pressione a defesa seis vezes para escapar. O servidor aceita uma pressão a cada 0,14 s. O arrasto anda a 6 studs/s e busca uma saída livre. A exposição começa ao cruzar a soleira. A vítima é solta no exterior, ao perder a rota sem alternativa ou após 9 s no máximo. A soltura impede nova captura por 3 s e mantém a exposição normal. Chegar a 100% encerra o agarrão e aplica as regras de queda.
+- **Agarrão.** A investida captura a até 2,7 studs. O galão fica no chão perto da vítima e o resgate em curso é cancelado. Pressione a defesa seis vezes para escapar. O servidor aceita uma pressão a cada 0,14 s. O arrasto anda a 6 studs/s e busca uma saída livre. A exposição começa ao cruzar a soleira. A vítima é solta no exterior, ao perder a rota sem alternativa ou após 9 s no máximo. A soltura impede nova captura por 3 s e mantém a exposição normal. Chegar a 100% encerra o agarrão e aplica as regras de queda.
 
 ### Decisões de sobrevivência da etapa 2
 
-- **Queda.** A 100%, a pedra deixa o personagem imóvel até a recuperação. Fechar o Olho ou estar na loja só desfaz pedra parcial. A câmera acompanha um aliado disponível. O ocupante cai fora do carro e libera o assento. Se era o piloto, o carro para. Um galão em mãos volta à origem ao cair ou sair.
+- **Queda.** A 100%, a pedra deixa o personagem imóvel até a recuperação. Fechar o Olho ou estar na loja só desfaz pedra parcial. A câmera acompanha um aliado disponível. O ocupante cai fora do carro e libera o assento. Se era o piloto, o carro para. Ao cair ou sair, o jogador deixa o galão no piso livre próximo, com o saldo preservado.
 - **Resgate.** A pedra permite socorro ainda durante a abertura. Só um aliado por vez pode ajudar a mesma vítima. Soltar o comando, perder o foco, afastar-se, perder a passagem ou perder um dos participantes cancela o progresso. Ao recuperar-se, o jogador volta a 0% com mobilidade normal e 6 s de proteção contra exposição.
 - **Solo.** Quem parte sozinho tem uma recuperação automática após 5 s. A entrada de outro jogador encerra a elegibilidade pelo resto da viagem, mesmo que ele saia. Uma recuperação já iniciada termina normalmente. Se todos caírem sem recuperação pendente, ou o último aliado capaz de ajudar sair, a viagem termina.
-- **Reentrada.** Durante a viagem, reiniciar manualmente o personagem conta como queda. Se já estiver caído, o jogador volta na mesma condição e posição. A reconexão na mesma viagem preserva pedra e incapacitação. Novos participantes entram pela oficina. O reinício coletivo repõe carro, reserva, galões e personagens na oficina, sem repetir a introdução. Acelerar inicia o novo ciclo.
+- **Reentrada.** Durante a viagem, reiniciar manualmente o personagem conta como queda. Se já estiver caído, o jogador volta na mesma condição e posição. A reconexão na mesma viagem preserva pedra e incapacitação. Novos participantes entram pela oficina. O reinício coletivo repõe o carro e os personagens na oficina, restaura os galões e as fontes nas posições iniciais e desliga a bomba, sem repetir a introdução. Acelerar inicia o novo ciclo.
 
 ### Ritmo provisório do trecho
 
-| Medida | Valor da etapa 5 |
+| Medida | Valor da etapa 6 |
 | --- | --- |
 | Oficina até a altura da loja | Cerca de 2.014 studs. A 32 studs/s com aceleração de 16 studs/s², são cerca de 64 s até a loja em linha reta. |
 | Até a porta | Estimativa de 67–70 s com frenagem e desembarque. Uma parada de 10 s e nova aceleração levam a cerca de 79–82 s. Confirmar em Play. |
 | Ciclo desde a partida | 58 s adormecido, 14 s de aviso e 28 s acordado. Exposição dos 72 aos 100 s. |
-| Combustível | 90 de 110 unidades na saída. Consumo de 0,032 por stud. Restam cerca de 25,5 unidades no posto em linha reta, sem coleta. |
+| Combustível | 66,56 de 110 unidades na saída. A 0,032 por stud, são 2.080 studs iniciais e 3.437,5 por tanque cheio. Após 2.014,4 sobram 2,10 unidades, cerca de 66 studs para manobrar diante de uma saída asfaltada de 96. Cada unidade recuperada dá 31,25 studs. Os 15 km continuam como referência da viagem futura. |
+| Transferências | Galão de 16 unidades, equivalente a 500 studs. A bomba fornece 112 a 3,2/s. A sucata fornece 12 a 1,5/s. O bocal recebe 4/s. Cada transferência leva 0,45 s de preparo. |
+| Janela após o fechamento | Resgate de 5 s, alavanca de 2,4 s, enchimento de 5,45 s e despejo de 4,45 s somam 17,3 s. Um segundo enchimento eleva o total a 22,75 s. Sobram cerca de 35 s até o aviso para deslocamentos, busca e organização. |
 | Petrificação | +6 pontos percentuais/s sob exposição, queda em 16,67 s partindo de zero. Recuperação parcial de 6 pontos/s na loja ou com o Olho adormecido. A velocidade a pé tende a 65% antes da imobilização. |
 
 Em linha reta, sem limites de mapa ou combustível, o carro faria 2.272 studs até a abertura e mais 896 nos 28 s seguintes. Com uma parada completa de 18 s, frenagem e retomada, chega à abertura com cerca de 1.648 studs percorridos. Faltam 366 até a loja, cerca de 11,4 s a plena velocidade. A exposição de 6 pontos/s deixa cerca de 5 s adicionais para manobrar, parar e entrar. Sem abrigo nem captura, a queda ocorre aos 88,67 s e a recuperação solo aos 93,67 s, com proteção até 99,67 s.
@@ -161,6 +175,10 @@ Use o ciclo real. O botão de teste visual do Studio muda somente a apresentaç�
 
 **Solo**
 
+1. Vá direto à loja, freie, desembarque e entre antes dos 72 s. Sobreviva aos Petrificados. Compare com a chegada atrasada abaixo.
+2. Após o fechamento, pegue o vazio, deixe-o junto ao mobiliário e recupere-o. Religue a bomba. Solte no meio do enchimento, retome e faça o mesmo na tampa. Verifique o excedente ao completar o tanque em várias viagens.
+3. Esgote a sucata com um recipiente vazio, guarde dois galões e dirija em curva e ré. Retire um e siga sob o viaduto. Em outra partida, gaste a margem com desvios, volte a pé à fonte e recupere o carro vazio.
+
 - Pare por 18 s antes do aviso. Compare acelerar em linha reta, desviar no bote e frear após o contato. Teste também ré, tanque vazio, desembarque e entrada na loja. Confira se o carro segue livre ao fechar e se a criatura desperta na posição anterior.
 
 - Escute a aproximação na estrada, desvie da arrancada e mude de direção depois que a mão subir. Compare uma janela com o fundo da loja. Confira os apoios na curva e o congelamento durante o golpe. Teste captura, recuperação, nova queda e reinício.
@@ -172,6 +190,10 @@ Use o ciclo real. O botão de teste visual do Studio muda somente a apresentaç�
 3. Recomece. Confira câmera, tanque, galões, distância e ciclo parado até acelerar. Reinicie o personagem durante a viagem para testar o consumo da chance.
 
 **Cooperativo**
+
+1. Repitam as duas chegadas. Na direta, dividam a busca e a alavanca. Disputem o mesmo galão, fonte e encaixe. Verifiquem que só um assume cada um. Usem a bomba e o bocal em paralelo.
+2. Mantenham o piloto sentado e arranquem durante a transferência. Confiram o saldo nos dois clientes. Desconectem o portador durante o fluxo e recuperem a lata. Confiram as reservas ao reconectar.
+3. Na atrasada, defendam a traseira com carga. Recuperem o galão da vítima, façam o resgate após o fechamento e partam. Provoquem derrota e confiram bomba desligada, fontes completas, seis galões, suportes livres e tanque inicial.
 
 - Soltem cada mão separadamente e interrompam o golpe lateral. Repitam sem defesa, alternando a vítima. Confiram a direção, a troca de piloto, a saída ou desconexão durante o ataque e o resgate após fechar.
 

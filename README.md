@@ -4,7 +4,9 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 ## Estado e próximos passos
 
-**Primeiro bloco · etapa 5 implementada.** A mesma [Escultura v03](assets/CATALOG.md#escultura) persegue a pé e de carro, agarra a traseira e tenta capturar um ocupante pela lateral. O piloto pode desviar ou frear. O passageiro pode [soltar as mãos](docs/GAME_DESIGN.md#chegar-atrasado-de-carro). O fechamento libera o carro e permite resgatar as vítimas.
+**Primeiro bloco · seis etapas implementadas, validação em Play pendente.** Chegue à loja, sobreviva à abertura, resgate o grupo e [reabasteça](docs/GAME_DESIGN.md#reabastecer-e-partir) para seguir sob o viaduto. A bomba depende da alavanca atrás do balcão. A sucata no pátio oferece uma reserva independente.
+
+**Validação da etapa 6 e do bloco.** Siga o [roteiro solo e cooperativo](docs/GAME_DESIGN.md#roteiro-de-playtest). Observe o alcance dos braços R6, os dois encaixes durante o agarrão, as interrupções por movimento e captura, a leitura no toque e a margem de combustível nas duas chegadas. Não expandir antes do playtest.
 
 **Validação pendente da etapa 5.** Comparar a chegada direta com uma parada de 18 s antes do aviso. Conferir os avisos na câmera livre, a fuga solo, a defesa em dupla, a troca de piloto, o desembarque, o congelamento em contato e o reinício. O [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest) inclui a chegada à loja e o resgate.
 
@@ -23,7 +25,7 @@ O bloco termina quando o grupo consegue chegar ao posto, sobreviver a uma abertu
 | 3 | **Defender-se no posto · implementada.** Seis habitantes, quatro poses, sorteio e duas saídas de arrasto. | Desviar, empurrar, escapar sozinho e libertar um aliado. Ao fechar o Olho, a criatura congela e solta a vítima. |
 | 4 | **Enfrentar a Escultura a pé · implementada.** Testar sua aproximação, perseguição, captura e alcance pela janela. | Do interior, reconhecer onde há risco. Um aliado capturado pela Escultura pode ser recuperado após o fechamento. |
 | 5 | **Chegar atrasado de carro · implementada.** Integrar a perseguição na aproximação ao viaduto, com manobras solo e ajuda do passageiro. | Uma condução habilidosa permite alcançar o posto. O passageiro consegue intervir enquanto o motorista mantém o controle. |
-| 6 | **Reabastecer e partir.** Completar o percurso do galão reutilizável entre fonte, carro e armazenamento. Testar a bomba do posto e a extração em um veículo abandonado. | Repor a reserva e retomar a estrada sem reiniciar. Ajustar ritmo, exposição e consumo pela viagem medida. |
+| 6 | **Reabastecer e partir · implementada.** Seis galões reutilizáveis, bomba, extração da sucata, tampa traseira e dois encaixes. | Repor a reserva e retomar a estrada sem reiniciar. Ajustar ritmo, exposição e consumo pela viagem medida. |
 
 ### Quando expandir
 

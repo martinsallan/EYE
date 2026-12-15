@@ -52,8 +52,36 @@ chapter.Chase = table.freeze({
 	PressGap = 0.2,
 })
 chapter.TankCapacity = 110
-chapter.StartingFuel = 90
+chapter.StartingFuel = 66.56
 chapter.FuelPerStud = 0.032
+chapter.FuelSystem = table.freeze({
+	Capacity = 16,
+	Scale = 0.54,
+	Reach = 4.6,
+	PourRate = 4,
+	PrimeSeconds = 2.4,
+	SetupSeconds = 0.45,
+	-- Pivôs no referencial do chassi. Vão livre entre a escora e o tanque.
+	Slots = { CFrame.new(-1.9, 1.64, 3.48), CFrame.new(-0.74, 1.64, 3.48) },
+	Road = { ExitFuel = 4, VillageFuel = 0, CacheFuel = 16, AscentFuel = 6 },
+	Stations = {
+		{
+			Path = { "ViaductAscent", "ArrivalStation" },
+			Cans = {
+				{ Id = "Coffee", At = CFrame.new(12, 2, 4), Amount = 0 },
+				{ Id = "Stock", At = CFrame.new(-6, 2, 19), Amount = 3 },
+			},
+			Pumps = {
+				{ Id = "Viaduct", Model = "Bomba mecânica", Switch = CFrame.new(-4, 2.1, 14.66),
+					Reserve = 112, Rate = 3.2 },
+			},
+			Wrecks = {
+				{ Id = "Rust", At = CFrame.new(25, 0.55, -4.7) * CFrame.Angles(0, -math.pi/2, 0),
+					Reserve = 12, Rate = 1.5 },
+			},
+		},
+	},
+})
 
 return table.freeze({
 	Reference = reference,
