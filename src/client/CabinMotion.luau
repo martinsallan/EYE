@@ -1,3 +1,4 @@
+local playback = require(script.Parent.RidePlayback)
 local cabin = require(game.ReplicatedStorage.TheEyeShared.Cabin)
 local V, F, R = Vector3.new, CFrame.new, CFrame.Angles
 local ease, point = cabin.ease, cabin.point
@@ -155,7 +156,7 @@ return function(vehicle, original, tune)
 	local doors = {[-1]={name="DoorL"}, [1]={name="DoorR"}}
 	local function begin(dt)
 		now = workspace:GetServerTimeNow()
-		frame = vehicle:GetPivot()
+		frame = playback.frame(vehicle)
 		local camera = workspace.CurrentCamera
 		near = camera and (camera.CFrame.Position-frame.Position).Magnitude < 145
 		local reset = round ~= vehicle:GetAttribute("Round") or vehicle:GetAttribute("MatchState") == "Ready"

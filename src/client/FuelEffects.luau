@@ -1,7 +1,12 @@
+local playback = require(script.Parent.RidePlayback)
 local Players = game:GetService("Players")
 local shared = game.ReplicatedStorage.TheEyeShared
 local parts = require(shared.WorkshopParts)
 local points = require(shared.FuelPoints)
+local function visibleFrame(node, vehicle)
+	local mount = node:GetAttribute("Mount")
+	return if mount then playback.frame(vehicle)*mount else points.frame(node, vehicle)
+end
 local hardware = require(script.Parent.FuelHardware)
 local F, R, V = CFrame.new, CFrame.Angles, Vector3.new
 local switch, liquid = "switch.wav", "impact_water.mp3"
@@ -90,7 +95,7 @@ local function handPose(state, node, vehicle, network, cfg, dt)
 	local forward = player.Character:GetPivot().LookVector
 	if action then
 		state.pour = action:GetAttribute("Kind") == "Tank"
-		local target = points.frame(action, vehicle).Position
+		local target = visibleFrame(action, vehicle).Position
 		state.outlet = target + Vector3.yAxis * (if state.pour then 0.06 else -0.36)
 		forward = target - hand
 	end
@@ -175,11 +180,11 @@ return function(vehicle, network, cfg)
 				continue
 			end
 			local state = visible[node]
-			local frame = points.frame(node, vehicle)
+			local frame = visibleFrame(node, vehicle)
 			local slot = node:GetAttribute("Slot")
 			local mount = slot and network:FindFirstChild(slot)
 			if mount then
-				frame = points.frame(mount, vehicle)
+				frame = visibleFrame(mount, vehicle)
 			end
 			local owner = node:GetAttribute("Owner")
 			if owner then
@@ -218,7 +223,7 @@ return function(vehicle, network, cfg)
 		local t = workspace:GetServerTimeNow()
 		for node, state in visible do
 			local kind, model = state.kind, state.model
-			local frame = points.frame(node, vehicle)
+			local frame = visibleFrame(node, vehicle)
 			if kind == "Can" then
 				local owner, slot = node:GetAttribute("Owner"), node:GetAttribute("Slot")
 				if owner then
@@ -227,7 +232,7 @@ return function(vehicle, network, cfg)
 					state.tilt, state.outlet = 0, nil
 					local mount = slot and network:FindFirstChild(slot)
 					if mount then
-						frame = points.frame(mount, vehicle)
+						frame = visibleFrame(mount, vehicle)
 					end
 				end
 				if not frame then

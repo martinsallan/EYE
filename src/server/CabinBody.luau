@@ -34,6 +34,7 @@ return function(vehicle)
 		rail.Size = Vector3.new(0.035, 0.036, 0.486)*scale
 		mount(rail, vehicle:GetPivot()*F(cabin.point(side,1.068,2.197,0.33)))
 	end
+	model.Shell:SetAttribute("RideMount", vehicle:GetPivot():ToObjectSpace(model.Shell.CFrame))
 	model.Parent = body
 	body.PickupBody:Destroy()
 end

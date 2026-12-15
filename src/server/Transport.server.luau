@@ -265,7 +265,14 @@ for _, seat in { driverSeat, passengerSeat } do
 			local emergency = moving or (vehicle:GetAttribute("GripCount") or 0) > 0
 			local round = vehicle:GetAttribute("Round")
 			task.defer(function()
-				if round ~= vehicle:GetAttribute("Round") or not leaving.RootPart
+				-- Occupant pode limpar um quadro antes de SeatPart e da solda.
+				-- Aguarde a liberação do avatar antes de tentar ancorá-lo na saída.
+				local deadline = os.clock() + 0.25
+				while (leaving.SeatPart == seat or seat:FindFirstChild("SeatWeld")) and not seat.Occupant
+					and os.clock() < deadline do
+					RunService.Heartbeat:Wait()
+				end
+				if round ~= vehicle:GetAttribute("Round") or not leaving.RootPart or leaving.SeatPart
 					or (leaving.RootPart.Position-seat.Position).Magnitude >= 6 then return end
 				local character = leaving.Parent
 				local player = character and Players:GetPlayerFromCharacter(character)

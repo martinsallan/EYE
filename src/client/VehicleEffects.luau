@@ -1,3 +1,4 @@
+local playback = require(script.Parent.RidePlayback)
 local pickup = require(game.ReplicatedStorage.TheEyeShared.PickupGeometry)
 local config = require(game.ReplicatedStorage.TheEyeShared.CycleConfig).Chapter
 local Players = game:GetService("Players")
@@ -72,7 +73,7 @@ local function fittings(vehicle)
 	local crank = part("Crank", F(), V(0.38, 0.07, 0.07), brass)
 	part("Bearing", F(-2.05, 3.21, 12.64)*R(0, math.pi/2, 0), V(0.33, 0.52, 0.52), iron, cylinder)
 	group:ScaleTo(pickup.ratio)
-	group:PivotTo(vehicle:GetPivot() * F(0, pickup.height(0), 0))
+	group:PivotTo(playback.frame(vehicle) * F(0, pickup.height(0), 0))
 	group.Parent = workspace
 	return function(pose, phase, turn, transfer)
 		local origin = pose * F(0, pickup.height(0), 0)
@@ -116,7 +117,7 @@ local function drivingCamera(player, vehicle)
 		local k = 1-math.exp(-dt*6)
 		blend += (target-blend)*k
 		local root = h.RootPart.CFrame
-		local car = vehicle:GetPivot()
+		local car = playback.frame(vehicle)
 		local load = vehicle:GetAttribute("DriveLoad") or Vector3.zero
 		local speed = load.X/config.VehicleSpeed
 		local ahead = (vehicle:GetAttribute("Steer") or 0)*math.abs(speed)
@@ -140,14 +141,14 @@ end
 return function(vehicle)
 	local sound = audio()
 	local trim = fittings(vehicle)
-	local previous = vehicle:GetPivot()
+	local previous = playback.frame(vehicle)
 	local phase, turn, transfer = 0, 0, 0
 	local filler = vehicle:WaitForChild("FuelNetwork"):WaitForChild("Filler")
 	local player = Players.LocalPlayer
 	local camera = drivingCamera(player, vehicle)
 	local exposure, active
 	RunService:BindToRenderStep("EyeRideCamera", Enum.RenderPriority.Camera.Value-1, function(dt)
-		local pose = vehicle:GetPivot()
+		local pose = playback.frame(vehicle)
 		local playing = vehicle:GetAttribute("MatchState") == "Active"
 		local character = player.Character
 		camera(character, dt)

@@ -60,7 +60,9 @@ return function(vehicle, config)
 	local body = vehicle:FindFirstChild("Bodywork")
 	if body then
 		for _, wheel in body:GetChildren() do
-			if wheel:IsA("Model") and wheel:GetAttribute("Wheel") then
+			if wheel:IsA("BasePart") and wheel.Anchored and not wheel.CanCollide then
+				wheel:SetAttribute("RideMount", vehicle:GetPivot():ToObjectSpace(wheel.CFrame))
+			elseif wheel:IsA("Model") and wheel:GetAttribute("Wheel") then
 				local rest = vehicle:GetPivot():ToObjectSpace(wheel:GetPivot())
 				local mesh = wheel:FindFirstChildWhichIsA("MeshPart")
 				mesh:SetAttribute("HubOffset", wheel:GetPivot():ToObjectSpace(mesh.CFrame))

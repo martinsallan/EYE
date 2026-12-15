@@ -1,3 +1,4 @@
+local playback = require(script.Parent.RidePlayback)
 local storage = game:GetService("ReplicatedStorage")
 local run = game:GetService("RunService")
 local rig = require(storage.TheEyeShared.SculptureRig)
@@ -60,7 +61,7 @@ local function draw(a, b, t)
 	-- Ao congelar, a amostra absoluta volta a ser a única referência.
 	if awake and a.car and b.car and b.mode ~= "Slip" and vehicle() then
 		local ref = a.car:Lerp(b.car, t)
-		local car = carModel:GetPivot()
+		local car = playback.frame(carModel)
 		if (car.Position - ref.Position).Magnitude < 8 and (frame.Position - ref.Position).Magnitude < 28 then
 			local weight = math.clamp((28 - (frame.Position - ref.Position).Magnitude) / 6, 0, 1)
 			local shift = ref:Lerp(car, weight) * ref:Inverse()
@@ -90,7 +91,7 @@ local function draw(a, b, t)
 	local camera = workspace.CurrentCamera
 	local opacity = reveal * reveal * (3 - 2 * reveal)
 	if awake and camera and vehicle() then
-		local v = carModel:GetPivot().Position
+		local v = playback.frame(carModel).Position
 		local offset = camera.CFrame.Position - v
 		local body = frame.Position + Vector3.yAxis * 11
 		local u = math.clamp((body - v):Dot(offset) / math.max(1, offset:Dot(offset)), 0, 1)

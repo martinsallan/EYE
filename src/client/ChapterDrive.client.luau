@@ -79,11 +79,47 @@ local function setDriving(active)
 			end, true, Enum.ContextActionPriority.High.Value, control[4], control[5], control[6])
 			ContextActionService:SetTitle(action, title)
 			ContextActionService:SetPosition(action, position)
+			-- Uma tecla pressionada durante a subida não gera outro Begin ao sentar.
+			if not UserInputService:GetFocusedTextBox() then
+				for i = 4, 5 do
+					local key = control[i]
+					if UserInputService:IsKeyDown(key) then pressed[direction][key] = true end
+				end
+			end
 		else
 			ContextActionService:UnbindAction(action)
 		end
 	end
 end
+
+-- O salto que solta a solda pode ficar pendente enquanto a raiz está
+-- ancorada. Ao devolver o controle ao jogador, descarte esse impulso.
+local exiting
+RunService.PreSimulation:Connect(function()
+	local character = player.Character
+	if not character then
+		exiting = nil
+		return
+	end
+	if character:GetAttribute("CabinExit") then
+		exiting = character
+	elseif exiting ~= character then
+		return
+	end
+	local h = character:FindFirstChildOfClass("Humanoid")
+	local root = h and h.RootPart
+	if not root or h.Health <= 0 or h.SeatPart or player:GetAttribute("DownCause")
+		or player:GetAttribute("Struggle") then
+		exiting = nil
+		return
+	end
+	h.Jump = false
+	if root.Anchored then return end
+	exiting = nil
+	h:ChangeState(Enum.HumanoidStateType.Landed)
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+end)
 
 local function attach(character)
 	if seatChanged then
