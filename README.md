@@ -4,9 +4,9 @@ Aventura de sobrevivência solo e cooperativa no Roblox. O grupo atravessa um mu
 
 ## Estado e próximos passos
 
-**Primeiro bloco · etapa 3 implementada.** A loja do Posto do Viaduto protege da exposição. A cada abertura, parte dos habitantes desperta e tenta arrastar os sobreviventes para fora. Use G, RB ou o botão de defesa. Veja [como jogar](docs/GAME_DESIGN.md#como-jogar) e o [roteiro de playtest](docs/GAME_DESIGN.md#roteiro-de-playtest).
+**Primeiro bloco · etapa 4 implementada.** A [Escultura v03](assets/CATALOG.md#escultura) desperta com o Olho, persegue a pé, investiga fachadas e alcança as aberturas. O resgate de quem ela captura fica bloqueado até o fechamento. A loja protege da exposição e os Petrificados ainda podem arrastar sobreviventes para fora. Use G, RB ou o botão de defesa contra os Petrificados.
 
-**Etapa 4 em andamento · modelo aprovado.** A [Escultura v02](assets/CATALOG.md#escultura) tem 21 studs de altura e ainda está fora do place. Partir do Blender aprovado para preparar o rig e integrar locomoção procedural, perseguição a pé, ataques pelas aberturas, captura, resgate e áudio.
+**Validação pendente da etapa 4.** Conferir [encontro, esquiva e resgate](docs/GAME_DESIGN.md#roteiro-de-playtest) em solo e em dupla. Avaliar os apoios, o aviso sonoro e a leitura do rosto pela janela. A cena precisa de `ReplicatedStorage.Escultura` conforme o [guia de restauração](docs/ARCHITECTURE.md#backup-e-restauração). Perseguição de veículos e ataques aos ocupantes continuam fora da entrega.
 
 **Validação pendente da etapa 3.** Conferir antecipação e peso da investida, curvas do arrasto pelas duas portas, fuga solo, libertação em dupla e reinício. A HUD e o ritmo são provisórios.
 

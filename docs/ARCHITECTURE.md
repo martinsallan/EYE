@@ -37,9 +37,19 @@ Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode 
 
 **Cena de referência** · [Viagem até o viaduto](../assets/places/viagem-viaduto.rbxl) · código da etapa 1, na mesma revisão Git que introduziu o RBXL.
 
+Para a etapa 4, se faltar `ReplicatedStorage.Escultura`, importe o [GLB v03](../assets/escultura/escultura-v03.glb) com rig personalizado, escala Stud e textura. Mova o modelo inteiro para esse caminho fora das pastas Rojo. Confira `RootPart.Origin`, 21 ossos, nove malhas articuladas e a [altura visível](../assets/CATALOG.md#escultura). Não deixe outra instância no Workspace.
+
 1. Abra uma **cópia** do RBXL. Ela já inclui oficina, cidade, estrada, povoado, loja do posto, saída sob o viaduto, terreno e iluminação. Evite repetir as montagens de `src/studio/` ou sobrepor os modelos do catálogo.
 2. Siga a [sincronização](#sincronização) com o código da revisão desejada. Para obter o jogo atual, use o código atual do Git. O acabamento do veículo, os efeitos, a interface e o áudio são montados em execução.
 3. Ao recuperar uma cena, confira a presença de `Workspace.TheEyeChapter01`, do terreno e das três pastas de código. Uma versão salva do EYE no Studio também serve como base se contiver as montagens.
+
+### Escultura em execução
+
+- [Survival](../src/server/Survival.luau) mantém um único [controlador](../src/server/Sculpture.luau) por partida. Os Petrificados atualizam primeiro. Só o servidor seleciona alvos, desloca a raiz, escolhe uma mão e aplica a queda. A única solicitação do cliente pede a última pose, inclusive na entrada tardia.
+- [SculptureRoute](../src/server/SculptureRoute.luau) lê uma vez os volumes estáticos retangulares `EyeShelter` do capítulo, com a base no piso e as faces alinhadas às paredes. Varre a 5 studs do chão em intervalos de até meio stud e diferencia portas e janelas pela passagem a 1,8. Aceita vãos a partir de 3,5 studs. Sonda cobertura e recuo do corpo, tenta posições laterais e calcula desvios pelas quinas. A rota usa a geometria de colisão, inclusive do carro. Construções irregulares ou de vários pisos exigem revisão desses pressupostos.
+- [SculptureGait](../src/server/SculptureGait.luau) alterna diagonais, atrasa o apoio traseiro e amostra piso, normal e espaço dos dedos. O servidor envia base, olhar, inclinações, quatro apoios e eventos de contato em até 18 atualizações/s. Ao fechar, envia a última amostra e interrompe o avanço. O próximo ciclo recolhe golpes interrompidos.
+- [SculptureRig](../src/shared/SculptureRig.luau) resolve segmentos de comprimento fixo. Ao preparar o golpe em uma abertura, o servidor tenta o eixo e as laterais com as duas mãos, interrompendo a busca no primeiro caminho livre. Resolve apenas o braço consultado e confere o volume dos segmentos e a trajetória da mão durante o avanço. Um obstáculo pode cancelar a tentativa.
+- [Cliente](../src/client/Sculpture.client.luau) interpola os apoios no mundo e calcula os quatro membros em `PreSimulation`. Calibra o eixo pelo pescoço e aplica os deltas em `Bone.Transform`. A cópia local não participa da física. A frequência diminui com a distância. O [áudio](../src/client/SculptureAudio.luau) combina sons locais do Roblox com equalização e alturas diferentes no peito e nos apoios. Poeira breve acompanha o impacto próximo, sem deslocar a câmera.
 
 ### Cópias manuais do place
 

@@ -178,13 +178,16 @@ return function(gui, hud, vehicle, config, records)
 			local help = player:GetAttribute("HelpEnd")
 			hud.exposure.Text = "IMÓVEL"
 			hud.cue.TextColor3 = ui.amber
-			if auto or help then
+			if player:GetAttribute("RescueLocked") then
+				hud.cue.Text = if auto then "Segunda chance após o fechamento." else "Resgate após o fechamento."
+			elseif auto or help then
 				local left = math.max(0, (auto or help) - now)
 				hud.cue.Text = (if auto then "Segunda chance · " else "Resgate · ") .. ("%.1f s"):format(left)
 			else
 				hud.cue.Text = "Incapacitado · Aguarde um aliado."
 			end
-			hud.cargo.Text = if other then "ACOMPANHANDO  /  " .. other.DisplayName else "PETRIFICAÇÃO TOTAL"
+			hud.cargo.Text = if other then "ACOMPANHANDO  /  " .. other.DisplayName
+				elseif down == "Sculpture" then "CAPTURA  /  ESCULTURA" else "PETRIFICAÇÃO TOTAL"
 			return
 		end
 		local grace = (player:GetAttribute("GraceEnd") or 0) - now

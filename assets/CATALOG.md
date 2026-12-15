@@ -12,13 +12,16 @@ A [cena da viagem](places/viagem-viaduto.rbxl) já contém as montagens. Use os 
 | Loja do posto | [RBXM](road/posto-do-viaduto.rbxm) | [BuildViaductStop](../src/studio/BuildViaductStop.luau) |
 | Veículo | [GLB](vehicles/eye-salvage-car.glb) | [Modelagem](vehicles/model-salvage-car.mjs) e [encaixe](../src/studio/MountChapterVehicle.luau) |
 | Escultura v02 aprovada | [Blender](escultura/escultura-v02.blend) · [GLB estático](escultura/escultura-v02.glb) | [Conceito fornecido](escultura/conceito.png) |
+| Escultura v03 articulada | [Blender](escultura/escultura-v03.blend) · [GLB com rig](escultura/escultura-v03.glb) | [Oito poses procedurais](escultura/poses-v03.png) |
 | Olho | [GLB de referência](eye/colossal-eye.glb) | O [modelo em jogo](../src/client/SkyEyeModel.luau) é gerado pelo cliente. |
 
 ## Escultura
 
-Modelo estático aprovado, fora do place. Consulte o [rosto](escultura/rosto-v02.png), o [perfil](escultura/perfil-v02.png) e a [vista lateral](escultura/lateral-v02.png) da v02. A altura definida para o jogo substitui a escala ilustrada na prancha. Em escala Stud, a pose mede 21 de altura (4,2 vezes o R6 de 5), 15,34 de largura e 25,65 de comprimento. A origem fica no chão sob o tronco. A frente aponta para +Y no Blender e −Z no GLB.
+A v02 continua como fonte visual aprovada. Consulte o [rosto](escultura/rosto-v02.png), o [perfil](escultura/perfil-v02.png) e a [vista lateral](escultura/lateral-v02.png). A altura definida para o jogo substitui a escala ilustrada na prancha. Em escala Stud, a pose mede 21 de altura (4,2 vezes o R6 de 5), 15,34 de largura e 25,65 de comprimento. A origem fica no chão sob o tronco. A frente aponta para +Y no Blender e −Z no GLB.
 
-As nove malhas somam 46.700 triângulos e compartilham uma textura de cor de 2048 × 2048. O relevo fino do material é exclusivo do Blender. Rosto, Cachos e Coroa compartilham o pivô do pescoço. Cada membro tem pivô na raiz e inclui os dedos. Preservar a v02 e preparar articulações, rig e pesos em uma nova versão. Conferir a escala das mãos e o alcance nas aberturas do posto.
+A v03 preserva as nove malhas, 46.700 triângulos, UVs e textura de 2048 × 2048. O relevo fino é exclusivo do Blender. Os 21 ossos incluem a raiz sem peso, pelve, peito, pescoço, cabeça e quatro cadeias de quatro ossos. O rosto, os cachos e a coroa seguem juntos. Os pesos dos membros mudam nas juntas e mantêm os dedos solidários à palma.
+
+No Studio, a textura de cor é `rbxassetid://125808990589338`. A caixa inclui a raiz invisível e mede 22 studs. As malhas visíveis medem 21. Para comparação, o carro mede aproximadamente 8,70 × 4,23 × 9,49, a faixa pavimentada tem largura 21 e a loja tem interior de 32 × 10,38 × 22. A prancha de poses foi renderizada no Blender a partir de amostras da IK com alvo simulado em Edit.
 
 ## Cenário
 

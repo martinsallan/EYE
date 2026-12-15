@@ -44,7 +44,6 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 	end
 
 	local defense = require(script.Parent.Petrified)(vehicle, config, body, interrupt, release, insideShelter)
-	api.defend = defense.step
 
 	local function watch(player, target)
 		local root = target and body(target)
@@ -119,7 +118,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 		interrupt(player)
 		watch(player, nil)
-		data.cause, data.auto, data.pose = nil, nil, nil
+		data.cause, data.auto, data.pose, data.locked = nil, nil, nil, nil
 		data.grace = now + config.GraceSeconds
 		player:SetAttribute("DownCause", nil)
 		player:SetAttribute("DownPosition", nil)
@@ -156,6 +155,12 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 		release(player, seat)
 		freeze(player, data)
+	end
+
+	local sculpture = require(script.Parent.Sculpture)(vehicle, config, api.incapacitate)
+	function api.defend(now, dt, open)
+		defense.step(now, dt, open)
+		sculpture.step(now, dt, open)
 	end
 
 	function api.canAct(player)
@@ -279,6 +284,7 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 
 	function api.reset()
 		defense.reset()
+		sculpture.reset()
 		active, solo = false, nil
 		round += 1
 		vehicle:SetAttribute("Round", round)
@@ -307,14 +313,24 @@ return function(vehicle, config, setStone, release, defeat, restart, insideShelt
 		end
 	end
 
+	local wasOpen = false
 	function api.step(now)
 		local survivor, pending
+		-- O fechamento também libera quem desconectou durante a captura.
+		local open = vehicle:GetAttribute("EyeState") == "Acordado"
+		if wasOpen and not open then
+			for _, data in records do
+				if data.locked then
+					data.locked = false
+				end
+			end
+		end
+		wasOpen = open
 		for player, data in online do
 			attach(player, data)
 			local root, humanoid = body(player)
 			if data.cause then
-				if data.locked and vehicle:GetAttribute("EyeState") ~= "Acordado" then
-					data.locked = false
+				if not data.locked and player:GetAttribute("RescueLocked") then
 					player:SetAttribute("RescueLocked", false)
 				end
 				if data.auto and not data.locked and now >= data.auto then
