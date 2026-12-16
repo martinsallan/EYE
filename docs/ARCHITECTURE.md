@@ -35,6 +35,8 @@ Para uma checagem de empacotamento, crie a pasta `build/` se necessário e rode 
 
 ## Backup e restauração
 
+**Cópia para migração** · [EYE / OLHO, 16/12/2026](../assets/places/eye-migracao.rbxl). Para continuar em outro computador, abra uma cópia desse arquivo no Studio e sincronize o código atual da branch `main` pelo Rojo.
+
 **Cena de referência** · [Escultura v03](../assets/places/escultura-v03.rbxl) · etapa 4, com o código da revisão `2352194`.
 
 A cena de referência ainda traz o veículo anterior. Se faltar `ReplicatedStorage.Escultura`, importe o [GLB v03](../assets/escultura/escultura-v03.glb) com rig personalizado, escala Stud e textura. Mova o modelo inteiro para esse caminho fora das pastas Rojo. Confira `RootPart.Origin`, 21 ossos, nove malhas articuladas e a [altura visível](../assets/CATALOG.md#escultura). Não deixe outra instância no Workspace.
