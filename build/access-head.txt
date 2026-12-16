@@ -1,0 +1,29 @@
+local cabin={enter=1.78,leave=1.48,door=function()return 1 end,point=function()return 1 end}
+local Vector3={new=function()return 0 end}
+local CFrame={new=function()return 1 end}
+local game={Players={GetPlayerFromCharacter=function(_,c)return c.player end}}
+local function params()return {} end
+local OverlapParams,RaycastParams={new=params},{new=params}
+local blocked=false
+local workspace={GetPartBoundsInBox=function()return blocked and {1} or {} end,GetServerTimeNow=function()return 0 end}
+local frame=setmetatable({ToObjectSpace=function()return 1 end,PointToObjectSpace=function()return {X=-6} end},{__mul=function()return 1 end})
+local function object(t)
+ t=t or {}
+ function t:GetAttribute(k)return self[k] end
+ function t:SetAttribute(k,v) self[k]=v end
+ function t:FindFirstChild()return nil end
+ return t
+end
+local function avatar()
+ local p=object()
+ local c=object({player=p})
+ p.Character=c
+ local pos=setmetatable({Y=0},{__sub=function()return {Magnitude=0} end})
+ return {Health=100,Parent=c,RootPart={Parent=c,Position=pos}}
+end
+local function seat()
+ return object({Position=0,Sit=function(self,h)self.Occupant=h end})
+end
+local vehicle={DriverSeat=seat(),PassengerSeat=seat(),GetPivot=function()return frame end}
+local survival={canAct=function()return true end,exitPose=function()return {Position=setmetatable({},{__sub=function()return {Magnitude=0,Y=0} end})},true end}
+local factory=(function()

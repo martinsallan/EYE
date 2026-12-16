@@ -1,0 +1,47 @@
+00:02.094  blend            | Read blend: "C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\assets\escultura\escultura-v01.blend"
+00:02.250  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\marti\.thumbnails\large\blender_25152_f82e0e127b79d2f8b26cdd9e83f9e059.png.png"
+00:09.109  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\esc\perfil-v02.png'
+00:16.594  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\esc\rosto-v02.png'
+00:23.828  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\esc\lateral-v02.png'
+dz 0.04823112487792969
+Info: Saved as "escultura-v02.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+22:18:19 | INFO: Starting glTF 2.0 export
+22:18:19 | INFO: Extracting primitive: Cabelo
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Entalhe
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Manto
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Frente.L
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Frente.R
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Rosto
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Busto
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Tras.L
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Extracting primitive: Tras.R
+22:18:19 | INFO: Primitives created: 1
+22:18:19 | INFO: Finished glTF 2.0 export in 0.18885326385498047 s
+
+[{'doubleSided': True, 'name': 'MAT-Calcario', 'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0, 'roughnessFactor': 0.8640000224113464}}]
+22:18:19 | INFO: Data are loaded, start creating Blender stuff
+22:18:19 | INFO: Blender create Mesh node Cabelo
+22:18:19 | INFO: Blender create Mesh node Entalhe
+22:18:19 | INFO: Blender create Mesh node Manto
+22:18:19 | INFO: Blender create Mesh node Frente.L
+22:18:19 | INFO: Blender create Mesh node Frente.R
+22:18:19 | INFO: Blender create Mesh node Rosto
+22:18:19 | INFO: Blender create Mesh node Busto
+22:18:19 | INFO: Blender create Mesh node Tras.L
+22:18:19 | INFO: Blender create Mesh node Tras.R
+22:18:20 | INFO: glTF import finished in 0.11s
+00:27.250  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\esc\verify.png'
+Height 0.0 21.0
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

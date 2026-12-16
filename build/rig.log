@@ -1,0 +1,44 @@
+00:02.109  blend            | Read blend: "C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\assets\escultura\escultura-v02.blend"
+00:02.375  image.write      | ERROR OpenImageIO write failed: Could not open file "C:\Users\marti\.thumbnails\large\blender_13080_8dd2cda6cace061d167693aa92ccec0c.png.png"
+BlenderMCP addon registered
+GEO-Torso 1802 1 11.710894584655762 18.056684494018555
+GEO-Frente.R 1846 1 0.05128192901611328 17.476318359375
+GEO-Tras.R 1852 1 0.018289566040039062 17.796531677246094
+GEO-Frente.L 1846 1 0.05090618133544922 17.493427276611328
+GEO-Tras.L 1852 1 0.0 17.837621688842773
+GEO-Rosto 4702 1 17.089162826538086 20.592111587524414
+GEO-Cachos 3548 1 16.77346420288086 20.983747482299805
+GEO-Drapeado 3254 1 10.222262382507324 16.679931640625
+GEO-Coroa 2684 1 17.2412052154541 21.0
+Info: Saved as "escultura-v03.blend"
+INFO Draco is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_draco_bridge.dll
+INFO MeshOptimizer is available, use library at C:\Program Files\Blender Foundation\Blender 5.3\blender.shared\bf_intern_meshopt_bridge.dll
+22:25:42 | INFO: Starting glTF 2.0 export
+22:25:42 | INFO: Extracting primitive: Cabelo
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Entalhe
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Manto
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Frente.L
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Frente.R
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Rosto
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Busto
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Tras.L
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Extracting primitive: Tras.R
+22:25:42 | INFO: Primitives created: 1
+22:25:42 | INFO: Finished glTF 2.0 export in 0.36356592178344727 s
+00:04.578  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\pose0.png'
+00:05.422  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\pose1.png'
+00:06.297  render           | Saved: 'C:\Users\marti\OneDrive\Documentos\ChatGPT\EYE\build\pose2.png'
+
+VERIFY 6869076 1 21 1 [('Cabelo', 7100), ('Entalhe', 5300), ('Manto', 6500), ('Frente.L', 3700), ('Frente.R', 3700), ('Rosto', 9400), ('Busto', 3600), ('Tras.L', 3700), ('Tras.R', 3700)]
+BlenderMCP addon unregistered
+Blender 5.3.0 (hash 02f0899d78e3 built 2026-11-10 01:33:43)
+
+Blender quit

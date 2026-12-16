@@ -1,0 +1,33 @@
+{
+  "name": "EYE",
+  "servePlaceIds": [0, 76527856800261],
+  "tree": {
+    "$className": "DataModel",
+    "$ignoreUnknownInstances": true,
+    "ReplicatedStorage": {
+      "$ignoreUnknownInstances": true,
+      "TheEyeShared": {
+        "$path": "src/shared",
+        "$ignoreUnknownInstances": false
+      }
+    },
+    "ServerScriptService": {
+      "$ignoreUnknownInstances": true,
+      "TheEyeServer": {
+        "$path": "src/server",
+        "$ignoreUnknownInstances": false
+      }
+    },
+    "StarterPlayer": {
+      "$ignoreUnknownInstances": true,
+      "StarterPlayerScripts": {
+        "$className": "StarterPlayerScripts",
+        "$ignoreUnknownInstances": true,
+        "TheEyeClient": {
+          "$path": "src/client",
+          "$ignoreUnknownInstances": false
+        }
+      }
+    }
+  }
+}

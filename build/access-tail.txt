@@ -1,0 +1,33 @@
+end)()
+local a=factory(vehicle,survival,function()end)
+local d,p=vehicle.DriverSeat,vehicle.PassengerSeat
+local h,j=avatar(),avatar()
+assert(a.begin(d,h,false))
+assert(not a.begin(d,j,false) and not a.begin(p,h,true))
+assert(a.begin(p,j,true))
+a.step(1,false)
+assert(h.RootPart.Anchored and j.RootPart.Anchored)
+a.step(1.4,false)
+assert(d.Occupant==h and not h.RootPart.Anchored and d.Reserved)
+a.step(1.85,false)
+assert(not d.Reserved and not p.Reserved and not j.RootPart.Anchored)
+d.Occupant=nil
+blocked=true
+assert(not a.begin(d,h,false))
+blocked=false
+assert(a.begin(d,h,false))
+a.step(.2,true)
+assert(not d.Reserved and not h.RootPart.Anchored)
+assert(a.begin(d,h,false))
+h.Parent.player.DownCause="Stone"
+a.cancel(h.Parent.player)
+assert(not d.Reserved and h.RootPart.Anchored)
+h=avatar()
+assert(a.begin(d,h,false))
+h.Health=0
+a.step(.2,false)
+assert(not d.Reserved and not h.RootPart.Anchored)
+assert(a.begin(p,j,true))
+a.reset()
+assert(not p.Reserved and not j.RootPart.Anchored)
+print("OK")
